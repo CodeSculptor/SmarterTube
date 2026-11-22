@@ -55,6 +55,18 @@ public abstract class AbstractCommentsReceiver implements CommentsReceiver {
     }
 
     @Override
+    public boolean canPost() {
+        return false;
+    }
+
+    @Override
+    public void onPostComment(String text, PostCallback callback) {
+        if (callback != null) {
+            callback.onFailed(null);
+        }
+    }
+
+    @Override
     public void onFinish(Backup backup) {
         setCallback(null); // Mem leak fix (holds AppDialogActivity)
     }

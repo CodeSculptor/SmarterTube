@@ -7,7 +7,9 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -66,6 +68,10 @@ public class MobileAppDialogFragment extends Fragment implements AppDialogView {
     private CommentItem mPendingReplyParent;
     private CommentsState mParentComments;
     private CommentGroup mCurrentGroup;
+    private View mComposer;
+    private EditText mCommentInput;
+    private View mCommentSend;
+    private boolean mPosting;
     private boolean mLoadingMore;
     private boolean mIsTransparent;
     private boolean mIsOverlay;
@@ -94,6 +100,10 @@ public class MobileAppDialogFragment extends Fragment implements AppDialogView {
         mHeader = view.findViewById(R.id.dialog_header);
         mOptionsContainer = view.findViewById(R.id.options_container);
         mList = view.findViewById(R.id.options_list);
+        mComposer = view.findViewById(R.id.comment_composer);
+        mCommentInput = view.findViewById(R.id.comment_input);
+        mCommentSend = view.findViewById(R.id.comment_send);
+        mCommentSend.setOnClickListener(v -> onPostClicked());
         mList.setLayoutManager(new LinearLayoutManager(getContext()));
         mAdapter = new MobileAppDialogAdapter();
         mList.setAdapter(mAdapter);
@@ -344,6 +354,8 @@ public class MobileAppDialogFragment extends Fragment implements AppDialogView {
 
         showStatus(receiver.getLoadingMessage());
 
+        updateComposer(receiver);
+
         attachCommentsCallback(receiver);
 
         receiver.onStart();
@@ -465,7 +477,85 @@ public class MobileAppDialogFragment extends Fragment implements AppDialogView {
         mList.setAdapter(mCommentsAdapter);
 
         attachCommentsCallback(mCommentsReceiver);
+        updateComposer(mCommentsReceiver);
         showStatus(mCommentsAdapter.getItemCount() == 0 ? mCommentsReceiver.getErrorMessage() : null);
+    }
+
+    // ----- comment composer (top-level posting) -----
+
+    private static final String PREFS = "mobile_comment_posting";
+    private static final String KEY_NOTICE_SEEN = "notice_seen";
+
+    /** Composer is shown only when the receiver allows posting (signed in, top-level list). */
+    private void updateComposer(CommentsReceiver receiver) {
+        if (mComposer == null) {
+            return;
+        }
+        boolean show = receiver != null && receiver.canPost();
+        mComposer.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show && getActivity() != null) {
+            // Keep the input above the keyboard.
+            getActivity().getWindow().setSoftInputMode(
+                    android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+    }
+
+    private void onPostClicked() {
+        final android.content.Context context = getContext();
+        if (mPosting || mCommentsReceiver == null || mCommentInput == null || context == null) {
+            return;
+        }
+        final String text = mCommentInput.getText().toString().trim();
+        if (text.isEmpty()) {
+            return;
+        }
+        final android.content.SharedPreferences prefs =
+                context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE);
+        if (!prefs.getBoolean(KEY_NOTICE_SEEN, false)) {
+            // First use: explain once. Nothing is sent; the user taps Post again afterwards.
+            new android.app.AlertDialog.Builder(context)
+                    .setTitle(R.string.mobile_comment_notice_title)
+                    .setMessage(R.string.mobile_comment_notice_body)
+                    .setPositiveButton(R.string.mobile_comment_notice_ok,
+                            (d, w) -> prefs.edit().putBoolean(KEY_NOTICE_SEEN, true).apply())
+                    .show();
+            return;
+        }
+
+        mPosting = true;
+        mCommentSend.setEnabled(false);
+        mCommentInput.setEnabled(false);
+        Toast.makeText(context, R.string.mobile_comment_posting, Toast.LENGTH_SHORT).show();
+
+        mCommentsReceiver.onPostComment(text, new CommentsReceiver.PostCallback() {
+            @Override
+            public void onPosted() {
+                finishPost(true, null);
+            }
+
+            @Override
+            public void onFailed(String message) {
+                finishPost(false, message);
+            }
+        });
+    }
+
+    private void finishPost(boolean ok, String message) {
+        mPosting = false;
+        if (mCommentSend == null || mCommentInput == null || getContext() == null) {
+            return;
+        }
+        mCommentSend.setEnabled(true);
+        mCommentInput.setEnabled(true);
+        if (ok) {
+            mCommentInput.setText("");
+            Toast.makeText(getContext(), R.string.mobile_comment_posted, Toast.LENGTH_LONG).show();
+        } else {
+            // The draft stays in the box; no automatic retry (it could create a duplicate).
+            Toast.makeText(getContext(), TextUtils.isEmpty(message)
+                    ? getString(R.string.mobile_comment_failed_generic)
+                    : getString(R.string.mobile_comment_failed, message), Toast.LENGTH_LONG).show();
+        }
     }
 
     private final RecyclerView.OnScrollListener mPaginationListener = new RecyclerView.OnScrollListener() {

@@ -17,6 +17,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.CommentsRece
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.AbstractCommentsReceiver;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
+import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
 
 public class CommentsController extends BasePlayerController {
@@ -25,6 +27,8 @@ public class CommentsController extends BasePlayerController {
     private String mLiveChatKey;
     private String mCommentsKey;
     private String mTitle;
+    private String mVideoId;
+    private Disposable mPostAction;
     private Pair<String, Backup> mBackup;
 
     public CommentsController() {
@@ -41,6 +45,7 @@ public class CommentsController extends BasePlayerController {
         mLiveChatKey = metadata != null && metadata.getLiveChatKey() != null ? metadata.getLiveChatKey() : null;
         mCommentsKey = metadata != null && metadata.getCommentsKey() != null ? metadata.getCommentsKey() : null;
         mTitle = metadata != null ? metadata.getTitle() : null;
+        mVideoId = metadata != null ? metadata.getVideoId() : null;
         if (mBackup != null && !Helpers.equals(mBackup.first, mCommentsKey)) {
             mBackup = null;
         }
@@ -115,6 +120,16 @@ public class CommentsController extends BasePlayerController {
             }
 
             @Override
+            public boolean canPost() {
+                return mVideoId != null && YouTubeSignInService.instance().isSigned();
+            }
+
+            @Override
+            public void onPostComment(String text, PostCallback callback) {
+                postComment(mVideoId, text, callback);
+            }
+
+            @Override
             public void onFinish(Backup backup) {
                 super.onFinish(backup);
                 if (Helpers.equals(backupKey, mCommentsKey)) {
@@ -152,6 +167,28 @@ public class CommentsController extends BasePlayerController {
 
     private void disposeActions() {
         RxHelper.disposeActions(mCommentsAction);
+    }
+
+    /** One attempt only: a failed post is reported to the caller and never retried here (duplicates). */
+    private void postComment(String videoId, String text, CommentsReceiver.PostCallback callback) {
+        RxHelper.disposeActions(mPostAction);
+
+        mPostAction = getCommentsService().createCommentObserve(videoId, text)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(
+                        ignored -> {},
+                        error -> {
+                            Log.e(TAG, "Comment post failed: %s", error.getMessage());
+                            if (callback != null) {
+                                callback.onFailed(error.getMessage());
+                            }
+                        },
+                        () -> {
+                            if (callback != null) {
+                                callback.onPosted();
+                            }
+                        }
+                );
     }
 
     private void loadComments(CommentsReceiver receiver, String commentsKey) {

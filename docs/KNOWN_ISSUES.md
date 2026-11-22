@@ -234,6 +234,15 @@ Resolved this release:
 [#32]: https://github.com/CodeSculptor/SmarterTube/issues/32
 [#33]: https://github.com/CodeSculptor/SmarterTube/issues/33
 
+## Comment replies and deleting own comments
+
+- Phone comments can be posted at the top level only. Public reports on the YouTube TV client path
+  say replies need a device-attestation token that this client can't produce, and a reply request
+  built like a comment silently becomes a top-level comment, so replies are deliberately not offered.
+  The TV responses also carry no delete action for your own comments.
+- The sign-in token is requested without the `youtube` scope; if YouTube rejects posting for that
+  reason, the composer shows the error and users would need to sign in again.
+
 ## Updater notes
 
 - The phone "Check for updates" reads the fork's GitHub releases. Its manifest URL / release
