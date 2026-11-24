@@ -335,6 +335,8 @@ public class SuggestionsController extends BasePlayerController {
 
             if (group != null && !group.isEmpty()) {
                 Video previous = null;
+                // #113: mirror findNextSectionVideo, swiping back from a Short stays on Shorts.
+                boolean shortsOnly = current.isShorts;
 
                 for (Video item : group.getVideos()) {
                     if (item.equals(current)) {
@@ -342,7 +344,7 @@ public class SuggestionsController extends BasePlayerController {
                         break;
                     }
 
-                    if (item.hasVideo() && !item.isUpcoming) {
+                    if (item.hasVideo() && !item.isUpcoming && (!shortsOnly || item.isShorts)) {
                         previous = item;
                     }
                 }
