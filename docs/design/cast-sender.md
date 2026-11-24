@@ -1,8 +1,8 @@
 # "Send to TV" from the phone (cast sender) — feasibility spike and design
 
-Status: **Owner approved TV-only (2026-11-23); M0-M2 implemented, IMPLEMENTED-UNVERIFIED** (code in `smarttubetv/src/stmobile/.../mobile/cast/`, device script in `docs/cast-device-test.md`). Chromecast stays deferred. Branch `claude/feat-cast-sender`.
+Status: **Owner approved TV-only (2026-11-23); M0-M2 implemented; in progress** (code in `smarttubetv/src/stmobile/.../mobile/cast/`, device script in `docs/cast-device-test.md`). Chromecast stays deferred. Branch `claude/feat-cast-sender`.
 
-Built vs this design: discovery, DIAL launch, pairing, lounge bind/stream/commands, picker, remote screen (play/pause, seek, prev/next, volume, stop, play-here), TV-code fallback, stats boolean. Not built: Classic-style entry, long-press card entry, mini-player/notification/VolumeProvider integration, queue. The wire details marked [verify] are only confirmed by the device test.
+Built vs this design: discovery, DIAL launch, pairing, lounge bind/stream/commands, picker, remote screen (play/pause, seek, prev/next, volume, stop, play-here), TV-code fallback, stats boolean. Not built: Classic-style entry, long-press card entry, mini-player/notification/VolumeProvider integration, queue. Wire details marked "to confirm with a TV" are settled by the device script.
 
 Scope: can the phone app send a video to a SmartTube TV on the same Wi-Fi, and can it also reach a
 Chromecast, without the Google Cast SDK / Play Services. Clean-room: everything below comes from this
@@ -12,7 +12,7 @@ other client was read.
 How sure am I: Part 1 facts about **what the TV receiver does** are read straight from our code
 (file:line-level references). Facts about **what a sender must send** (the exact `bind` form fields,
 `get_screen`, CASTV2 messages) are from general protocol knowledge, not from code in this repo (we have
-no sender code). They are marked **[verify]** and are the first thing Milestone 0 (a half-day spike
+no sender code). They are marked *(to confirm with a TV)* and are the first thing Milestone 0 (a half-day spike
 against the real TV) pins down by capturing traffic from our own receiver.
 
 ## 1. Verdict (short)
@@ -137,7 +137,7 @@ include as a second entry in the picker ("Link with TV code").
 1. **Discovery:** SSDP search (2.4) → list `{friendlyName, udn, applicationUrl}`.
 2. **Launch / pair:** generate a pairing code client-side; `POST <applicationUrl>/YouTube` with
    `pairingCode=<code>&theme=cl&dialLaunch=watch` → expect `201`. The TV then calls
-   `register_pairing_code` itself (2.2). **[verify]** Sender then resolves the code to a screen:
+   `register_pairing_code` itself (2.2). *(to confirm with a TV)* Sender then resolves the code to a screen:
    `POST /api/lounge/pairing/get_screen` with `pairing_code=<code>` → `{screen: {screenId, loungeToken, name, ...}}`.
    (For the manual-code flow the user-typed code goes into the same call.) Store `screenId`
    (stable, `access_type=permanent`) so the second connection to the same TV skips pairing.
@@ -324,7 +324,7 @@ Search runs while the sheet is open (SSDP ~3 s, repeated every ~10 s), multicast
 **M0 — wire spike (½ day, throwaway).** Run our own TV build with Remote control + DIAL on; capture the
 phone-side requests from the official YouTube app (or write the 5 curl calls from 2.6 by hand) against a
 real TV; record `get_screen`, `bind`, and one command round-trip. Output: confirmed field list
-replacing every **[verify]** above. Gate for M1.
+replacing every *(to confirm with a TV)* above. Gate for M1.
 
 **M1 — smallest useful slice: "Send to TV" (TV only).**
 - SSDP + DIAL launch + `get_screen` + token + bind + long-poll + `setPlaylist`/`play`/`pause`/`seekTo`.

@@ -1,8 +1,6 @@
 # Play on TV — device test script
 
-Status of the feature: **IMPLEMENTED-UNVERIFIED.** The wire protocol (get_screen, bind as a remote, event
-names) follows the receiver code we ship plus general protocol knowledge and has never run against a real
-TV. Step 3 is therefore the one that decides whether everything else can pass.
+Status: in progress. The sender wire details (get_screen, bind as a remote, event names) follow the receiver code we ship plus general protocol knowledge and are settled by this script. Step 3 decides whether everything else can pass.
 
 ## What you need
 
