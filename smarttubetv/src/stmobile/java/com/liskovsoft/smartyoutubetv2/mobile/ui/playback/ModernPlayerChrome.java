@@ -24,12 +24,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
-<<<<<<< HEAD
 import com.liskovsoft.smartyoutubetv2.mobile.offline.OfflineDownloads;
 import com.liskovsoft.smartyoutubetv2.mobile.offline.OfflineSupport;
-=======
 import com.liskovsoft.smartyoutubetv2.mobile.cast.CastController;
->>>>>>> 0730b647b (feat(stmobile): Play on TV - send a video to a SmartTube TV (DIAL + lounge))
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import android.text.TextUtils;
@@ -457,12 +454,11 @@ final class ModernPlayerChrome {
             actions.add(moreRow);
             mMoreActions = more;
         }
-<<<<<<< HEAD
         if (OfflineSupport.isSupported() && canSaveOffline()) {
             Action saveOffline = new Action(R.id.action_mobile_save_offline, mActivity.getString(R.string.mobile_offline_player_row));
             saveOffline.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_modern_save));
             actions.add(saveOffline);
-=======
+        }
         // Send this video to a SmartTube TV on the same Wi-Fi; hidden when there is no Wi-Fi/Ethernet.
         CastController cast = CastController.instance(mActivity);
         if (cast.isConnected() || CastController.isAvailable(mActivity)) {
@@ -471,7 +467,6 @@ final class ModernPlayerChrome {
                     : mActivity.getString(R.string.mobile_cast_play_on_tv));
             playOnTv.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_cast));
             actions.add(playOnTv);
->>>>>>> 0730b647b (feat(stmobile): Play on TV - send a video to a SmartTube TV (DIAL + lounge))
         }
         // The app's Settings screen, opened over the player so Back returns to this video.
         Action appSettings = new Action(R.id.action_mobile_app_settings, mActivity.getString(R.string.mobile_app_settings));

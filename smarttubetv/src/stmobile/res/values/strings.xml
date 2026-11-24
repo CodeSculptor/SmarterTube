@@ -170,7 +170,6 @@
     <string name="mobile_net_reconnected">Reconnected</string>
     <string name="mobile_net_gave_up">Couldn\'t resume. Tap play to retry.</string>
 
-<<<<<<< HEAD
 
     <!-- Offline saving (stmobile). -->
     <string name="mobile_offline_drawer_entry">Saved videos</string>
@@ -202,7 +201,6 @@
     <string name="mobile_offline_notice_title">Save for offline viewing</string>
     <string name="mobile_offline_notice_message">Saved videos are kept on this device for your own offline use, in standard quality (360p). They are stored in the app\'s private storage, can\'t be shared from here, and are removed if you uninstall the app. Please respect creators: only save what you would be fine to watch normally. Some videos can\'t be saved.</string>
     <string name="mobile_offline_notice_save">Save</string>
-=======
     <!-- Play on TV (send to a SmartTube TV on the same Wi-Fi) -->
     <string name="mobile_cast_play_on_tv">Play on TV</string>
     <string name="mobile_cast_playing_on">Playing on %1$s</string>
@@ -232,5 +230,4 @@
     <string name="mobile_cast_volume">TV volume</string>
     <string name="mobile_cast_unavailable">Connect to Wi-Fi to play on a TV</string>
 
->>>>>>> 0730b647b (feat(stmobile): Play on TV - send a video to a SmartTube TV (DIAL + lounge))
 </resources>
