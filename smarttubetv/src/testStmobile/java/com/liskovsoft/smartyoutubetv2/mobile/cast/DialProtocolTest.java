@@ -68,36 +68,19 @@ public class DialProtocolTest {
     }
 
     /** Shape of what our own DialServer (common/) serves. */
-    private static final String SMARTTUBE_DD = "<?xml version=\"1.0\"?>
-<root xmlns=\"urn:schemas-upnp-org:device-1-0\">
-"
-            + "  <specVersion><major>1</major><minor>0</minor></specVersion>
-  <device>
-"
-            + "    <deviceType>urn:dial-multiscreen-org:device:dial:1</deviceType>
-"
-            + "    <friendlyName>SHIELD (SmartTube)</friendlyName>
-    <manufacturer>SmartTube</manufacturer>
-"
-            + "    <modelName>SHIELD Android TV</modelName>
-    <UDN>uuid:1111-2222</UDN>
-  </device>
-</root>";
+    private static final String SMARTTUBE_DD = "<?xml version=\"1.0\"?>"
+            + "<root xmlns=\"urn:schemas-upnp-org:device-1-0\">"
+            + "<specVersion><major>1</major><minor>0</minor></specVersion><device>"
+            + "<deviceType>urn:dial-multiscreen-org:device:dial:1</deviceType>"
+            + "<friendlyName>SHIELD (SmartTube)</friendlyName><manufacturer>SmartTube</manufacturer>"
+            + "<modelName>SHIELD Android TV</modelName><UDN>uuid:1111-2222</UDN></device></root>";
 
-    /** A TV's own cast stack answering DIAL: has no SmartTube manufacturer, may not know our app resource. */
-    private static final String STOCK_DD = "<?xml version=\"1.0\"?>
-<root xmlns=\"urn:schemas-upnp-org:device-1-0\">
-"
-            + "  <device>
-    <deviceType>urn:dial-multiscreen-org:device:dial:1</deviceType>
-"
-            + "    <friendlyName>SHIELD</friendlyName>
-    <manufacturer>Google Inc.</manufacturer>
-"
-            + "    <modelName>Eureka Dongle</modelName>
-    <UDN>uuid:3333-4444</UDN>
-  </device>
-</root>";
+    /** A TV's own cast stack answering DIAL: no SmartTube manufacturer, may not know our app resource. */
+    private static final String STOCK_DD = "<?xml version=\"1.0\"?>"
+            + "<root xmlns=\"urn:schemas-upnp-org:device-1-0\"><device>"
+            + "<deviceType>urn:dial-multiscreen-org:device:dial:1</deviceType>"
+            + "<friendlyName>SHIELD</friendlyName><manufacturer>Google Inc.</manufacturer>"
+            + "<modelName>Eureka Dongle</modelName><UDN>uuid:3333-4444</UDN></device></root>";
 
     @Test
     public void tellsSmartTubeDialServersFromOtherCastStacks() {
