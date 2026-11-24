@@ -1,6 +1,8 @@
 # "Send to TV" from the phone (cast sender) — feasibility spike and design
 
-Status: **Feasibility documented. Nothing built.** Branch `claude/feat-cast-sender` (cut from master `6fd244f32`).
+Status: **Owner approved TV-only (2026-11-23); M0-M2 implemented, IMPLEMENTED-UNVERIFIED** (code in `smarttubetv/src/stmobile/.../mobile/cast/`, device script in `docs/cast-device-test.md`). Chromecast stays deferred. Branch `claude/feat-cast-sender`.
+
+Built vs this design: discovery, DIAL launch, pairing, lounge bind/stream/commands, picker, remote screen (play/pause, seek, prev/next, volume, stop, play-here), TV-code fallback, stats boolean. Not built: Classic-style entry, long-press card entry, mini-player/notification/VolumeProvider integration, queue. The wire details marked [verify] are only confirmed by the device test.
 
 Scope: can the phone app send a video to a SmartTube TV on the same Wi-Fi, and can it also reach a
 Chromecast, without the Google Cast SDK / Play Services. Clean-room: everything below comes from this

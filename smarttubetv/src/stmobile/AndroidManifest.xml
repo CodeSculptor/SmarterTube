@@ -164,19 +164,28 @@
             android:screenOrientation="behind"
             android:theme="@style/Theme.SmarterTube.Mobile.TranslucentPanel" />
 
+<<<<<<< HEAD
         <!-- Offline library and its plain file player. -->
         <activity
             android:name="com.liskovsoft.smartyoutubetv2.mobile.offline.MobileOfflineActivity"
+=======
+        <!-- "Playing on TV" remote screen (Play on TV). -->
+        <activity
+            android:name="com.liskovsoft.smartyoutubetv2.mobile.cast.CastRemoteActivity"
+>>>>>>> 0730b647b (feat(stmobile): Play on TV - send a video to a SmartTube TV (DIAL + lounge))
             android:exported="false"
             android:launchMode="singleTop"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.SmarterTube.Mobile" />
+<<<<<<< HEAD
         <activity
             android:name="com.liskovsoft.smartyoutubetv2.mobile.offline.MobileOfflinePlayerActivity"
             android:exported="false"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden"
             android:theme="@style/Theme.SmarterTube.Mobile" />
+=======
+>>>>>>> 0730b647b (feat(stmobile): Play on TV - send a video to a SmartTube TV (DIAL + lounge))
 
         <!-- Native phone About screen (fork-attribution surface). -->
         <activity

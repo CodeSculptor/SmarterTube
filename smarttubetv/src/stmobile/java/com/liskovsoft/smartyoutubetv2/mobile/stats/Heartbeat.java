@@ -53,12 +53,18 @@ public final class Heartbeat {
 
         /** {@code installSource} is an {@link InstallSource} bucket, or null to omit it. */
         public String toJson(String appVersion, int sdkInt, String installSource) {
+            return toJson(appVersion, sdkInt, installSource, false);
+        }
+
+        /** {@code castUsed}: "Play on TV" was used since the last count; omitted from the payload when false. */
+        public String toJson(String appVersion, int sdkInt, String installSource, boolean castUsed) {
             return "{\"v\":\"" + Json.escape(appVersion) + "\""
                     + ",\"sdk\":" + sdkInt
                     + ",\"new_week\":" + newWeek
                     + ",\"new_month\":" + newMonth
                     + ",\"first\":" + first
                     + (installSource != null ? ",\"src\":\"" + Json.escape(installSource) + "\"" : "")
+                    + (castUsed ? ",\"cast\":true" : "")
                     + "}";
         }
     }

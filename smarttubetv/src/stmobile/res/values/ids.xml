@@ -8,6 +8,11 @@
     <item name="action_mobile_more" type="id" />
     <!-- Back row at the top of the player sheet's "More" list. -->
     <item name="action_mobile_back" type="id" />
+<<<<<<< HEAD
     <!-- Modern player sheet row: save the current video for offline viewing. -->
     <item name="action_mobile_save_offline" type="id" />
+=======
+    <!-- Modern player sheet row: send the video to a SmartTube TV ("Play on TV"). -->
+    <item name="action_mobile_play_on_tv" type="id" />
+>>>>>>> 0730b647b (feat(stmobile): Play on TV - send a video to a SmartTube TV (DIAL + lounge))
 </resources>

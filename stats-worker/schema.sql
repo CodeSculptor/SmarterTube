@@ -46,3 +46,13 @@ CREATE TABLE IF NOT EXISTS pings_src (
   first     INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, src)
 );
+
+-- Optional feature-use counters: one row per (UTC day, feature). Today only 'cast' ("Play on TV was used
+-- since this install's last usage count"). Sent by app versions with Play on TV; counts installs, not uses.
+-- Existing deployments: run this statement once (wrangler d1 execute); until then the worker skips it.
+CREATE TABLE IF NOT EXISTS feature_days (
+  day     TEXT    NOT NULL,
+  feature TEXT    NOT NULL,
+  pings   INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, feature)
+);

@@ -51,6 +51,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.mobile.cast.CastPicker;
 import com.liskovsoft.smartyoutubetv2.mobile.notifications.MediaNotificationService;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayerState;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
@@ -317,6 +318,19 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         mResumeAfterSettings = getPlayWhenReady();
         setPlayWhenReady(false);
         MobileSettingsActivity.start(requireActivity(), true);
+    }
+
+    /**
+     * "Play on TV": send the current video and position to a SmartTube TV, then pause here (only once the
+     * TV has it, so a failed connect leaves this player running). Already casting: reopens the remote screen.
+     */
+    void playOnTv() {
+        Video video = getVideo();
+        if (video == null || video.videoId == null) {
+            return;
+        }
+        long position = getPositionMs();
+        CastPicker.show(requireActivity(), video.videoId, video.getTitle(), position, () -> setPlayWhenReady(false));
     }
 
     /** Classic has no gear sheet, so its portrait panel carries the Settings shortcut. */

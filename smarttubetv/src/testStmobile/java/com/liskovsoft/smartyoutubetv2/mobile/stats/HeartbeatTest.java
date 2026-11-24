@@ -103,4 +103,13 @@ public class HeartbeatTest {
         String json = Heartbeat.due(NEVER, utc(2026, 9, 25, 12)).toJson("v1", 34, "fdroid");
         assertEquals("{\"v\":\"v1\",\"sdk\":34,\"new_week\":true,\"new_month\":true,\"first\":true,\"src\":\"fdroid\"}", json);
     }
+
+    @Test
+    public void jsonPayloadCanCarryTheCastUsedFlag() {
+        Heartbeat.Ping ping = Heartbeat.due(NEVER, utc(2026, 9, 25, 12));
+        assertEquals("{\"v\":\"v1\",\"sdk\":34,\"new_week\":true,\"new_month\":true,\"first\":true,\"src\":\"fdroid\",\"cast\":true}",
+                ping.toJson("v1", 34, "fdroid", true));
+        // Not used: the payload is byte-for-byte what older versions sent.
+        assertEquals(ping.toJson("v1", 34, "fdroid"), ping.toJson("v1", 34, "fdroid", false));
+    }
 }
