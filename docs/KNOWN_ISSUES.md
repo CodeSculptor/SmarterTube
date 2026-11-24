@@ -141,7 +141,7 @@ Resolved this release:
 - **Landscape video cropped with the tab bar over it when an app language/country is set** — fixed
   in v0.9.10-beta.1 ([#82], ojkaas's fix from PR #76; verified on device with a country set).
 - **Media notification had no controls and tapping it did nothing** — fixed in v0.9.10-beta.1
-  ([#84], verified on device; Android 12 and older untested).
+  ([#84]).
 - **Picture-in-picture stopped after a second lock/unlock** — fixed in v0.9.10-beta.1 ([#69],
   verified on device).
 - **New in v0.9.10-beta.1:** share a video from the current time ([#83]) and smooth pinch to zoom
