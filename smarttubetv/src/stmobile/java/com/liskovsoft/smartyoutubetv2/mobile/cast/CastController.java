@@ -148,6 +148,9 @@ public final class CastController {
                     return;
                 }
                 startSession(screen, device.name, videoId, title, positionMs, callback);
+            } catch (DialAppNotFoundException e) {
+                Log.d(TAG, "castViaDial: %s", e.getMessage());
+                fail(callback, device.smartTube ? R.string.mobile_cast_error_no_app : R.string.mobile_cast_error_not_smarttube);
             } catch (IOException | InterruptedException e) {
                 Log.d(TAG, "castViaDial: %s", e.getMessage());
                 fail(callback, R.string.mobile_cast_error_unreachable);
@@ -256,28 +259,59 @@ public final class CastController {
         mMain.post(this::notifyChanged);
     }
 
-    /** DIAL launch: tell the TV's YouTube app to start and register our pairing code. */
+    /** The TV answered over HTTP but has no (launchable) YouTube app at the DIAL address. */
+    private static final class DialAppNotFoundException extends IOException {
+        DialAppNotFoundException(String message) {
+            super(message);
+        }
+    }
+
+    /** DIAL launch: check the app resource, then tell the TV's YouTube app to start and register our pairing code. */
     private void launchDial(String appUrl, String pairingCode) throws IOException {
         Network lan = CastNetwork.lan(mContext);
         URL url = new URL(appUrl);
-        HttpURLConnection connection = (HttpURLConnection) (lan != null ? lan.openConnection(url) : url.openConnection());
+
+        // Step 1: GET the app resource (state, and proves the path exists).
+        HttpURLConnection get = open(url, lan);
         try {
-            connection.setConnectTimeout(4_000);
-            connection.setReadTimeout(6_000);
-            connection.setRequestMethod("POST");
-            connection.setDoOutput(true);
-            connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            get.setRequestMethod("GET");
+            int status = get.getResponseCode();
+            String body = status == 200 ? DialDiscovery.readAll(get.getInputStream()) : "";
+            Log.d(TAG, "DIAL GET %s -> HTTP %s, state=%s, body=%s", appUrl, status, DialProtocol.parseAppState(body), body);
+            if (status == 404) {
+                throw new DialAppNotFoundException("DIAL app resource HTTP 404 at " + appUrl);
+            }
+        } finally {
+            get.disconnect();
+        }
+
+        // Step 2: POST the launch.
+        HttpURLConnection post = open(url, lan);
+        try {
+            post.setRequestMethod("POST");
+            post.setDoOutput(true);
+            post.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
             byte[] body = DialProtocol.launchBody(pairingCode).getBytes("UTF-8");
-            connection.setFixedLengthStreamingMode(body.length);
-            connection.getOutputStream().write(body);
-            int code = connection.getResponseCode();
-            Log.d(TAG, "DIAL launch -> HTTP %s", code);
+            post.setFixedLengthStreamingMode(body.length);
+            post.getOutputStream().write(body);
+            int code = post.getResponseCode();
+            Log.d(TAG, "DIAL POST %s -> HTTP %s, Location=%s", appUrl, code, post.getHeaderField("Location"));
+            if (code == 404) {
+                throw new DialAppNotFoundException("DIAL launch HTTP 404 at " + appUrl);
+            }
             if (code != 200 && code != 201) {
                 throw new IOException("DIAL launch HTTP " + code);
             }
         } finally {
-            connection.disconnect();
+            post.disconnect();
         }
+    }
+
+    private static HttpURLConnection open(URL url, Network lan) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) (lan != null ? lan.openConnection(url) : url.openConnection());
+        connection.setConnectTimeout(4_000);
+        connection.setReadTimeout(6_000);
+        return connection;
     }
 
     private void fail(Callback callback, int messageRes) {

@@ -113,8 +113,9 @@ public final class CastPicker {
                             return;
                         }
                     }
-                    mDevices.add(device);
-                    mLabels.add(device.name);
+                    int at = device.smartTube ? 0 : mDevices.size(); // SmartTube TVs first
+                    mDevices.add(at, device);
+                    mLabels.add(at, device.smartTube ? device.name : mActivity.getString(R.string.mobile_cast_other_device, device.name));
                     mAdapter.notifyDataSetChanged();
                     mStatus.setText(R.string.mobile_cast_found);
                 }

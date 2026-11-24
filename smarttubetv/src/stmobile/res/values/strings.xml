@@ -218,6 +218,9 @@
     <string name="mobile_cast_connecting">Connecting to %1$s…</string>
     <string name="mobile_cast_tv_default">TV</string>
     <string name="mobile_cast_error_unreachable">Couldn’t reach the TV. Check that SmartTube is installed and Wi-Fi is the same on both.</string>
+    <string name="mobile_cast_error_no_app">The TV answered but SmartTube’s cast service isn’t running. On the TV open SmartTube > Settings > Remote control and turn on \"Show in YouTube cast list (DIAL)\", then try again.</string>
+    <string name="mobile_cast_error_not_smarttube">That device answered but isn’t running SmartTube’s cast service. Pick the entry marked SmartTube, or use TV code.</string>
+    <string name="mobile_cast_other_device">%1$s (not SmartTube)</string>
     <string name="mobile_cast_error_pairing">The TV didn’t answer. On the TV turn on Settings > Remote control and try again.</string>
     <string name="mobile_cast_error_code">That code wasn’t accepted. Check the code on the TV.</string>
     <string name="mobile_cast_lost">Lost connection to the TV</string>

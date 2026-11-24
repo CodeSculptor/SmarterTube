@@ -138,15 +138,22 @@ final class DialDiscovery {
             connection = (HttpURLConnection) (lan != null ? lan.openConnection(url) : url.openConnection());
             connection.setConnectTimeout(HTTP_TIMEOUT_MS);
             connection.setReadTimeout(HTTP_TIMEOUT_MS);
-            if (connection.getResponseCode() != 200) {
+            int status = connection.getResponseCode();
+            String applicationUrl = connection.getHeaderField("Application-URL");
+            String xml = status == 200 ? readAll(connection.getInputStream()) : null;
+            Log.d(TAG, "dd.xml %s -> HTTP %s, Application-URL=%s", location, status, applicationUrl);
+            if (status != 200) {
                 return null;
             }
-            String appUrl = DialProtocol.appUrl(connection.getHeaderField("Application-URL"));
-            DialProtocol.Description description = DialProtocol.parseDescription(readAll(connection.getInputStream()));
+            String appUrl = DialProtocol.appUrl(applicationUrl);
+            DialProtocol.Description description = DialProtocol.parseDescription(xml);
             if (appUrl == null || description == null) {
+                Log.d(TAG, "dd.xml %s ignored (no Application-URL or device): %s", location, xml);
                 return null;
             }
-            return new CastDevice(description.friendlyName, description.udn, appUrl);
+            Log.d(TAG, "Found %s manufacturer=%s model=%s smartTube=%s appUrl=%s", description.friendlyName,
+                    description.manufacturer, description.modelName, description.isSmartTube(), appUrl);
+            return new CastDevice(description.friendlyName, description.udn, appUrl, description.isSmartTube());
         } catch (IOException e) {
             Log.d(TAG, "Can't read %s: %s", location, e.getMessage());
             return null;

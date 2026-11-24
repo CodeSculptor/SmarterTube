@@ -16,16 +16,27 @@ public final class DialProtocol {
 
     private static final Pattern FRIENDLY_NAME = Pattern.compile("<friendlyName>(.*?)</friendlyName>", Pattern.DOTALL);
     private static final Pattern UDN = Pattern.compile("<UDN>\\s*(?:uuid:)?(.*?)\\s*</UDN>", Pattern.DOTALL);
+    private static final Pattern MANUFACTURER = Pattern.compile("<manufacturer>(.*?)</manufacturer>", Pattern.DOTALL);
+    private static final Pattern MODEL = Pattern.compile("<modelName>(.*?)</modelName>", Pattern.DOTALL);
     private static final Pattern STATE = Pattern.compile("<state>\\s*([a-zA-Z]+)\\s*</state>");
 
     /** What a TV said about itself in its device description. */
     public static final class Description {
         public final String friendlyName;
         public final String udn;
+        public final String manufacturer;
+        public final String modelName;
 
-        Description(String friendlyName, String udn) {
+        Description(String friendlyName, String udn, String manufacturer, String modelName) {
             this.friendlyName = friendlyName;
             this.udn = udn;
+            this.manufacturer = manufacturer;
+            this.modelName = modelName;
+        }
+
+        /** True for the DIAL server built into SmartTube (it names itself as manufacturer). */
+        public boolean isSmartTube() {
+            return manufacturer != null && manufacturer.toLowerCase().contains("smarttube");
         }
     }
 
@@ -81,7 +92,10 @@ public final class DialProtocol {
         if (name == null && udn == null) {
             return null;
         }
-        return new Description(name != null ? unescapeXml(name) : "TV", udn);
+        String manufacturer = firstGroup(MANUFACTURER, xml);
+        String model = firstGroup(MODEL, xml);
+        return new Description(name != null ? unescapeXml(name) : "TV", udn,
+                manufacturer != null ? unescapeXml(manufacturer) : null, model != null ? unescapeXml(model) : null);
     }
 
     /** {@code running}, {@code stopped} or null, from {@code GET /apps/YouTube}. */
