@@ -1,6 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.mobile.cast;
 
 import android.app.Activity;
+import android.content.Context;
+import android.view.ContextThemeWrapper;
 import android.text.InputType;
 import android.view.View;
 import android.view.ViewGroup;
@@ -48,6 +50,8 @@ public final class CastPicker {
 
     private static final class Picker {
         private final Activity mActivity;
+        /** The playback activity's theme is not AppCompat, so every view/dialog here uses the app's AppCompat theme. */
+        private final Context mUi;
         private final String mVideoId;
         private final String mTitle;
         private final long mPositionMs;
@@ -63,6 +67,7 @@ public final class CastPicker {
 
         Picker(Activity activity, String videoId, String title, long positionMs, Runnable onCasting) {
             mActivity = activity;
+            mUi = new ContextThemeWrapper(activity, R.style.Theme_SmarterTube_Mobile);
             mVideoId = videoId;
             mTitle = title;
             mPositionMs = positionMs;
@@ -72,16 +77,16 @@ public final class CastPicker {
 
         void open() {
             int pad = (int) (16 * mActivity.getResources().getDisplayMetrics().density);
-            LinearLayout content = new LinearLayout(mActivity);
+            LinearLayout content = new LinearLayout(mUi);
             content.setOrientation(LinearLayout.VERTICAL);
             content.setPadding(pad, pad / 2, pad, 0);
 
-            mStatus = new TextView(mActivity);
+            mStatus = new TextView(mUi);
             mStatus.setText(R.string.mobile_cast_searching);
             content.addView(mStatus);
 
-            mList = new ListView(mActivity);
-            mAdapter = new ArrayAdapter<>(mActivity, android.R.layout.simple_list_item_1, mLabels);
+            mList = new ListView(mUi);
+            mAdapter = new ArrayAdapter<>(mUi, android.R.layout.simple_list_item_1, mLabels);
             mList.setAdapter(mAdapter);
             mList.setOnItemClickListener((parent, view, position, id) -> {
                 if (!mBusy && position < mDevices.size()) {
@@ -90,7 +95,7 @@ public final class CastPicker {
             });
             content.addView(mList, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-            mDialog = new AlertDialog.Builder(mActivity)
+            mDialog = new AlertDialog.Builder(mUi)
                     .setTitle(R.string.mobile_cast_picker_title)
                     .setView(content)
                     .setPositiveButton(R.string.mobile_cast_enter_code, null) // wired below so it doesn't auto-dismiss
@@ -132,10 +137,10 @@ public final class CastPicker {
             if (mBusy) {
                 return;
             }
-            EditText input = new EditText(mActivity);
+            EditText input = new EditText(mUi);
             input.setInputType(InputType.TYPE_CLASS_NUMBER);
             input.setHint(R.string.mobile_cast_code_hint);
-            new AlertDialog.Builder(mActivity)
+            new AlertDialog.Builder(mUi)
                     .setTitle(R.string.mobile_cast_code_title)
                     .setView(input)
                     .setPositiveButton(R.string.mobile_cast_code_connect, (d, w) -> {
