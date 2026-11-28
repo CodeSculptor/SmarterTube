@@ -57,6 +57,24 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     }
 
     @Override
+    public void onTickle() {
+        handleUnthrownErrorsIfNeeded();
+    }
+
+    private void handleUnthrownErrorsIfNeeded() {
+        // Handle only those errors where the video not playing but not sign of buffering
+        if (getPlayer() == null || mBufferingDetector.isBuffering()) {
+            return;
+        }
+
+        Throwable error = getPlayer().getUnthrownError();
+
+        if (error != null) {
+            runEngineErrorAction(PlayerEventListener.ERROR_TYPE_UNEXPECTED, PlayerEventListener.RENDERER_INDEX_UNKNOWN, error);
+        }
+    }
+
+    @Override
     public void onLongBuffering() {
         if (getPlayer() == null) {
             return;
