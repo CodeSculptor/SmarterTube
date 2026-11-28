@@ -24,14 +24,14 @@
             android:gravity="center_vertical"
             android:background="@color/mobile_primary">
 
-            <TextView
+            <ImageView
                 android:id="@+id/btn_menu"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
-                android:gravity="center"
-                android:text="☰"
-                android:textColor="@color/mobile_text_primary"
-                android:textSize="22sp"
+                android:scaleType="center"
+                android:src="@drawable/ic_menu_hamburger"
+                android:tint="@color/mobile_text_primary"
+                android:contentDescription="@string/mobile_menu_hint"
                 android:background="?android:attr/selectableItemBackground" />
 
             <TextView
