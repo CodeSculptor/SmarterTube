@@ -69,6 +69,9 @@ public class MobileApplication extends MainApplication {
     };
 
     private java.lang.ref.WeakReference<Activity> mForeground;
+    private boolean mForegroundStopped;
+    private boolean mSplashActive;
+    private int mHomeTaskId = -1;
 
     @Override
     public void onCreate() {
@@ -103,12 +106,32 @@ public class MobileApplication extends MainApplication {
             public void onActivityStarted(Activity activity) {}
 
             @Override
+            public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
+                if (activity instanceof SplashActivity) {
+                    mSplashActive = true;
+                } else if (activity instanceof MobileBrowseActivity) {
+                    mHomeTaskId = activity.getTaskId();
+                }
+            }
+
+            @Override
             public void onActivityResumed(Activity activity) {
                 mForeground = new java.lang.ref.WeakReference<>(activity);
+                mForegroundStopped = false;
+            }
+
+            @Override
+            public void onActivityStopped(Activity activity) {
+                if (mForeground != null && mForeground.get() == activity) {
+                    mForegroundStopped = true;
+                }
             }
 
             @Override
             public void onActivityDestroyed(Activity activity) {
+                if (activity instanceof SplashActivity) {
+                    mSplashActive = false;
+                }
                 if (mForeground != null && mForeground.get() == activity) {
                     mForeground = null;
                 }
@@ -116,7 +139,20 @@ public class MobileApplication extends MainApplication {
         });
         ViewManager.instance(this).setForegroundActivityProvider(() -> {
             Activity a = mForeground != null ? mForeground.get() : null;
-            return a != null && !a.isFinishing() ? a : null;
+            if (a == null || a.isFinishing()) {
+                return null;
+            }
+            // #120: relaunching from the launcher while the app sits in the background makes
+            // SplashActivity start the default view from this stale, stopped activity. The system
+            // refuses to bring a task to the front when the launching task isn't focused (seen on
+            // Android 7/8), so the splash just falls back to the previous app. For the Home task,
+            // skip the stale source: ViewManager then uses its NEW_TASK path, which brings the
+            // existing task forward. A parked player's task keeps the source launch, because a
+            // NEW_TASK launch of a screen opened over the player would not join that task.
+            if (mForegroundStopped && mSplashActive && a.getTaskId() == mHomeTaskId) {
+                return null;
+            }
+            return a;
         });
 
         // Always surface the YouTube notifications inbox as a phone nav-drawer tab, for every
