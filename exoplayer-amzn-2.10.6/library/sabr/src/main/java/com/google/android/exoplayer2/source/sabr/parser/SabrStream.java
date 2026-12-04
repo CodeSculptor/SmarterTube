@@ -16,7 +16,6 @@ import com.google.android.exoplayer2.source.sabr.parser.parts.MediaSeekSabrPart;
 import com.google.android.exoplayer2.source.sabr.parser.parts.MediaSegmentDataSabrPart;
 import com.google.android.exoplayer2.source.sabr.parser.parts.MediaSegmentEndSabrPart;
 import com.google.android.exoplayer2.source.sabr.parser.parts.MediaSegmentInitSabrPart;
-import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrPoTokenError;
 import com.google.android.exoplayer2.source.sabr.parser.parts.PoTokenStatusSabrPart;
 import com.google.android.exoplayer2.source.sabr.parser.parts.PoTokenStatusSabrPart.PoTokenStatus;
 import com.google.android.exoplayer2.source.sabr.parser.parts.RefreshPlayerResponseSabrPart;
@@ -350,25 +349,6 @@ public class SabrStream {
 
     public boolean isLive() {
         return processor.isLive();
-    }
-
-    /**
-     * Of a live stream, the newest segment the server has (see LiveMetadata), -1 before it says
-     */
-    public long getLiveSegmentDurationMs() {
-        return processor.getLiveSegmentTargetDurationSec() * 1_000L;
-    }
-
-    public long getLiveStartPositionMs() {
-        return processor.getLiveStartPositionMs();
-    }
-
-    public long getLiveEdgeMs() {
-        return processor.getLiveEdgeMs();
-    }
-
-    public long getMinSeekableTimeMs() {
-        return processor.getMinSeekableTimeMs();
     }
 
     public long getLiveHeadSequenceNumber() {
