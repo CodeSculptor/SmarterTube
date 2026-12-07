@@ -1,4 +1,4 @@
-SmarterTube is an ad-free YouTube client for Android phones and tablets, built on the SmartTube engine (yuliskov/SmartTube).
+SmarterTube is a YouTube client for Android phones and tablets, built on the SmartTube engine (yuliskov/SmartTube).
 
 It is a companion to SmartTube, not a replacement. SmartTube targets Android TV and set-top boxes; SmarterTube brings a native phone and tablet experience to the same engine. If you are on a TV or set-top device, install the original SmartTube instead.
 
@@ -7,7 +7,7 @@ It is a companion to SmartTube, not a replacement. SmartTube targets Android TV 
 • Tablet support — an adaptive multi-column grid that adjusts to screen size and handles rotation.
 
 <b>Built on SmartTube, so you also get</b>
-• Ad-free playback, SponsorBlock, and Return YouTube Dislike.
+• SponsorBlock, Return YouTube Dislike and DeArrow.
 • Background play, picture-in-picture, voice search, and subscriptions.
 • No Google account required to browse; sign-in is optional.
 • No Google Play Services required.

@@ -23,8 +23,8 @@ Description: |-
   (package com.codesculptor.smartertube) and the two do not conflict.
 
   Engine features inherited from upstream include SponsorBlock, Return YouTube
-  Dislike, DeArrow, adjustable playback speed, up to 8K/60fps/HDR, no ads, and no
-  Google Play Services requirement.
+  Dislike, DeArrow, adjustable playback speed, up to 8K/60fps/HDR, and no Google
+  Play Services requirement.
 
   This is an independent fork with no affiliation to Google/YouTube. It depends on
   the non-free YouTube network service (hence the NonFreeNet anti-feature).

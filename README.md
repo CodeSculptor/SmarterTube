@@ -1,10 +1,10 @@
 # SmarterTube
 
-**Ad-free YouTube for Android phones and tablets.**
+**SmartTube for Android phones and tablets, kept in step with SmartTube.**
 
 SmarterTube is **not a patched YouTube app and not a wrapper** — it is a native Android phone/tablet UI built on SmartTube's existing YouTube client engine.
 
-It is a fork of [SmartTube](https://github.com/yuliskov/SmartTube) by yuliskov, and a **companion to it, not a replacement**: SmartTube is for Android TV and set-top boxes, SmarterTube is for touchscreen phones and tablets. It adds a native touch UI (portrait home, search, channel pages, a phone-style player, Shorts, settings, sign-in) on top of SmartTube's YouTube client engine, which is merged from upstream on every release. Because it is built on the SmartTube engine, you also get SmartTube's ad-free playback, SponsorBlock, Return YouTube Dislike, DeArrow, background play and more.
+It is a fork of [SmartTube](https://github.com/yuliskov/SmartTube) by yuliskov, and a **companion to it, not a replacement**: SmartTube is for Android TV and set-top boxes, SmarterTube is for touchscreen phones and tablets. It adds a native touch UI (portrait home, search, channel pages, a phone-style player, Shorts, settings, sign-in) on top of SmartTube's YouTube client engine, which is merged from upstream on every release. Because it is built on the SmartTube engine, you also get SmartTube's SponsorBlock, Return YouTube Dislike, DeArrow, background play and more.
 
 > **Beta.** Core flows (Home, Search, channels, playback, Shorts, Settings, sign-in) work and have been checked on phones in portrait and landscape and on tablets. A few upstream options are still reachable only through the Settings screens, and some rows in the [feature matrix](docs/FEATURE_MATRIX.md) haven't been re-verified yet. Unlike app-modifiers, these are real native Android screens, not a repackaged YouTube APK.
 >
@@ -19,7 +19,7 @@ It is a fork of [SmartTube](https://github.com/yuliskov/SmartTube) by yuliskov, 
 - **Shorts player**: swipe up/down between Shorts, tap to pause, like/dislike/comments/channel on the side.
 - **Channel pages**: Videos / Shorts / Live / Playlists tabs, Latest / Popular / Oldest sort, search inside a channel, and Subscribe + notification bell.
 - **Upload notifications** for your subscriptions (opt-in), plus a Notifications tab.
-- **Ad-free, SponsorBlock, Return YouTube Dislike, DeArrow, background play, picture-in-picture**, all from the SmartTube engine, with no Google Play Services needed.
+- **SponsorBlock, Return YouTube Dislike, DeArrow, background play, picture-in-picture**, all from the SmartTube engine, with no Google Play Services needed.
 - **Easy to install and keep updated**: GitHub Releases, [Obtainium](#auto-updates-via-obtainium) or SmarterTube's own [F-Droid repo](#install-via-f-droid-self-hosted-repo). The app tells you when a new release is out and shows what's new after you update.
 
 <p align="center">
@@ -46,7 +46,7 @@ It is a fork of [SmartTube](https://github.com/yuliskov/SmartTube) by yuliskov, 
 
 ## Relationship to SmartTube
 
-SmarterTube is an **unofficial fork** of [yuliskov/SmartTube](https://github.com/yuliskov/SmartTube). The playback/client engine, ad blocking, SponsorBlock, Return YouTube Dislike and DeArrow integration — all the under-the-hood behaviour — come from upstream SmartTube, unchanged. This fork's job is to provide a native phone/tablet interface while keeping the upstream structure intact, so non-UI updates can be merged in regularly.
+SmarterTube is an **unofficial fork** of [yuliskov/SmartTube](https://github.com/yuliskov/SmartTube). The playback/client engine, SponsorBlock, Return YouTube Dislike and DeArrow integration — all the under-the-hood behaviour — come from upstream SmartTube, unchanged. This fork's job is to provide a native phone/tablet interface while keeping the upstream structure intact, so non-UI updates can be merged in regularly.
 
 ---
 
@@ -188,7 +188,6 @@ If the hash matches the one GitHub shows for that asset, the file is intact.
 - Tablet layouts in portrait and landscape (more grid columns, Shorts fitted to the screen)
 
 ### Built on the SmartTube engine, so you also get
-- No ads
 - SponsorBlock (skip or mark sponsor segments, per-channel exclusions)
 - Return YouTube Dislike
 - DeArrow
