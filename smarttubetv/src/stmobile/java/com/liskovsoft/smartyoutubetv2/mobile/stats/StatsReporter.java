@@ -132,9 +132,13 @@ public final class StatsReporter {
         }
         sHeartbeatInFlight = true;
         final String url = endpoint(app);
+        final boolean castUsed = StatsPrefs.isCastUsed(app);
         sExecutor.execute(() -> {
             try {
-                if (post(url + "/ping", ping.toJson(BuildConfig.VERSION_NAME, Build.VERSION.SDK_INT, installSource(app)))) {
+                if (post(url + "/ping", ping.toJson(BuildConfig.VERSION_NAME, Build.VERSION.SDK_INT, installSource(app), castUsed))) {
+                    if (castUsed) {
+                        StatsPrefs.clearCastUsed(app);
+                    }
                     // Only mark the day as sent once the server has it, so a failed send retries later.
                     StatsPrefs.saveHeartbeatState(app, ping.nextState);
                 }

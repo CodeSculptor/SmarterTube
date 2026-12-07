@@ -203,4 +203,33 @@
     <string name="mobile_offline_notice_title">Save for offline viewing</string>
     <string name="mobile_offline_notice_message">Saved videos are kept on this device for your own offline use, in standard quality (360p). They are stored in the app\'s private storage, can\'t be shared from here, and are removed if you uninstall the app. Please respect creators: only save what you would be fine to watch normally. Some videos can\'t be saved.</string>
     <string name="mobile_offline_notice_save">Save</string>
+    <!-- Play on TV (send to a SmartTube TV on the same Wi-Fi) -->
+    <string name="mobile_cast_play_on_tv">Play on TV</string>
+    <string name="mobile_cast_playing_on">Playing on %1$s</string>
+    <string name="mobile_cast_picker_title">Play on…</string>
+    <string name="mobile_cast_searching">Looking for TVs on this Wi-Fi…</string>
+    <string name="mobile_cast_none_found">No TV found. On the TV open SmartTube > Settings > Remote control and turn on \"Show in YouTube cast list (DIAL)\". Both devices must be on the same Wi-Fi.</string>
+    <string name="mobile_cast_found">Choose a TV</string>
+    <string name="mobile_cast_enter_code">TV code…</string>
+    <string name="mobile_cast_code_title">TV code</string>
+    <string name="mobile_cast_code_hint">On the TV: Settings > Remote control > Add device</string>
+    <string name="mobile_cast_code_connect">Connect</string>
+    <string name="mobile_cast_cancel">Cancel</string>
+    <string name="mobile_cast_connecting">Connecting to %1$s…</string>
+    <string name="mobile_cast_tv_default">TV</string>
+    <string name="mobile_cast_error_unreachable">Couldn’t reach the TV. Check that SmartTube is installed and Wi-Fi is the same on both.</string>
+    <string name="mobile_cast_error_no_app">The TV answered but SmartTube’s cast service isn’t running. On the TV open SmartTube > Settings > Remote control and turn on \"Show in YouTube cast list (DIAL)\", then try again.</string>
+    <string name="mobile_cast_error_not_smarttube">That device answered but isn’t running SmartTube’s cast service. Pick the entry marked SmartTube, or use TV code.</string>
+    <string name="mobile_cast_other_device">%1$s (not SmartTube)</string>
+    <string name="mobile_cast_error_pairing">The TV didn’t answer. On the TV turn on Settings > Remote control and try again.</string>
+    <string name="mobile_cast_error_code">That code wasn’t accepted. Check the code on the TV.</string>
+    <string name="mobile_cast_lost">Lost connection to the TV</string>
+    <string name="mobile_cast_nothing_playing">Nothing is playing on the TV</string>
+    <string name="mobile_cast_stop">Stop casting</string>
+    <string name="mobile_cast_play_here">Play on this phone</string>
+    <string name="mobile_cast_back">Back</string>
+    <string name="mobile_cast_play_pause">Play or pause on the TV</string>
+    <string name="mobile_cast_volume">TV volume</string>
+    <string name="mobile_cast_unavailable">Connect to Wi-Fi to play on a TV</string>
+
 </resources>

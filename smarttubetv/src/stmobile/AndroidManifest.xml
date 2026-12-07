@@ -177,6 +177,14 @@
             android:exported="false"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden"
             android:theme="@style/Theme.SmarterTube.Mobile" />
+        <!-- "Playing on TV" remote screen (Play on TV). -->
+        <activity
+            android:name="com.liskovsoft.smartyoutubetv2.mobile.cast.CastRemoteActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.SmarterTube.Mobile" />
 
         <!-- Native phone About screen (fork-attribution surface). -->
         <activity

@@ -34,7 +34,7 @@ Current release: `v1.0.0-rc.3+st32.87`  ·  Upstream SmartTube base: `32.87`  ·
 - **Casting to a Chromecast is not supported** (by design, same as upstream SmartTube): a Cast
   sender needs Google's Cast SDK, which requires Google Play Services; SmartTube deliberately runs
   without them (also a condition for F-Droid). Upstream's receiver side is available: Settings >
-  Remote control links the YouTube app on another device to SmarterTube. Closed [#7].
+  Remote control links the YouTube app on another device to SmarterTube. Closed [#7]. Sending a video to a SmartTube **TV** is separate and does not need the Cast SDK: see "Play on TV" in the feature matrix.
 
 [#7]: https://github.com/CodeSculptor/SmarterTube/issues/7
 
@@ -141,7 +141,7 @@ Resolved this release:
 - **Landscape video cropped with the tab bar over it when an app language/country is set** — fixed
   in v0.9.10-beta.1 ([#82], ojkaas's fix from PR #76; verified on device with a country set).
 - **Media notification had no controls and tapping it did nothing** — fixed in v0.9.10-beta.1
-  ([#84], verified on device; Android 12 and older untested).
+  ([#84]).
 - **Picture-in-picture stopped after a second lock/unlock** — fixed in v0.9.10-beta.1 ([#69],
   verified on device).
 - **New in v0.9.10-beta.1:** share a video from the current time ([#83]) and smooth pinch to zoom

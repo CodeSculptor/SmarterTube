@@ -7,7 +7,7 @@
 //   * crash reports are message-free stack traces, grouped by a hash of the trace.
 //
 // Routes:
-//   POST /ping    {v, sdk, new_week, new_month, first, src?} -> bumps today's counters
+//   POST /ping    {v, sdk, new_week, new_month, first, src?, cast?} -> bumps today's counters
 //   POST /crash   {v, sdk, device, trace}                -> upserts a crash group
 //   GET  /        public dashboard page (renders /stats)
 //   GET  /stats   public aggregate counts (JSON; ?days=7|30|90|365|730, default 90; cached)
@@ -90,6 +90,16 @@ async function ping(request, env) {
          first = first + excluded.first`
     ).bind(today(), b.src, w, m, f).run();
   }
+  if (b.cast === true) {
+    // Optional feature counter ("Play on TV was used since the last count"). Tolerates a database that
+    // has not been migrated yet (see schema.sql), so a missing table can never fail a ping.
+    try {
+      await env.DB.prepare(
+        `INSERT INTO feature_days (day, feature, pings) VALUES (?1, 'cast', 1)
+         ON CONFLICT (day, feature) DO UPDATE SET pings = pings + 1`
+      ).bind(today()).run();
+    } catch (e) { /* table missing: ignore */ }
+  }
   return new Response(null, { status: 204 });
 }
 
@@ -163,8 +173,15 @@ async function computeStats(env, days) {
   const sources = await env.DB.prepare(
     `SELECT src, SUM(pings) AS pings, SUM(first) AS new_installs FROM pings_src WHERE day >= ?1 GROUP BY src ORDER BY pings DESC`
   ).bind(since).all();
+  let features = [];
+  try {
+    const f = await env.DB.prepare(
+      `SELECT feature, SUM(pings) AS pings FROM feature_days WHERE day >= ?1 GROUP BY feature ORDER BY feature`
+    ).bind(since).all();
+    features = f.results;
+  } catch (e) { /* table missing: no feature counters yet */ }
   return {
-    since, days, generated: new Date().toISOString(),
+    since, days, generated: new Date().toISOString(), features,
     daily: daily.results, weekly: weekly.results, monthly: monthly.results,
     versions: versions.results, android_sdk: android.results, sources: sources.results,
   };

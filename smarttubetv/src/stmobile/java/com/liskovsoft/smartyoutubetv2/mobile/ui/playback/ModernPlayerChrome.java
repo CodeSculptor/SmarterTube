@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.mobile.offline.OfflineDownloads;
 import com.liskovsoft.smartyoutubetv2.mobile.offline.OfflineSupport;
+import com.liskovsoft.smartyoutubetv2.mobile.cast.CastController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import android.text.TextUtils;
@@ -458,6 +459,15 @@ final class ModernPlayerChrome {
             saveOffline.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_modern_save));
             actions.add(saveOffline);
         }
+        // Send this video to a SmartTube TV on the same Wi-Fi; hidden when there is no Wi-Fi/Ethernet.
+        CastController cast = CastController.instance(mActivity);
+        if (cast.isConnected() || CastController.isAvailable(mActivity)) {
+            Action playOnTv = new Action(R.id.action_mobile_play_on_tv, cast.isConnected()
+                    ? mActivity.getString(R.string.mobile_cast_playing_on, cast.tvName())
+                    : mActivity.getString(R.string.mobile_cast_play_on_tv));
+            playOnTv.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_cast));
+            actions.add(playOnTv);
+        }
         // The app's Settings screen, opened over the player so Back returns to this video.
         Action appSettings = new Action(R.id.action_mobile_app_settings, mActivity.getString(R.string.mobile_app_settings));
         appSettings.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_modern_settings));
@@ -787,6 +797,10 @@ final class ModernPlayerChrome {
                 }
                 if (action.getId() == R.id.action_mobile_app_settings) {
                     mHost.openAppSettings();
+                    return;
+                }
+                if (action.getId() == R.id.action_mobile_play_on_tv) {
+                    mHost.playOnTv();
                     return;
                 }
                 VideoPlayerGlue glue = mHost.glue();

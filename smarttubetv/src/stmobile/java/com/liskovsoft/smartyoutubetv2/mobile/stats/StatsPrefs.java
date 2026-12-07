@@ -16,6 +16,7 @@ public final class StatsPrefs {
     private static final String KEY_LAST_DAY = "last_day";
     private static final String KEY_LAST_WEEK = "last_week";
     private static final String KEY_LAST_MONTH = "last_month";
+    private static final String KEY_CAST_USED = "cast_used";
 
     public enum Consent {
         /** Never asked — the one-time prompt is still due. Nothing is sent. */
@@ -59,6 +60,24 @@ public final class StatsPrefs {
                 .putLong(KEY_LAST_WEEK, state.lastWeek)
                 .putLong(KEY_LAST_MONTH, state.lastMonth)
                 .apply();
+    }
+
+    /**
+     * "Play on TV was used since the last usage count" - one boolean, no TV name or id. Only recorded
+     * when stats are on, so nothing is kept for users who said no.
+     */
+    public static void markCastUsed(Context context) {
+        if (isEnabled(context)) {
+            prefs(context).edit().putBoolean(KEY_CAST_USED, true).apply();
+        }
+    }
+
+    public static boolean isCastUsed(Context context) {
+        return prefs(context).getBoolean(KEY_CAST_USED, false);
+    }
+
+    public static void clearCastUsed(Context context) {
+        prefs(context).edit().remove(KEY_CAST_USED).apply();
     }
 
     private static SharedPreferences prefs(Context context) {
