@@ -300,8 +300,8 @@ android {
             // 23754 = v1.0.0-rc.2+st32.83 (upstream 32.83: video no longer restarts from 0 at the end with SABR, Turkish-locale crash fix; Shorts only followed by Shorts #113).
             // 23755 = v1.0.0-rc.3+st32.87 (upstream 32.85-32.87; offline saving; relaunch from background #120, Shorts swipe-back #113, portrait Comments size #115, Android 4.4 crashes and menu button #116).
             // 23756 = v1.0.0-rc.4+st32.93 (upstream 32.88-32.93: SABR/playback token fixes, Belarusian; Play on TV #118).
-            versionCode 23755
-            versionName "v1.0.0-rc.3+st32.87"
+            versionCode 23756
+            versionName "v1.0.0-rc.4+st32.93"
             // Reproducible builds: override defaultConfig's System.currentTimeMillis() stamp.
             buildConfigField "long", "TIMESTAMP", "0L"
         }
