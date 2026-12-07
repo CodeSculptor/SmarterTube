@@ -1,6 +1,6 @@
 # "Send to TV" from the phone (cast sender) — feasibility spike and design
 
-Status: **Owner approved TV-only (2026-11-23); M0-M2 implemented; in progress** (code in `smarttubetv/src/stmobile/.../mobile/cast/`, device script in `docs/cast-device-test.md`). Chromecast stays deferred. Branch `claude/feat-cast-sender`.
+Status: **Owner approved TV-only (2026-11-23); M0-M2 implemented and on master** (code in `smarttubetv/src/stmobile/.../mobile/cast/`, device script in `docs/cast-device-test.md`). Chromecast stays deferred.
 
 Built vs this design: discovery, DIAL launch, pairing, lounge bind/stream/commands, picker, remote screen (play/pause, seek, prev/next, volume, stop, play-here), TV-code fallback, stats boolean. Not built: Classic-style entry, long-press card entry, mini-player/notification/VolumeProvider integration, queue. Wire details marked "to confirm with a TV" are settled by the device script.
 
