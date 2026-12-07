@@ -135,6 +135,10 @@ public class MobileAppDialogFragment extends Fragment implements AppDialogView {
     public void onDestroy() {
         super.onDestroy();
 
+        if (mCommentsReceiver != null && mCommentInput != null && mCommentsReceiver.canPost()) {
+            mCommentsReceiver.setDraft(mCommentInput.getText().toString());
+        }
+
         // Hand the loaded comments back to the controller (enables instant restore on reopen) and
         // clear the receiver's callback so it doesn't retain this fragment's views.
         if (mInlineReceiver != null) {
@@ -493,6 +497,9 @@ public class MobileAppDialogFragment extends Fragment implements AppDialogView {
         }
         boolean show = receiver != null && receiver.canPost();
         mComposer.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show && mCommentInput.length() == 0 && receiver.getDraft() != null) {
+            mCommentInput.setText(receiver.getDraft());
+        }
         if (show && getActivity() != null) {
             // Keep the input above the keyboard.
             getActivity().getWindow().setSoftInputMode(
@@ -527,35 +534,35 @@ public class MobileAppDialogFragment extends Fragment implements AppDialogView {
         mCommentInput.setEnabled(false);
         Toast.makeText(context, R.string.mobile_comment_posting, Toast.LENGTH_SHORT).show();
 
+        final android.content.Context appContext = context.getApplicationContext();
         mCommentsReceiver.onPostComment(text, new CommentsReceiver.PostCallback() {
             @Override
             public void onPosted() {
-                finishPost(true, null);
+                finishPost(appContext, true, null);
             }
 
             @Override
             public void onFailed(String message) {
-                finishPost(false, message);
+                finishPost(appContext, false, message);
             }
         });
     }
 
-    private void finishPost(boolean ok, String message) {
+    /** The outcome is reported even if the comments screen has been closed meanwhile. */
+    private void finishPost(android.content.Context appContext, boolean ok, String message) {
         mPosting = false;
-        if (mCommentSend == null || mCommentInput == null || getContext() == null) {
-            return;
+        if (mCommentSend != null && mCommentInput != null) {
+            mCommentSend.setEnabled(true);
+            mCommentInput.setEnabled(true);
+            if (ok) {
+                mCommentInput.setText("");
+            }
         }
-        mCommentSend.setEnabled(true);
-        mCommentInput.setEnabled(true);
-        if (ok) {
-            mCommentInput.setText("");
-            Toast.makeText(getContext(), R.string.mobile_comment_posted, Toast.LENGTH_LONG).show();
-        } else {
-            // The draft stays in the box; no automatic retry (it could create a duplicate).
-            Toast.makeText(getContext(), TextUtils.isEmpty(message)
-                    ? getString(R.string.mobile_comment_failed_generic)
-                    : getString(R.string.mobile_comment_failed, message), Toast.LENGTH_LONG).show();
-        }
+        // On failure the draft stays; no automatic retry (it could create a duplicate).
+        String toast = ok ? appContext.getString(R.string.mobile_comment_posted)
+                : TextUtils.isEmpty(message) ? appContext.getString(R.string.mobile_comment_failed_generic)
+                : appContext.getString(R.string.mobile_comment_failed, message);
+        Toast.makeText(appContext, toast, Toast.LENGTH_LONG).show();
     }
 
     private final RecyclerView.OnScrollListener mPaginationListener = new RecyclerView.OnScrollListener() {

@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.CommentsRece
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.AbstractCommentsReceiver;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.misc.comments.CommentPoster;
 import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
 import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
@@ -28,7 +29,8 @@ public class CommentsController extends BasePlayerController {
     private String mCommentsKey;
     private String mTitle;
     private String mVideoId;
-    private Disposable mPostAction;
+    private String mDraft;
+    private boolean mIsPosting;
     private Pair<String, Backup> mBackup;
 
     public CommentsController() {
@@ -45,7 +47,11 @@ public class CommentsController extends BasePlayerController {
         mLiveChatKey = metadata != null && metadata.getLiveChatKey() != null ? metadata.getLiveChatKey() : null;
         mCommentsKey = metadata != null && metadata.getCommentsKey() != null ? metadata.getCommentsKey() : null;
         mTitle = metadata != null ? metadata.getTitle() : null;
-        mVideoId = metadata != null ? metadata.getVideoId() : null;
+        String videoId = metadata != null ? metadata.getVideoId() : null;
+        if (!Helpers.equals(videoId, mVideoId)) {
+            mDraft = null;
+        }
+        mVideoId = videoId;
         if (mBackup != null && !Helpers.equals(mBackup.first, mCommentsKey)) {
             mBackup = null;
         }
@@ -130,6 +136,16 @@ public class CommentsController extends BasePlayerController {
             }
 
             @Override
+            public String getDraft() {
+                return mDraft;
+            }
+
+            @Override
+            public void setDraft(String text) {
+                mDraft = text;
+            }
+
+            @Override
             public void onFinish(Backup backup) {
                 super.onFinish(backup);
                 if (Helpers.equals(backupKey, mCommentsKey)) {
@@ -171,22 +187,28 @@ public class CommentsController extends BasePlayerController {
 
     /** One attempt only: a failed post is reported to the caller and never retried here (duplicates). */
     private void postComment(String videoId, String text, CommentsReceiver.PostCallback callback) {
-        RxHelper.disposeActions(mPostAction);
+        if (mIsPosting) {
+            callback.onFailed("Your previous comment is still being sent");
+            return;
+        }
 
-        mPostAction = getCommentsService().createCommentObserve(videoId, text)
+        mIsPosting = true;
+
+        // Deliberately not disposed with the other actions: closing the screen mustn't hide the outcome.
+        CommentPoster.post(videoId, text)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
-                        ignored -> {},
-                        error -> {
-                            Log.e(TAG, "Comment post failed: %s", error.getMessage());
-                            if (callback != null) {
-                                callback.onFailed(error.getMessage());
-                            }
-                        },
                         () -> {
-                            if (callback != null) {
-                                callback.onPosted();
+                            mIsPosting = false;
+                            if (Helpers.equals(videoId, mVideoId)) {
+                                mDraft = null;
                             }
+                            callback.onPosted();
+                        },
+                        error -> {
+                            mIsPosting = false;
+                            Log.e(TAG, "Comment post failed: %s", error.getMessage());
+                            callback.onFailed(error.getMessage());
                         }
                 );
     }

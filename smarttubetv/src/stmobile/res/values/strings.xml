@@ -241,7 +241,7 @@
     <string name="mobile_comment_send">Post</string>
     <string name="mobile_comment_posting">Posting…</string>
     <string name="mobile_comment_posted">Comment posted. YouTube may take a moment to show it, or may hide it.</string>
-    <string name="mobile_comment_failed">Couldn\'t post your comment: %1$s. Your text is kept; tap Post to try again.</string>
+    <string name="mobile_comment_failed">Couldn\'t post your comment: %1$s. Your text is kept.</string>
     <string name="mobile_comment_failed_generic">Couldn\'t post your comment. Your text is kept; tap Post to try again.</string>
     <string name="mobile_comment_notice_title">Posting comments</string>
     <string name="mobile_comment_notice_body">Comments are posted through an unofficial YouTube client, so YouTube may filter or hide them. If a post fails, your text is kept and nothing is retried automatically. Tap Post again to send.</string>

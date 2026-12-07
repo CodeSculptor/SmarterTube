@@ -67,6 +67,15 @@ public abstract class AbstractCommentsReceiver implements CommentsReceiver {
     }
 
     @Override
+    public String getDraft() {
+        return null;
+    }
+
+    @Override
+    public void setDraft(String text) {
+    }
+
+    @Override
     public void onFinish(Backup backup) {
         setCallback(null); // Mem leak fix (holds AppDialogActivity)
     }

@@ -236,12 +236,11 @@ Resolved this release:
 
 ## Comment replies and deleting own comments
 
-- Phone comments can be posted at the top level only. Public reports on the YouTube TV client path
-  say replies need a device-attestation token that this client can't produce, and a reply request
-  built like a comment silently becomes a top-level comment, so replies are deliberately not offered.
-  The TV responses also carry no delete action for your own comments.
-- The sign-in token is requested without the `youtube` scope; if YouTube rejects posting for that
-  reason, the composer shows the error and users would need to sign in again.
+- Phone comments can be posted at the top level only. Replies need a device-attestation token that
+  the YouTube TV client path can't produce, and a reply request built like a comment silently becomes
+  a top-level comment, so replies are not offered.
+- Deleting your own comment is not offered: no delete action is known on the TV client path. Use
+  YouTube in a browser to delete a comment.
 
 ## Updater notes
 
