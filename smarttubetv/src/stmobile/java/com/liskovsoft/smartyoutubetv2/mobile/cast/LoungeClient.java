@@ -72,7 +72,8 @@ final class LoungeClient {
 
     /** Resolves a pairing code (typed by the user, or registered by the TV after a DIAL launch). */
     static LoungeProtocol.Screen getScreen(String pairingCode) throws IOException {
-        FormBody body = new FormBody.Builder().add("pairing_code", pairingCode.replace("-", "").replace(" ", "")).build();
+        // Sent exactly as given: the code we hand a TV over DIAL is a UUID and the TV registers it hyphens and all.
+        FormBody body = new FormBody.Builder().add("pairing_code", pairingCode).build();
         String text = post(LoungeProtocol.GET_SCREEN_URL, body);
         return LoungeProtocol.parseScreen(text);
     }

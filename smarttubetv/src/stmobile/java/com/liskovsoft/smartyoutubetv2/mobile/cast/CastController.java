@@ -163,7 +163,8 @@ public final class CastController {
         begin(null);
         mIo.execute(() -> {
             try {
-                LoungeProtocol.Screen screen = LoungeClient.getScreen(code);
+                // A typed code is shown in groups (123-456-789-012) but registered without the separators.
+                LoungeProtocol.Screen screen = LoungeClient.getScreen(code.replace("-", "").replace(" ", ""));
                 if (screen == null) {
                     fail(callback, R.string.mobile_cast_error_code);
                     return;
