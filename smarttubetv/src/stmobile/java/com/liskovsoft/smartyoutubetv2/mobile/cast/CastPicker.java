@@ -85,6 +85,13 @@ public final class CastPicker {
             mStatus.setText(R.string.mobile_cast_searching);
             content.addView(mStatus);
 
+            // Always visible: the code works even when tapping a TV in the list doesn't, and the status
+            // line above gets replaced by progress and error messages.
+            TextView help = new TextView(mUi);
+            help.setText(R.string.mobile_cast_code_help);
+            help.setPadding(0, pad / 2, 0, 0);
+            content.addView(help); // above the list, so a long list can't push it off screen
+
             mList = new ListView(mUi);
             mAdapter = new ArrayAdapter<>(mUi, android.R.layout.simple_list_item_1, mLabels);
             mList.setAdapter(mAdapter);
@@ -143,6 +150,7 @@ public final class CastPicker {
             input.setHint(R.string.mobile_cast_code_hint);
             new AlertDialog.Builder(mUi)
                     .setTitle(R.string.mobile_cast_code_title)
+                    .setMessage(R.string.mobile_cast_code_steps)
                     .setView(input)
                     .setPositiveButton(R.string.mobile_cast_code_connect, (d, w) -> {
                         String code = input.getText().toString().trim();
