@@ -230,22 +230,26 @@ final class MobileSettingsRows {
     }
 
     /**
-     * Phone-only "Upload notifications" on/off toggle (Part 2 — push). Drives
+     * Phone-only "Upload notifications" off / all / bell-only choice (Part 2 — push). Drives
      * {@link MobileNotificationPrefs} and (re)schedules {@link NotificationPollWorker}. On enable,
      * asks for the Android 13+ POST_NOTIFICATIONS permission via the host activity.
      */
     private static void showNotificationsToggle(Activity context) {
         String[] labels = {
                 context.getString(R.string.mobile_notifications_option_off),
-                context.getString(R.string.mobile_notifications_option_on),
+                context.getString(R.string.mobile_notifications_option_all),
+                context.getString(R.string.mobile_notifications_option_bell),
         };
         boolean enabled = MobileNotificationPrefs.isEnabled(context);
-        int checked = enabled ? 1 : 0;
+        int checked = !enabled ? 0 : MobileNotificationPrefs.isBellOnly(context) ? 2 : 1;
         new AlertDialog.Builder(context)
                 .setTitle(R.string.mobile_notifications_title)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    boolean turnOn = which == 1;
+                    boolean turnOn = which != 0;
                     dialog.dismiss();
+                    if (turnOn) {
+                        MobileNotificationPrefs.setBellOnly(context, which == 2);
+                    }
                     if (turnOn == enabled) {
                         return;
                     }

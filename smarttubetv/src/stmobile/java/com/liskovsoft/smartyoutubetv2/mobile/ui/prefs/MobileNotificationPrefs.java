@@ -33,6 +33,7 @@ import java.util.List;
 public final class MobileNotificationPrefs {
     private static final String PREFS_NAME = "mobile_notification_prefs";
     private static final String KEY_ENABLED = "enabled";
+    private static final String KEY_BELL_ONLY = "bell_only";
     private static final String KEY_PROMPTED = "prompted";
     private static final String KEY_SEEN = "seen_ids";
     private static final String KEY_HISTORY = "history";
@@ -52,6 +53,15 @@ public final class MobileNotificationPrefs {
 
     public static void setEnabled(Context context, boolean enabled) {
         prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply();
+    }
+
+    /** Alert only for channels whose bell is set to "All" (default: every subscription). */
+    public static boolean isBellOnly(Context context) {
+        return prefs(context).getBoolean(KEY_BELL_ONLY, false);
+    }
+
+    public static void setBellOnly(Context context, boolean bellOnly) {
+        prefs(context).edit().putBoolean(KEY_BELL_ONLY, bellOnly).apply();
     }
 
     /** Whether the one-time "Get notified about new uploads?" prompt has already been shown. */

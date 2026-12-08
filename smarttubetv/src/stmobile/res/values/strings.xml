@@ -119,6 +119,8 @@
     <string name="mobile_notifications_title">Upload notifications</string>
     <string name="mobile_notifications_summary">Get notified when channels you follow upload</string>
     <string name="mobile_notifications_option_on">On</string>
+    <string name="mobile_notifications_option_all">All subscriptions</string>
+    <string name="mobile_notifications_option_bell">Only channels with the bell on \"All\"</string>
     <string name="mobile_notifications_option_off">Off</string>
     <string name="mobile_notifications_channel_name">New uploads</string>
     <string name="mobile_notifications_prompt_title">Get notified about new uploads?</string>
