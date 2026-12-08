@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -42,8 +43,15 @@ public class MobileAboutActivity extends AppCompatActivity {
 
         findViewById(R.id.link_upstream).setOnClickListener(v ->
                 openUrl(getString(R.string.mobile_about_url_upstream)));
-        findViewById(R.id.link_fork).setOnClickListener(v ->
+        findViewById(R.id.link_star).setOnClickListener(v ->
                 openUrl(getString(R.string.mobile_about_url_fork)));
+        findViewById(R.id.link_share).setOnClickListener(v -> shareApp());
+        findViewById(R.id.link_report).setOnClickListener(v ->
+                openUrl(getString(R.string.mobile_about_url_report)));
+        findViewById(R.id.link_telegram).setOnClickListener(v ->
+                openUrl(getString(R.string.mobile_about_url_telegram)));
+        findViewById(R.id.link_discord).setOnClickListener(v ->
+                openUrl(getString(R.string.mobile_about_url_discord)));
 
         findViewById(R.id.btn_check_updates).setOnClickListener(v -> checkForUpdates());
     }
@@ -114,6 +122,19 @@ public class MobileAboutActivity extends AppCompatActivity {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            // No browser installed (or it refused): show the address so it isn't a dead tap.
+            Toast.makeText(this, getString(R.string.mobile_about_no_browser, url), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void shareApp() {
+        Intent send = new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, getString(R.string.mobile_about_share_text,
+                        getString(R.string.mobile_about_url_fork)));
+        try {
+            startActivity(Intent.createChooser(send, getString(R.string.mobile_about_link_share)));
         } catch (Exception ignored) {
         }
     }

@@ -115,11 +115,51 @@
                 android:background="?android:attr/selectableItemBackground" />
 
             <TextView
-                android:id="@+id/link_fork"
+                android:id="@+id/link_star"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="12dp"
-                android:text="@string/mobile_about_link_fork"
+                android:text="@string/mobile_about_link_star"
+                android:textColor="@color/brand_accent"
+                android:textSize="15sp"
+                android:background="?android:attr/selectableItemBackground" />
+
+            <TextView
+                android:id="@+id/link_share"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:text="@string/mobile_about_link_share"
+                android:textColor="@color/brand_accent"
+                android:textSize="15sp"
+                android:background="?android:attr/selectableItemBackground" />
+
+            <TextView
+                android:id="@+id/link_report"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:text="@string/mobile_about_link_report"
+                android:textColor="@color/brand_accent"
+                android:textSize="15sp"
+                android:background="?android:attr/selectableItemBackground" />
+
+            <TextView
+                android:id="@+id/link_telegram"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:text="@string/mobile_about_link_telegram"
+                android:textColor="@color/brand_accent"
+                android:textSize="15sp"
+                android:background="?android:attr/selectableItemBackground" />
+
+            <TextView
+                android:id="@+id/link_discord"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:text="@string/mobile_about_link_discord"
                 android:textColor="@color/brand_accent"
                 android:textSize="15sp"
                 android:background="?android:attr/selectableItemBackground" />
