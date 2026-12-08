@@ -12,6 +12,8 @@ public final class OfflinePrefs {
     private static final String KEY_WIFI_ONLY = "wifi_only";
     private static final String KEY_NOTICE_SHOWN = "notice_shown";
 
+    private static final String KEY_QUALITY = "quality";
+
     private OfflinePrefs() {}
 
     private static SharedPreferences prefs(Context c) {
@@ -22,6 +24,10 @@ public final class OfflinePrefs {
     public static void setWifiOnly(Context c, boolean v) { prefs(c).edit().putBoolean(KEY_WIFI_ONLY, v).apply(); }
     public static boolean isNoticeShown(Context c) { return prefs(c).getBoolean(KEY_NOTICE_SHOWN, false); }
     public static void setNoticeShown(Context c) { prefs(c).edit().putBoolean(KEY_NOTICE_SHOWN, true).apply(); }
+
+    /** The last chosen quality (short side), 0 for audio only. */
+    public static int quality(Context c) { return prefs(c).getInt(KEY_QUALITY, 720); }
+    public static void setQuality(Context c, int v) { prefs(c).edit().putInt(KEY_QUALITY, v).apply(); }
 
     /** App-private storage (no permission needed, removed on uninstall). */
     public static OfflineStore store(Context c) {

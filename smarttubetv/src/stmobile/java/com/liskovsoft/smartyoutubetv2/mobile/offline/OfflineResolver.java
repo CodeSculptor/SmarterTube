@@ -10,12 +10,8 @@ import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Looks up a video's direct progressive stream for saving. Deliberately independent of the
- * playback chain in MediaServiceCore (that chain is tuned for streaming and often returns SABR-only
- * results): one unauthenticated innertube /player call with the Android client, whose muxed MP4
- * (itag 18, 360p) is served as plain ranged HTTP (M0 spike, see docs/design/offline-saving.md).
- * Nothing here defeats signing, DRM or token checks: if the response has no direct URL the video is
- * simply not saveable.
+ * The 360p fallback behind {@link OfflineEngineResolver}: one unauthenticated /player call with the
+ * Android client, whose muxed MP4 (itag 18) is served as plain ranged HTTP.
  */
 public final class OfflineResolver {
     // Public client constants; keep in step with MediaServiceCore's ANDROID client (CLIENTS.ANDROID).

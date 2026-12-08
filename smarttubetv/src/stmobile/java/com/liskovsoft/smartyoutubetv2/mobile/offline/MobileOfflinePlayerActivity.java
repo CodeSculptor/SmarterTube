@@ -1,5 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.mobile.offline;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -14,12 +17,16 @@ import com.google.android.exoplayer2.ExoPlayerFactory;
 import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.source.ExtractorMediaSource;
+import com.google.android.exoplayer2.source.MediaSource;
+import com.google.android.exoplayer2.source.MergingMediaSource;
 import com.google.android.exoplayer2.ui.PlayerView;
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory;
 import com.google.android.exoplayer2.util.Util;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Plays a saved video straight from its file with a plain ExoPlayer view. Deliberately separate from
@@ -45,8 +52,7 @@ public class MobileOfflinePlayerActivity extends AppCompatActivity {
 
         String videoId = getIntent().getStringExtra(EXTRA_VIDEO_ID);
         mMeta = videoId != null ? mStore.get(videoId) : null;
-        File file = mMeta != null ? mStore.videoFile(videoId) : null;
-        if (mMeta == null || file == null || !file.exists() || file.length() == 0) {
+        if (mMeta == null || (mStore.videoFile(videoId).length() == 0 && mStore.audioFile(videoId).length() == 0)) {
             Toast.makeText(this, R.string.mobile_offline_damaged, Toast.LENGTH_LONG).show();
             finish();
             return;
@@ -55,8 +61,17 @@ public class MobileOfflinePlayerActivity extends AppCompatActivity {
         mView = new PlayerView(this);
         mView.setBackgroundColor(0xFF000000);
         mView.setKeepContentOnPlayerReset(true);
+        // Black behind the hidden system bars too, whatever the app theme.
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF000000));
         setContentView(mView);
         hideSystemBars();
+        if (!mStore.videoFile(videoId).exists()) {
+            // Audio only: show the picture and keep the controls up.
+            Bitmap art = BitmapFactory.decodeFile(mStore.thumbFile(videoId).getAbsolutePath());
+            if (art != null) mView.setDefaultArtwork(new BitmapDrawable(getResources(), art));
+            mView.setControllerShowTimeoutMs(0);
+            mView.setControllerHideOnTouch(false);
+        }
     }
 
     @Override
@@ -73,8 +88,13 @@ public class MobileOfflinePlayerActivity extends AppCompatActivity {
                 }
             });
             DefaultDataSourceFactory factory = new DefaultDataSourceFactory(this, Util.getUserAgent(this, "SmarterTube"));
-            mPlayer.prepare(new ExtractorMediaSource.Factory(factory)
-                    .createMediaSource(Uri.fromFile(mStore.videoFile(mMeta.videoId))));
+            ExtractorMediaSource.Factory sources = new ExtractorMediaSource.Factory(factory);
+            List<MediaSource> tracks = new ArrayList<>();
+            for (File f : new File[]{mStore.videoFile(mMeta.videoId), mStore.audioFile(mMeta.videoId)}) {
+                if (f.exists()) tracks.add(sources.createMediaSource(Uri.fromFile(f)));
+            }
+            mPlayer.prepare(tracks.size() == 1 ? tracks.get(0)
+                    : new MergingMediaSource(tracks.toArray(new MediaSource[0])));
             long resume = mMeta.positionMs;
             long duration = mMeta.durationSec * 1000;
             if (resume > 0 && (duration <= 0 || resume < duration - END_MARGIN_MS)) {

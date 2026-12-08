@@ -39,6 +39,12 @@ public final class OfflineDownloadPlan {
     }
 
     /** 403/410 from a ranged GET means the signed URL expired: re-resolve it. */
+    /** Whether bytes saved from one stream may be continued from another lookup's stream. */
+    public static boolean sameStream(int oldItag, long oldBytes, int newItag, long newBytes) {
+        if (oldItag == 0) return false;
+        return oldItag == newItag && (oldBytes <= 0 || newBytes <= 0 || oldBytes == newBytes);
+    }
+
     public static boolean isExpiredUrl(int httpCode) {
         return httpCode == 403 || httpCode == 410;
     }
