@@ -98,23 +98,56 @@ public final class OfflineDownloads {
                     .setMessage(R.string.mobile_offline_notice_message)
                     .setPositiveButton(R.string.mobile_offline_notice_save, (d, w) -> {
                         OfflinePrefs.setNoticeShown(activity);
-                        start(activity, videoId, title, author);
+                        chooseQuality(activity, videoId, title, author);
                     })
                     .setNegativeButton(android.R.string.cancel, null)
                     .show();
         } else {
-            start(activity, videoId, title, author);
+            chooseQuality(activity, videoId, title, author);
         }
     }
 
-    private static void start(Context context, String videoId, String title, String author) {
+    static final int[] QUALITIES = {1080, 720, 480, 360, OfflineSelector.AUDIO_ONLY};
+
+    private static void chooseQuality(final Activity activity, final String videoId, final String title,
+                                      final String author) {
+        SavedVideo existing = OfflinePrefs.store(activity).get(videoId);
+        if (existing != null && existing.isDone()) {
+            Toast.makeText(activity, R.string.mobile_offline_already, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        CharSequence[] labels = new CharSequence[QUALITIES.length];
+        int checked = 1;
+        for (int i = 0; i < QUALITIES.length; i++) {
+            labels[i] = QUALITIES[i] == OfflineSelector.AUDIO_ONLY
+                    ? activity.getString(R.string.mobile_offline_audio_only) : QUALITIES[i] + "p";
+            if (QUALITIES[i] == OfflinePrefs.quality(activity)) checked = i;
+        }
+        OfflineDialogs.builder(activity)
+                .setTitle(R.string.mobile_offline_quality_title)
+                .setSingleChoiceItems(labels, checked, (d, which) -> {
+                    d.dismiss();
+                    OfflinePrefs.setQuality(activity, QUALITIES[which]);
+                    start(activity, videoId, title, author, QUALITIES[which]);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static void start(Context context, String videoId, String title, String author, int maxHeight) {
         OfflineStore store = OfflinePrefs.store(context);
         SavedVideo existing = store.get(videoId);
         if (existing != null && existing.isDone()) {
             Toast.makeText(context, R.string.mobile_offline_already, Toast.LENGTH_SHORT).show();
             return;
         }
+        // An unfinished save in another quality starts over.
+        if (existing != null && existing.maxHeight != maxHeight) {
+            delete(context, videoId);
+            existing = null;
+        }
         SavedVideo v = existing != null ? existing : new SavedVideo();
+        v.maxHeight = maxHeight;
         v.videoId = videoId;
         if (title != null) v.title = title;
         if (author != null) v.author = author;
@@ -127,6 +160,7 @@ public final class OfflineDownloads {
             Toast.makeText(context, R.string.mobile_offline_cant_generic, Toast.LENGTH_LONG).show();
             return;
         }
+        WorkManager.getInstance(context.getApplicationContext()).cancelUniqueWork(workName(videoId));
         enqueue(context, videoId);
         Toast.makeText(context, OfflinePrefs.isWifiOnly(context)
                 ? R.string.mobile_offline_started_wifi : R.string.mobile_offline_started, Toast.LENGTH_LONG).show();

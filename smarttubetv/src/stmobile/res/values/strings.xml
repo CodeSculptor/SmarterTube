@@ -211,8 +211,10 @@
     <string name="mobile_offline_cant_generic">This video can\'t be saved right now.</string>
     <string name="mobile_offline_no_space">Not enough free space.</string>
     <string name="mobile_offline_damaged">This saved video is damaged. Delete it from Saved videos and save it again.</string>
+    <string name="mobile_offline_quality_title">Save to watch later</string>
+    <string name="mobile_offline_audio_only">Audio only</string>
     <string name="mobile_offline_notice_title">Save for offline viewing</string>
-    <string name="mobile_offline_notice_message">Saved videos are kept on this device for your own offline use, in standard quality (360p). They are stored in the app\'s private storage, can\'t be shared from here, and are removed if you uninstall the app. Please respect creators: only save what you would be fine to watch normally. Some videos can\'t be saved.</string>
+    <string name="mobile_offline_notice_message">Saved videos are kept on this device for your own offline use, in the quality you choose. They are stored in the app\'s private storage, can\'t be shared from here, and are removed if you uninstall the app. Please respect creators: only save what you would be fine to watch normally. Some videos can\'t be saved.</string>
     <string name="mobile_offline_notice_save">Save</string>
     <!-- Play on TV (send to a SmartTube TV on the same Wi-Fi) -->
     <string name="mobile_cast_play_on_tv">Play on TV</string>

@@ -19,6 +19,11 @@ public final class SavedVideo {
     public String reason;
     public long totalBytes = -1;
     public int itag;
+    /** Chosen quality (short side), 0 for audio only; -1 for saves made before there was a choice. */
+    public int maxHeight = -1;
+    public long videoBytes = -1;
+    public int audioItag;
+    public long audioBytes = -1;
     public String qualityLabel;
     public long createdAt;
     public long positionMs;
@@ -38,6 +43,10 @@ public final class SavedVideo {
             o.put("reason", reason);
             o.put("totalBytes", totalBytes);
             o.put("itag", itag);
+            o.put("maxHeight", maxHeight);
+            o.put("videoBytes", videoBytes);
+            o.put("audioItag", audioItag);
+            o.put("audioBytes", audioBytes);
             o.put("qualityLabel", qualityLabel);
             o.put("createdAt", createdAt);
             o.put("positionMs", positionMs);
@@ -58,6 +67,10 @@ public final class SavedVideo {
         v.reason = o.isNull("reason") ? null : o.optString("reason", null);
         v.totalBytes = o.optLong("totalBytes", -1);
         v.itag = o.optInt("itag", 0);
+        v.maxHeight = o.optInt("maxHeight", -1);
+        v.videoBytes = o.optLong("videoBytes", -1);
+        v.audioItag = o.optInt("audioItag", 0);
+        v.audioBytes = o.optLong("audioBytes", -1);
         v.qualityLabel = o.isNull("qualityLabel") ? null : o.optString("qualityLabel", null);
         v.createdAt = o.optLong("createdAt", 0);
         v.positionMs = o.optLong("positionMs", 0);

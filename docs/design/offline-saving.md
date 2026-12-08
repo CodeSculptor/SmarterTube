@@ -496,3 +496,49 @@ Setup: `assembleStmobileDebug`, Wi-Fi on, Modern player style (the default).
 
 Known gaps to expect: 360p only; no mini-player or background audio for saved items; the library
 refreshes once per second; Cancel in the notification keeps the partial file.
+
+---
+
+# M2: quality choice and audio only
+
+The owner reopened the line drawn above (2026-12-07): saving may use the stream info and token the
+app's own engine already produces for playback. Nothing new is generated and no new service is used.
+
+## Spike (emulator, engine called directly, signed out, 2 videos)
+
+- The client playback normally picks (TV) returns no per-quality URL: it streams segment by segment.
+  Only the 360p single file has a URL there.
+- **TV Samsung, TV downgraded and visionOS**, all already in the engine's client list, return a URL
+  for every quality (H.264 up to 1080p, AAC audio). Ranged requests succeeded at the start, at 1 MB,
+  at 3 MB and at the last 500 KB.
+- Android VR URLs stop after about 1 MB; web, mobile web and iOS return no per-quality URLs.
+
+## As built
+
+- Picker after "Save offline": 1080p, 720p (default), 480p, 360p, Audio only. The last choice is
+  remembered. The picked stream is the tallest H.264 up to that size; audio is the original-language
+  AAC track.
+- `OfflineEngineResolver` asks the three clients above in turn; if none answers, the 360p single-file
+  lookup is the fallback (not for audio only). All of it is in stmobile; no `common/` or
+  MediaServiceCore change.
+- **No muxing.** Video and audio stay as two private files and the offline player plays them together
+  (ExoPlayer `MergingMediaSource`). A muxed copy would need extra space, and `MediaMuxer` handles
+  H.264 B-frames poorly on older Android. If export is ever wanted, muxing belongs there.
+- Same resumable worker, one file at a time; a stream that changed between attempts starts over.
+- An unfinished save restarts if another quality is chosen. To change a finished one, delete it first.
+- Not included: background or screen-off playback of audio-only saves.
+
+## Device test script (M2)
+
+1. Modern player, gear, Save offline: the picker appears with 720p selected.
+2. Save at 720p. Saved videos shows title, "720p", size and length.
+3. Save another at 1080p and one as Audio only. Check the labels and sizes (audio is small).
+4. Airplane mode: play all three. Picture and sound stay in step; seek near the end and back.
+5. Audio only shows the thumbnail with the controls staying up.
+6. Save a long video, turn Wi-Fi off part way, then on: it continues rather than restarting.
+7. Pause and resume from the list; delete one; Delete all.
+8. A vertical video at 720p saves at 720p width. A video with several audio languages plays the
+   original one.
+9. A save made before this update still plays.
+10. Signed in: repeat 1, 2 and 4.
+

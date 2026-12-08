@@ -201,6 +201,90 @@ public class OfflineLogicTest {
         new OfflineStore(tmp.getRoot()).dir("../evil");
     }
 
+    // ----- stream selection -----
+
+    private static OfflineStream stream(int itag, String mime, int w, int h, int fps) {
+        OfflineStream s = new OfflineStream();
+        s.itag = itag;
+        s.mimeType = mime;
+        s.width = w;
+        s.height = h;
+        s.fps = fps;
+        s.url = "http://x/" + itag;
+        return s;
+    }
+
+    private static final String AVC = "video/mp4; codecs=\"avc1.4D401F\"";
+    private static final String AAC = "audio/mp4; codecs=\"mp4a.40.2\"";
+
+    @Test
+    public void videoIsTallestH264UpToTheLimit() {
+        List<OfflineStream> all = java.util.Arrays.asList(
+                stream(401, "video/mp4; codecs=\"av01\"", 3840, 2160, 30),
+                stream(137, AVC, 1920, 1080, 30),
+                stream(136, AVC, 1280, 720, 30),
+                stream(298, AVC, 1280, 720, 60),
+                stream(247, "video/webm; codecs=\"vp9\"", 1280, 720, 30));
+        assertEquals(137, OfflineSelector.video(all, 1080).itag);
+        assertEquals(298, OfflineSelector.video(all, 720).itag);
+        assertNull(OfflineSelector.video(all, 480));
+    }
+
+    @Test
+    public void verticalVideoComparesItsShortSide() {
+        List<OfflineStream> all = java.util.Arrays.asList(
+                stream(137, AVC, 1080, 1920, 30), stream(136, AVC, 720, 1280, 30));
+        assertEquals(136, OfflineSelector.video(all, 720).itag);
+    }
+
+    @Test
+    public void streamsWithoutUrlAreIgnored() {
+        OfflineStream s = stream(136, AVC, 1280, 720, 30);
+        s.url = null;
+        assertNull(OfflineSelector.video(java.util.Collections.singletonList(s), 720));
+    }
+
+    @Test
+    public void audioPrefersOriginalLanguageWithoutCompression() {
+        OfflineStream dubbed = stream(140, AAC, 0, 0, 0);
+        dubbed.language = "de (dubbed-auto)";
+        OfflineStream drc = stream(140, AAC, 0, 0, 0);
+        drc.language = "en (original)";
+        drc.drc = true;
+        OfflineStream original = stream(140, AAC, 0, 0, 0);
+        original.language = "en (original)";
+        OfflineStream opus = stream(251, "audio/webm; codecs=\"opus\"", 0, 0, 0);
+        assertEquals(original, OfflineSelector.audio(java.util.Arrays.asList(dubbed, drc, opus, original)));
+        assertNull(OfflineSelector.audio(java.util.Collections.singletonList(opus)));
+    }
+
+    @Test
+    public void resumeOnlyTheSameStream() {
+        assertTrue(OfflineDownloadPlan.sameStream(136, 100, 136, 100));
+        assertTrue(OfflineDownloadPlan.sameStream(136, -1, 136, 100));
+        assertFalse(OfflineDownloadPlan.sameStream(136, 100, 136, 101));
+        assertFalse(OfflineDownloadPlan.sameStream(136, 100, 18, 100));
+        assertFalse(OfflineDownloadPlan.sameStream(0, -1, 136, 100));
+    }
+
+    @Test
+    public void bothStreamsCountTowardsBytesAndQualityIsKept() throws Exception {
+        OfflineStore store = new OfflineStore(tmp.newFolder("offline4"));
+        SavedVideo v = video("aaaaaaaaaaa", 1);
+        v.maxHeight = OfflineSelector.AUDIO_ONLY;
+        v.audioItag = 140;
+        v.audioBytes = 7;
+        store.put(v);
+        assertEquals(0, store.get("aaaaaaaaaaa").maxHeight);
+        assertEquals(7, store.get("aaaaaaaaaaa").audioBytes);
+        for (File f : new File[]{store.videoFile("aaaaaaaaaaa"), store.audioPartFile("aaaaaaaaaaa")}) {
+            FileOutputStream out = new FileOutputStream(f);
+            out.write(new byte[100]);
+            out.close();
+        }
+        assertEquals(200, store.bytesOnDisk("aaaaaaaaaaa"));
+    }
+
     // ----- formatting + gating -----
 
     @Test

@@ -26,10 +26,10 @@ import java.io.InputStream;
 import java.io.RandomAccessFile;
 
 /**
- * Saves one video as a single muxed MP4: chunked ranged GETs appended to {@code video.mp4.part},
- * resumable by file length, re-resolving the signed URL when it expires. The work request carries
- * the network constraint (unmetered when "Wi-Fi only"), so WorkManager pauses it on a lost
- * connection and re-runs it on return; the .part file survives.
+ * Saves one video: its video and audio streams (or one of them) by chunked ranged GETs appended to
+ * {@code .part} files, resumable by file length, looking the URL up again when it expires. The work
+ * request carries the network constraint (unmetered when "Wi-Fi only"), so WorkManager pauses it on
+ * a lost connection and re-runs it on return; the partial files survive.
  */
 public class OfflineDownloadWorker extends Worker {
     private static final String TAG = OfflineDownloadWorker.class.getSimpleName();
@@ -53,86 +53,35 @@ public class OfflineDownloadWorker extends Worker {
         if (SavedVideo.PAUSED.equals(meta.state)) return Result.success(); // user paused before we ran
 
         OkHttpClient client = OfflineResolver.newClient();
-        OfflineResolver resolver = new OfflineResolver(client);
+        OfflineEngineResolver resolver = new OfflineEngineResolver(context, new OfflineResolver(client));
+        // Saves started before there was a quality choice were 360p.
+        int maxHeight = meta.maxHeight < 0 ? 360 : meta.maxHeight;
         try {
             setState(store, meta, SavedVideo.DOWNLOADING, null);
-            OfflinePlayerResponse r = resolver.resolve(videoId);
-
-            OfflinePlayerResponse.Saveability s = r.saveability();
-            if (s != OfflinePlayerResponse.Saveability.SAVEABLE) {
-                return fail(store, meta, reasonFor(context, s, r));
+            OfflineSource source = resolver.resolve(videoId, maxHeight);
+            if (source.saveability != OfflinePlayerResponse.Saveability.SAVEABLE) {
+                return fail(store, meta, reasonFor(context, source.saveability));
             }
-            applyResolved(meta, r);
-
-            File part = store.partFile(videoId);
-            long done = part.exists() ? part.length() : 0;
-            // A different stream than the one the partial file came from: start over.
-            if (done > 0 && meta.totalBytes > 0 && r.contentLength > 0 && r.contentLength != meta.totalBytes) {
-                part.delete();
-                done = 0;
-            }
+            applyResolved(context, store, meta, source);
             store.put(meta);
-            fetchThumbnail(client, store, videoId, r.thumbnailUrl);
+            fetchThumbnail(client, store, videoId, source.thumbnailUrl);
 
-            if (!OfflineDownloadPlan.hasEnoughSpace(meta.totalBytes, done, OfflinePrefs.freeBytes(context))) {
+            if (!OfflineDownloadPlan.hasEnoughSpace(meta.totalBytes, store.bytesOnDisk(videoId), OfflinePrefs.freeBytes(context))) {
                 return fail(store, meta, context.getString(R.string.mobile_offline_no_space));
             }
+            setForegroundAsync(foreground(context, meta,
+                    OfflineDownloadPlan.percent(store.bytesOnDisk(videoId), meta.totalBytes)));
 
-            String url = r.url;
-            boolean reResolved = false;
-            long total = meta.totalBytes;
-            long lastNotify = 0;
-            setForegroundAsync(foreground(context, meta, OfflineDownloadPlan.percent(done, total)));
-
-            while (total <= 0 || done < total) {
-                if (isStopped()) return stopped(store, meta);
-                long[] range = OfflineDownloadPlan.nextRange(done, total);
-                Request req = new Request.Builder().url(url)
-                        .header("User-Agent", OfflineResolver.userAgent())
-                        .header("Range", "bytes=" + range[0] + "-" + range[1]).build();
-                Response resp = client.newCall(req).execute();
-                try {
-                    int code = resp.code();
-                    if (OfflineDownloadPlan.isExpiredUrl(code)) {
-                        if (reResolved) return retryOrFail(store, meta, "HTTP " + code);
-                        OfflinePlayerResponse again = resolver.resolve(videoId);
-                        if (again.saveability() != OfflinePlayerResponse.Saveability.SAVEABLE
-                                || again.itag != meta.itag) {
-                            return fail(store, meta, reasonFor(context, again.saveability(), again));
-                        }
-                        url = again.url;
-                        reResolved = true;
-                        continue;
-                    }
-                    if (code == 416 && total > 0) break; // already complete
-                    if (code != 206 && code != 200) return retryOrFail(store, meta, "HTTP " + code);
-                    if (code == 200 && done > 0) return retryOrFail(store, meta, "range ignored");
-                    long headerTotal = OfflineDownloadPlan.parseContentRangeTotal(resp.header("Content-Range"));
-                    if (headerTotal > 0 && total <= 0) {
-                        total = headerTotal;
-                        meta.totalBytes = total;
-                        store.put(meta);
-                        if (!OfflineDownloadPlan.hasEnoughSpace(total, done, OfflinePrefs.freeBytes(context))) {
-                            return fail(store, meta, context.getString(R.string.mobile_offline_no_space));
-                        }
-                    }
-                    long written = append(resp, part);
-                    if (written <= 0) return retryOrFail(store, meta, "empty chunk");
-                    done += written;
-                } finally {
-                    resp.close();
-                }
-
-                long now = System.currentTimeMillis();
-                if (now - lastNotify > 1000) {
-                    lastNotify = now;
-                    setForegroundAsync(foreground(context, meta, OfflineDownloadPlan.percent(done, total)));
-                }
+            Result result = null;
+            if (source.video != null) {
+                result = transfer(client, resolver, store, meta, source, false, maxHeight);
             }
+            if (result == null && source.audio != null) {
+                result = transfer(client, resolver, store, meta, source, true, maxHeight);
+            }
+            if (result != null) return result;
 
-            File finished = store.videoFile(videoId);
-            finished.delete();
-            if (!part.renameTo(finished)) return retryOrFail(store, meta, "rename failed");
+            meta.totalBytes = store.bytesOnDisk(videoId);
             setState(store, meta, SavedVideo.DONE, null);
             notifyDone(context, meta);
             return Result.success();
@@ -148,21 +97,108 @@ public class OfflineDownloadWorker extends Worker {
 
     // ----- helpers -----
 
-    private static void applyResolved(SavedVideo meta, OfflinePlayerResponse r) {
-        if (r.title != null && !r.title.isEmpty()) meta.title = r.title;
-        if (r.author != null && !r.author.isEmpty()) meta.author = r.author;
-        if (r.durationSec > 0) meta.durationSec = r.durationSec;
-        meta.itag = r.itag;
-        meta.qualityLabel = r.qualityLabel;
-        if (r.contentLength > 0) meta.totalBytes = r.contentLength;
+    /** Downloads one stream into its file. Returns null when it is complete, else the work result. */
+    private Result transfer(OkHttpClient client, OfflineEngineResolver resolver, OfflineStore store, SavedVideo meta,
+                            OfflineSource source, boolean audio, int maxHeight) throws IOException {
+        Context context = getApplicationContext();
+        String videoId = meta.videoId;
+        OfflineStream stream = audio ? source.audio : source.video;
+        File finished = audio ? store.audioFile(videoId) : store.videoFile(videoId);
+        if (finished.exists()) return null;
+        File part = audio ? store.audioPartFile(videoId) : store.partFile(videoId);
+
+        long done = part.length();
+        long total = stream.contentLength;
+        String url = stream.url;
+        boolean reResolved = false;
+        long lastNotify = 0;
+
+        while (total <= 0 || done < total) {
+            if (isStopped()) return stopped(store, meta);
+            long[] range = OfflineDownloadPlan.nextRange(done, total);
+            Request.Builder req = new Request.Builder().url(url).header("Range", "bytes=" + range[0] + "-" + range[1]);
+            if (source.userAgent != null) req.header("User-Agent", source.userAgent);
+            Response resp = client.newCall(req.build()).execute();
+            try {
+                int code = resp.code();
+                if (OfflineDownloadPlan.isExpiredUrl(code)) {
+                    if (reResolved) return retryOrFail(store, meta, "HTTP " + code);
+                    OfflineSource again = resolver.resolve(videoId, maxHeight);
+                    OfflineStream fresh = audio ? again.audio : again.video;
+                    if (again.saveability != OfflinePlayerResponse.Saveability.SAVEABLE || fresh == null
+                            || !OfflineDownloadPlan.sameStream(stream.itag, total, fresh.itag, fresh.contentLength)) {
+                        // The next run starts from a fresh lookup and drops what no longer matches.
+                        return retryOrFail(store, meta, "stream changed");
+                    }
+                    url = fresh.url;
+                    source.userAgent = again.userAgent;
+                    reResolved = true;
+                    continue;
+                }
+                if (code == 416 && total > 0) break; // already complete
+                if (code != 206 && code != 200) return retryOrFail(store, meta, "HTTP " + code);
+                if (code == 200 && done > 0) return retryOrFail(store, meta, "range ignored");
+                long headerTotal = OfflineDownloadPlan.parseContentRangeTotal(resp.header("Content-Range"));
+                if (headerTotal > 0 && total <= 0) {
+                    total = headerTotal;
+                    if (audio) meta.audioBytes = total; else meta.videoBytes = total;
+                    meta.totalBytes = sum(meta);
+                    store.put(meta);
+                    if (!OfflineDownloadPlan.hasEnoughSpace(total, done, OfflinePrefs.freeBytes(context))) {
+                        return fail(store, meta, context.getString(R.string.mobile_offline_no_space));
+                    }
+                }
+                long written = append(resp, part);
+                if (written <= 0) return retryOrFail(store, meta, "empty chunk");
+                done += written;
+            } finally {
+                resp.close();
+            }
+
+            long now = System.currentTimeMillis();
+            if (now - lastNotify > 1000) {
+                lastNotify = now;
+                setForegroundAsync(foreground(context, meta,
+                        OfflineDownloadPlan.percent(store.bytesOnDisk(videoId), meta.totalBytes)));
+            }
+        }
+        if (!part.renameTo(finished)) return retryOrFail(store, meta, "rename failed");
+        return null;
     }
 
-    private static String reasonFor(Context c, OfflinePlayerResponse.Saveability s, OfflinePlayerResponse r) {
-        switch (s) {
-            case LIVE: return c.getString(R.string.mobile_offline_cant_live);
-            case UNPLAYABLE: return c.getString(R.string.mobile_offline_cant_generic);
-            default: return c.getString(R.string.mobile_offline_cant_generic);
+    private static void applyResolved(Context context, OfflineStore store, SavedVideo meta, OfflineSource source) {
+        if (source.title != null && !source.title.isEmpty()) meta.title = source.title;
+        if (source.author != null && !source.author.isEmpty()) meta.author = source.author;
+        if (source.durationSec > 0) meta.durationSec = source.durationSec;
+
+        // A different stream than the one already on disk: drop those bytes and start it over.
+        OfflineStream v = source.video;
+        if (v == null || !OfflineDownloadPlan.sameStream(meta.itag, meta.videoBytes, v.itag, v.contentLength)) {
+            store.videoFile(meta.videoId).delete();
+            store.partFile(meta.videoId).delete();
         }
+        OfflineStream a = source.audio;
+        if (a == null || !OfflineDownloadPlan.sameStream(meta.audioItag, meta.audioBytes, a.itag, a.contentLength)) {
+            store.audioFile(meta.videoId).delete();
+            store.audioPartFile(meta.videoId).delete();
+        }
+        meta.itag = v != null ? v.itag : 0;
+        meta.videoBytes = v != null ? v.contentLength : -1;
+        meta.audioItag = a != null ? a.itag : 0;
+        meta.audioBytes = a != null ? a.contentLength : -1;
+        meta.totalBytes = sum(meta);
+        meta.qualityLabel = v != null ? OfflineSelector.lines(v) + "p" : context.getString(R.string.mobile_offline_audio_only);
+    }
+
+    /** Total expected size, or -1 while any wanted stream's size is unknown. */
+    private static long sum(SavedVideo meta) {
+        if ((meta.itag != 0 && meta.videoBytes <= 0) || (meta.audioItag != 0 && meta.audioBytes <= 0)) return -1;
+        return Math.max(0, meta.videoBytes) + Math.max(0, meta.audioBytes);
+    }
+
+    private static String reasonFor(Context c, OfflinePlayerResponse.Saveability s) {
+        return c.getString(s == OfflinePlayerResponse.Saveability.LIVE
+                ? R.string.mobile_offline_cant_live : R.string.mobile_offline_cant_generic);
     }
 
     private static long append(Response resp, File part) throws IOException {

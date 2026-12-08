@@ -12,7 +12,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * File-backed library: {@code <root>/<videoId>/{meta.json, video.mp4, video.mp4.part, thumb.jpg}}.
+ * File-backed library: {@code <root>/<videoId>/{meta.json, video.mp4, audio.m4a, thumb.jpg}} plus {@code .part} files.
+ * A save is video+audio, audio only, or (360p fallback) one muxed video.
  * No database; listing is a scan of the folders. Plain java.io so it is unit tested on the JVM.
  */
 public final class OfflineStore {
@@ -20,6 +21,8 @@ public final class OfflineStore {
     static final String VIDEO = "video.mp4";
     static final String PART = "video.mp4.part";
     static final String THUMB = "thumb.jpg";
+    static final String AUDIO = "audio.m4a";
+    static final String AUDIO_PART = "audio.m4a.part";
     private static final Charset UTF8 = Charset.forName("UTF-8");
 
     private final File mRoot;
@@ -32,6 +35,8 @@ public final class OfflineStore {
     public File dir(String videoId) { return new File(mRoot, sanitize(videoId)); }
     public File videoFile(String videoId) { return new File(dir(videoId), VIDEO); }
     public File partFile(String videoId) { return new File(dir(videoId), PART); }
+    public File audioFile(String videoId) { return new File(dir(videoId), AUDIO); }
+    public File audioPartFile(String videoId) { return new File(dir(videoId), AUDIO_PART); }
     public File thumbFile(String videoId) { return new File(dir(videoId), THUMB); }
 
     /** Video ids are 11 chars of [A-Za-z0-9_-]; reject anything that could escape the folder. */
@@ -97,10 +102,9 @@ public final class OfflineStore {
 
     /** Bytes written so far (finished file, or the in-flight part). */
     public long bytesOnDisk(String videoId) {
-        File f = videoFile(videoId);
-        if (f.exists()) return f.length();
-        File p = partFile(videoId);
-        return p.exists() ? p.length() : 0;
+        // length() is 0 for a missing file
+        return videoFile(videoId).length() + partFile(videoId).length()
+                + audioFile(videoId).length() + audioPartFile(videoId).length();
     }
 
     public long totalUsedBytes() {
