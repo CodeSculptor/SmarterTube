@@ -817,7 +817,10 @@ public final class Video {
             return;
         }
 
-        metadataTitle = formatInfo.getPlayabilityReason(); // null if has media formats
+        // null if the response is playable (never let a status like "OK" replace the title)
+        metadataTitle = PlayabilityTitle.of(formatInfo.getPlayabilityReason(), formatInfo.isUnplayable(),
+                formatInfo.containsSabrFormats() || formatInfo.containsDashFormats() || formatInfo.containsUrlFormats()
+                        || formatInfo.containsHlsUrl() || formatInfo.containsDashUrl());
 
         isLive = formatInfo.isLive();
         if (isLive) {
