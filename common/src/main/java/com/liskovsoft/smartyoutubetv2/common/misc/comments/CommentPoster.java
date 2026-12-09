@@ -1,7 +1,10 @@
 package com.liskovsoft.smartyoutubetv2.common.misc.comments;
 
 import com.liskovsoft.googlecommon.common.helpers.RetrofitOkHttpHelper;
+import com.liskovsoft.googlecommon.common.models.auth.AccessToken;
+import com.liskovsoft.googlecommon.service.oauth.YouTubeAccount;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.youtubeapi.auth.V2.AuthService;
 import com.liskovsoft.youtubeapi.common.helpers.PostDataHelper;
 import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
 
@@ -53,7 +56,11 @@ public final class CommentPoster {
         String reason;
         try (Response response = client.newCall(request).execute()) {
             ResponseBody body = response.body();
-            reason = CommentRequest.failureReason(response.code(), body != null ? body.string() : null);
+            String content = body != null ? body.string() : null;
+            reason = CommentRequest.failureReason(response.code(), content);
+            if (reason != null) {
+                Log.e(TAG, "Response %s: %s", response.code(), content);
+            }
         } catch (IOException e) {
             Log.e(TAG, e.getMessage());
             // The request may have reached YouTube before the connection dropped
@@ -62,7 +69,20 @@ public final class CommentPoster {
 
         if (reason != null) {
             Log.e(TAG, reason);
+            logAccountState(signIn);
             throw new IllegalStateException(reason);
+        }
+    }
+
+    /** Tells a refused post's likely causes apart. Logs permission names and flags only, never tokens. */
+    private static void logAccountState(YouTubeSignInService signIn) {
+        try {
+            YouTubeAccount account = (YouTubeAccount) signIn.getSelectedAccount();
+            AccessToken token = AuthService.instance().updateAccessToken(account.getRefreshToken());
+            Log.e(TAG, "Granted scope: %s; page id: %s",
+                    token != null ? token.getScope() : null, account.getPageIdToken() != null);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Account state unavailable: %s", e.getMessage());
         }
     }
 }
