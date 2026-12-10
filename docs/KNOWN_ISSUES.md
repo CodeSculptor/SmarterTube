@@ -3,7 +3,7 @@
 Tracked issues for the current beta. Keep this honest and current — it is part of the release
 checklist and what makes a beta release trustworthy.
 
-Current release: `v1.0.0-rc.4+st32.93`  ·  Upstream SmartTube base: `32.93`  ·  Channel: rc
+Current release: `v1.0.0-rc.5+st32.93`  ·  Upstream SmartTube base: `32.93`  ·  Channel: rc
 
 ## Status / classification
 
