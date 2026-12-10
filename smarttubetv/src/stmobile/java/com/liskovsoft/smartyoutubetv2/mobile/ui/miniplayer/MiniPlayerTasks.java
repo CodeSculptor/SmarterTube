@@ -34,7 +34,7 @@ public final class MiniPlayerTasks {
                 ActivityManager.RecentTaskInfo info = task.getTaskInfo();
                 Intent base = info != null ? info.baseIntent : null;
                 ComponentName root = base != null ? base.getComponent() : null;
-                if (root != null && !player.equals(root.getClassName())) {
+                if (root != null && !player.equals(root.getClassName()) && !isEmpty(info)) {
                     return task;
                 }
             }
@@ -42,6 +42,15 @@ public final class MiniPlayerTasks {
             // Task lookup is best effort; callers fall back to starting Home.
         }
         return null;
+    }
+
+    /**
+     * A task with no screens left is only a Recents entry: bringing it forward replays the intent
+     * that created it, so after a cold start from a link the same video would just open again.
+     */
+    @SuppressWarnings("deprecation")
+    private static boolean isEmpty(ActivityManager.RecentTaskInfo info) {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? info.numActivities == 0 : info.id == -1;
     }
 
     public static boolean hasBrowseTask(Context context) {
