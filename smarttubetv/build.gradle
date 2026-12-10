@@ -301,8 +301,8 @@ android {
             // 23755 = v1.0.0-rc.3+st32.87 (upstream 32.85-32.87; offline saving; relaunch from background #120, Shorts swipe-back #113, portrait Comments size #115, Android 4.4 crashes and menu button #116).
             // 23756 = v1.0.0-rc.4+st32.93 (upstream 32.88-32.93: SABR/playback token fixes, Belarusian; Play on TV #118).
             // 23757 = v1.0.0-rc.5+st32.93 (offline quality up to 1080p and audio only; quieter upload notifications; About links; minimise after a link no longer reopens it; mini-player title).
-            versionCode 23756
-            versionName "v1.0.0-rc.4+st32.93"
+            versionCode 23757
+            versionName "v1.0.0-rc.5+st32.93"
             // Reproducible builds: override defaultConfig's System.currentTimeMillis() stamp.
             buildConfigField "long", "TIMESTAMP", "0L"
         }
