@@ -16,6 +16,8 @@
 
     <!-- Network-return auto-resume (NetworkResumeHelper) -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- targetSdk 34: every foreground service must declare a type + matching permission. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <!-- Make the app installable on non-TV (phone/tablet) devices -->
     <uses-feature
@@ -212,7 +214,20 @@
              carousel); also keeps background audio alive. -->
         <service
             android:name="com.liskovsoft.smartyoutubetv2.mobile.notifications.MediaNotificationService"
-            android:exported="false" />
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- targetSdk 34: foreground services need a declared type. Common's
+             BackgroundPlaybackService (keeps the process alive) declares none, and
+             WorkManager's SystemForegroundService backs the offline-save worker. -->
+        <service
+            android:name="com.liskovsoft.smartyoutubetv2.common.misc.BackgroundPlaybackService"
+            android:foregroundServiceType="mediaPlayback"
+            tools:node="merge" />
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
 
     </application>
 
