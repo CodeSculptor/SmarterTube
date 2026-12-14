@@ -11,6 +11,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.dialogs.SearchKeywords;
 
 import org.junit.Test;
 
+import java.util.Collections;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -133,5 +134,15 @@ public class SettingsSearchIndexTest {
         List<SettingsSearchIndex.Entry> hits = SettingsSearchIndex.filter(sample(), "remember speed");
         assertEquals("", hits.get(0).category);
         assertEquals("Remember speed", hits.get(0).optionTitle);
+    }
+
+    @Test
+    public void rowSearchWordsFindARowByWordsItsTitleDoesNotShow() {
+        List<SettingsSearchIndex.Entry> index = Collections.singletonList(
+                SettingsSearchIndex.section(3, "Theme", "Pure black dark theme"));
+        List<SettingsSearchIndex.Entry> results = SettingsSearchIndex.filter(index, "black");
+        assertEquals(1, results.size());
+        assertEquals("Theme", results.get(0).title);
+        assertEquals(3, results.get(0).sectionPos);
     }
 }

@@ -33,8 +33,10 @@ Current release: `v1.0.0-rc.7+st32.97`  ·  Upstream SmartTube base: `32.97`  ·
   release and open the GitHub APK/release URL; the user installs the APK manually.
 - **Casting to a Chromecast is not supported** (by design, same as upstream SmartTube): a Cast
   sender needs Google's Cast SDK, which requires Google Play Services; SmartTube deliberately runs
-  without them (also a condition for F-Droid). Upstream's receiver side is available: Settings >
-  Remote control links the YouTube app on another device to SmarterTube. Closed [#7]. Sending a video to a SmartTube **TV** is separate and does not need the Cast SDK: see "Play on TV" in the feature matrix.
+  without them (also a condition for F-Droid). Closed [#7]. Sending a video to a SmartTube **TV** is separate and does not need the Cast SDK: see "Play on TV" in the feature matrix.
+- **Remote control and Auto frame rate are not in the phone Settings** (by choice). Both are
+  TV-side features: Remote control pairs the YouTube app on another device to drive this one, and
+  Auto frame rate switches a TV's refresh rate. The TV app is unchanged.
 
 [#7]: https://github.com/CodeSculptor/SmarterTube/issues/7
 

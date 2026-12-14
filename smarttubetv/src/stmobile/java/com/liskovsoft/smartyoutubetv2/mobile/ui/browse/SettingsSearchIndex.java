@@ -72,8 +72,13 @@ final class SettingsSearchIndex {
     }
 
     static Entry section(int sectionPos, CharSequence title) {
+        return section(sectionPos, title, "");
+    }
+
+    /** @param words searchable-only text the title doesn't show */
+    static Entry section(int sectionPos, CharSequence title, String words) {
         String t = str(title);
-        return new Entry(sectionPos, t, "", t, "", "", "");
+        return new Entry(sectionPos, t, "", t, "", words, "");
     }
 
     /** Entries for one section's categories (as captured from its presenter's show()). */

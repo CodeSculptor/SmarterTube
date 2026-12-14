@@ -120,6 +120,13 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
         MediaServiceManager.instance().addAccountListener(this);
         updateAccountIcon();
 
+        view.findViewById(R.id.drawer_settings).setOnClickListener(v -> {
+            if (mDrawer != null) {
+                mDrawer.closeDrawer(GravityCompat.START);
+            }
+            MobileSettingsActivity.start(v.getContext(), false);
+        });
+
         View savedEntry = view.findViewById(R.id.drawer_saved);
         if (OfflineSupport.isSupported()) {
             savedEntry.setOnClickListener(v -> {

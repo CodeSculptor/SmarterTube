@@ -36,7 +36,11 @@ final class MobileSettingsSearch {
         List<SettingsSearchIndex.Entry> index = new ArrayList<>();
         for (int i = 0; i < items.size(); i++) {
             SettingsItem item = items.get(i);
-            index.add(SettingsSearchIndex.section(i, item.title));
+            if (item instanceof SettingsHeader) {
+                continue; // group labels aren't settings; positions still count them
+            }
+            String words = item instanceof PhoneSettingsItem ? ((PhoneSettingsItem) item).searchWords : "";
+            index.add(SettingsSearchIndex.section(i, item.title, words));
             if (item.onClick == null || !scannable.contains(item)) {
                 continue;
             }

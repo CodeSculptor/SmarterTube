@@ -3,9 +3,14 @@ package com.liskovsoft.smartyoutubetv2.mobile.ui.browse;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.RadioGroup;
 
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
@@ -20,7 +25,9 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.prefs.MobileThemePrefs;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The phone Settings list: the phone-only rows plus upstream's settings entries. Shared by the
@@ -42,117 +49,135 @@ final class MobileSettingsRows {
     }
 
     /**
-     * Prepend the phone-only rows (Theme, Player style, ...) to the upstream Settings list. Upstream's
-     * ColorScheme picker is TV-only (all 8 schemes are dark variants) and isn't
-     * surfaced in the stmobile UI, so this is a dedicated Day-Night toggle that
-     * drives {@link MobileThemePrefs}.
+     * The phone Settings list, grouped by topic with the most used groups first: the phone-only rows
+     * (Theme, Player style, ...) sit in their groups next to upstream's entries, picked out by title.
+     * Upstream's ColorScheme picker is TV-only (all 8 schemes are dark variants) and isn't
+     * surfaced here, so Theme is a dedicated Day-Night dialog that drives {@link MobileThemePrefs}.
      */
     static List<SettingsItem> build(Activity context, List<SettingsItem> upstreamItems) {
         List<SettingsItem> items = new ArrayList<>();
-        if (context != null) {
-            items.add(new SettingsItem(
-                    context.getString(R.string.mobile_theme_title),
-                    () -> showThemePicker(context),
-                    R.drawable.settings_theme));
-            items.add(new SettingsItem(
-                    context.getString(R.string.mobile_pure_black_title),
-                    () -> showPureBlackPicker(context),
-                    R.drawable.settings_theme));
-            items.add(new SettingsItem(
-                    context.getString(R.string.mobile_player_style_title),
-                    () -> showPlayerStylePicker(context),
-                    R.drawable.settings_player_style));
-            items.add(new SettingsItem(
-                    context.getString(R.string.mobile_swipe_gestures_title),
-                    () -> showSwipeGesturesToggle(context),
-                    R.drawable.settings_swipe_gestures));
-            items.add(new SettingsItem(
-                    context.getString(R.string.mobile_hold_speed_title),
-                    () -> showHoldSpeedToggle(context),
-                    R.drawable.settings_swipe_gestures));
-            items.add(new SettingsItem(
-                    context.getString(R.string.mobile_mini_player_title),
-                    () -> showMiniPlayerToggle(context),
-                    R.drawable.settings_player_style));
-            items.add(new SettingsItem(
-                    context.getString(R.string.mobile_notifications_title),
-                    () -> showNotificationsToggle(context),
-                    R.drawable.settings_notifications));
-            items.add(new SettingsItem(
-                    context.getString(R.string.mobile_card_avatars_title),
-                    () -> showCardAvatarsToggle(context),
-                    R.drawable.settings_player_style));
-            if (StatsReporter.isConfigured(context)) {
-                items.add(new SettingsItem(
-                        context.getString(R.string.mobile_stats_title),
-                        () -> StatsDialogs.showSettingsPicker(context),
-                        R.drawable.settings_stats));
+        if (context == null) {
+            if (upstreamItems != null) {
+                items.addAll(upstreamItems);
             }
+            return items;
         }
+
+        Map<String, SettingsItem> upstream = new LinkedHashMap<>();
         if (upstreamItems != null) {
-            // Drop upstream's "About" row: it's the TV-oriented About panel (dead
-            // "Check for updates", the meaningless ATV/Amazon "global search" bridge). The
-            // phone build's own About screen in the drawer footer (MobileAboutActivity) is
-            // the single About surface.
-            String aboutTitle = context != null ? context.getString(R.string.settings_about) : null;
             for (SettingsItem item : upstreamItems) {
-                if (aboutTitle != null && aboutTitle.equals(item.title)) {
-                    continue;
-                }
-                items.add(item);
+                upstream.put(item.title, item);
             }
         }
+        // Not listed on phones. "About": upstream's TV-oriented panel; the drawer footer has ours.
+        // Remote control and Auto frame rate are TV-side features (docs/KNOWN_ISSUES.md).
+        upstream.remove(context.getString(R.string.settings_about));
+        upstream.remove(context.getString(R.string.settings_remote_control));
+        upstream.remove(context.getString(R.string.auto_frame_rate));
+
+        // Playback
+        items.add(header(context, R.string.mobile_settings_group_playback));
+        items.add(row(context, R.string.mobile_player_style_title,
+                () -> showPlayerStylePicker(context), R.drawable.settings_player_style));
+        take(context, upstream, items, R.string.settings_player);
+        take(context, upstream, items, R.string.subtitle_category_title);
+        items.add(row(context, R.string.mobile_swipe_gestures_title,
+                () -> showSwipeGesturesToggle(context), R.drawable.settings_swipe_gestures));
+        items.add(row(context, R.string.mobile_hold_speed_title,
+                () -> showHoldSpeedToggle(context), R.drawable.settings_swipe_gestures));
+        items.add(row(context, R.string.mobile_mini_player_title,
+                () -> showMiniPlayerToggle(context), R.drawable.settings_player_style));
+        take(context, upstream, items, R.string.content_block_provider);
+        take(context, upstream, items, R.string.dearrow_provider);
+
+        // Appearance
+        items.add(header(context, R.string.mobile_settings_group_appearance));
+        items.add(new PhoneSettingsItem(context.getString(R.string.mobile_theme_title),
+                () -> showThemeDialog(context), R.drawable.settings_theme,
+                context.getString(R.string.mobile_pure_black_title)));
+        take(context, upstream, items, R.string.settings_main_ui);
+        items.add(row(context, R.string.mobile_card_avatars_title,
+                () -> showCardAvatarsToggle(context), R.drawable.settings_player_style));
+
+        // Content & notifications
+        items.add(header(context, R.string.mobile_settings_group_content));
+        take(context, upstream, items, R.string.settings_general);
+        take(context, upstream, items, R.string.settings_search);
+        items.add(row(context, R.string.mobile_notifications_title,
+                () -> showNotificationsToggle(context), R.drawable.settings_notifications));
+
+        // Account & data
+        items.add(header(context, R.string.mobile_settings_group_account));
+        take(context, upstream, items, R.string.settings_accounts);
+        take(context, upstream, items, R.string.settings_language_country);
+        take(context, upstream, items, R.string.app_backup_restore);
+        if (StatsReporter.isConfigured(context)) {
+            items.add(row(context, R.string.mobile_stats_title,
+                    () -> StatsDialogs.showSettingsPicker(context), R.drawable.settings_stats));
+        }
+        // Anything a future upstream adds must still show up.
+        items.addAll(upstream.values());
         return items;
     }
 
-    private static void showThemePicker(Activity context) {
-        MobileThemePrefs.Mode[] modes = MobileThemePrefs.Mode.values();
-        String[] labels = {
-                context.getString(R.string.mobile_theme_option_system),
-                context.getString(R.string.mobile_theme_option_light),
-                context.getString(R.string.mobile_theme_option_dark),
-        };
-        MobileThemePrefs.Mode current = MobileThemePrefs.getMode(context);
-        int checked = current.ordinal();
-        new AlertDialog.Builder(context)
-                .setTitle(R.string.mobile_theme_title)
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    if (modes[which] == current) {
-                        dialog.dismiss();
-                        return;
-                    }
-                    MobileThemePrefs.setMode(context, modes[which]);
-                    dialog.dismiss();
-                    // MotherActivity is a FragmentActivity (not AppCompatActivity), so
-                    // setDefaultNightMode does not auto-recreate. MobileActivity reads
-                    // the pref in attachBaseContext, so a manual recreate() pulls in the
-                    // new uiMode override.
-                    // Screens underneath (Home under the Settings screen) re-check this when they resume.
-                    sThemeChanged = true;
-                    context.recreate();
-                })
-                .show();
+    private static SettingsItem header(Context context, int titleRes) {
+        return new SettingsHeader(context.getString(titleRes));
     }
 
-    /** Pure-black (AMOLED) dark theme on/off. Only visible in dark mode; recreate() re-reads it. */
-    private static void showPureBlackPicker(Activity context) {
-        String[] labels = {
-                context.getString(R.string.mobile_pure_black_option_off),
-                context.getString(R.string.mobile_pure_black_option_on),
-        };
-        boolean current = MobileThemePrefs.isPureBlack(context);
-        new AlertDialog.Builder(context)
-                .setTitle(R.string.mobile_pure_black_title)
-                .setSingleChoiceItems(labels, current ? 1 : 0, (dialog, which) -> {
-                    dialog.dismiss();
-                    if ((which == 1) == current) {
-                        return;
-                    }
-                    MobileThemePrefs.setPureBlack(context, which == 1);
-                    sThemeChanged = true; // screens underneath recreate when they resume
-                    context.recreate();
-                })
-                .show();
+    private static SettingsItem row(Context context, int titleRes, Runnable onClick, int iconRes) {
+        return new SettingsItem(context.getString(titleRes), onClick, iconRes);
+    }
+
+    /** Move one upstream entry, matched by its title, into the list. */
+    private static void take(Context context, Map<String, SettingsItem> upstream,
+                             List<SettingsItem> items, int titleRes) {
+        SettingsItem item = upstream.remove(context.getString(titleRes));
+        if (item != null) {
+            items.add(item);
+        }
+    }
+
+    /** Theme (System / Light / Dark) plus the pure-black switch, which only matters in dark. */
+    private static void showThemeDialog(Activity context) {
+        View view = LayoutInflater.from(context).inflate(R.layout.mobile_theme_dialog, null);
+        RadioGroup group = view.findViewById(R.id.theme_modes);
+        SwitchCompat pureBlack = view.findViewById(R.id.theme_pure_black);
+        int[] ids = {R.id.theme_system, R.id.theme_light, R.id.theme_dark}; // Mode order
+        MobileThemePrefs.Mode[] modes = MobileThemePrefs.Mode.values();
+        MobileThemePrefs.Mode current = MobileThemePrefs.getMode(context);
+        group.check(ids[current.ordinal()]);
+        pureBlack.setChecked(MobileThemePrefs.isPureBlack(context));
+        pureBlack.setEnabled(current != MobileThemePrefs.Mode.LIGHT);
+
+        AlertDialog dialog = new AlertDialog.Builder(context)
+                .setTitle(R.string.mobile_theme_title)
+                .setView(view)
+                .create();
+        for (int i = 0; i < ids.length; i++) {
+            MobileThemePrefs.Mode mode = modes[i];
+            view.findViewById(ids[i]).setOnClickListener(v -> {
+                dialog.dismiss();
+                if (mode != current) {
+                    MobileThemePrefs.setMode(context, mode);
+                    applyTheme(context);
+                }
+            });
+        }
+        pureBlack.setOnCheckedChangeListener((button, checked) -> {
+            dialog.dismiss();
+            MobileThemePrefs.setPureBlack(context, checked);
+            applyTheme(context);
+        });
+        dialog.show();
+    }
+
+    private static void applyTheme(Activity context) {
+        // MotherActivity is a FragmentActivity (not AppCompatActivity), so setDefaultNightMode does
+        // not auto-recreate. MobileActivity reads the pref in attachBaseContext, so a manual
+        // recreate() pulls in the new uiMode override.
+        // Screens underneath (Home under the Settings screen) re-check this when they resume.
+        sThemeChanged = true;
+        context.recreate();
     }
 
     /**

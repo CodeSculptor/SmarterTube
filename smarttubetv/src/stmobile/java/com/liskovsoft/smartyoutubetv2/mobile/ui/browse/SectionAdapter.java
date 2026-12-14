@@ -103,6 +103,15 @@ class SectionAdapter extends RecyclerView.Adapter<SectionAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         BrowseSection section = mSections.get(position);
+        // Settings is pinned in the drawer footer instead. The section stays in the list so that
+        // the presenter's section indexes still line up.
+        boolean hidden = section.getType() == BrowseSection.TYPE_SETTINGS_GRID;
+        ViewGroup.LayoutParams params = holder.itemView.getLayoutParams();
+        params.height = hidden ? 0 : holder.itemView.getResources()
+                .getDimensionPixelSize(R.dimen.mobile_section_row_height);
+        holder.itemView.setLayoutParams(params);
+        holder.itemView.setVisibility(hidden ? View.GONE : View.VISIBLE);
+
         holder.title.setText(section.getTitle());
 
         if (section.getResId() > 0) {

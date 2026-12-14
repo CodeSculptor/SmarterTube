@@ -5,6 +5,7 @@
     can widen it on tablets.
 -->
 <resources>
+    <dimen name="mobile_section_row_height">52dp</dimen>
     <dimen name="mobile_drawer_width">280dp</dimen>
 
     <!--
