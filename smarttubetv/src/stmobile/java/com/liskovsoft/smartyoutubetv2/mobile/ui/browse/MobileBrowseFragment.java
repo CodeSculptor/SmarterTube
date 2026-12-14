@@ -13,6 +13,7 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -119,6 +120,11 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
         });
         MediaServiceManager.instance().addAccountListener(this);
         updateAccountIcon();
+
+        for (int id : new int[] {R.id.drawer_settings, R.id.drawer_saved, R.id.drawer_about}) {
+            View button = view.findViewById(id);
+            TooltipCompat.setTooltipText(button, button.getContentDescription());
+        }
 
         view.findViewById(R.id.drawer_settings).setOnClickListener(v -> {
             if (mDrawer != null) {
