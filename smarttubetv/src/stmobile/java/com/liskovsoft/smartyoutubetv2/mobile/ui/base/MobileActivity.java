@@ -49,8 +49,9 @@ public abstract class MobileActivity extends MotherActivity {
         if (pureBlack) {
             // Selects values-round-night (true-black colours). `round` is otherwise unused on
             // phones/tablets, and that directory only matches together with the night bit.
-            overrideConfig.screenLayout = base.getResources().getConfiguration().screenLayout
-                    | Configuration.SCREENLAYOUT_ROUND_YES;
+            // Clear the round bits first: a phone reports ROUND_NO, and NO|YES matches nothing.
+            overrideConfig.screenLayout = (base.getResources().getConfiguration().screenLayout
+                    & ~Configuration.SCREENLAYOUT_ROUND_MASK) | Configuration.SCREENLAYOUT_ROUND_YES;
         }
         if (mode == MobileThemePrefs.Mode.SYSTEM) {
             return base.createConfigurationContext(overrideConfig);
