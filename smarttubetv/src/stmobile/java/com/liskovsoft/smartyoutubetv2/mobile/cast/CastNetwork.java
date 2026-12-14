@@ -4,6 +4,7 @@ import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.os.Build;
 
 /**
  * Finds the local network a TV can be on. Casting only works over Wi-Fi or Ethernet (SSDP is link-local
@@ -18,9 +19,12 @@ import android.net.NetworkCapabilities;
 final class CastNetwork {
     private CastNetwork() {}
 
-    /** The Wi-Fi or Ethernet network (not a VPN), or null when the phone has none. */
+    /** The Wi-Fi or Ethernet network (not a VPN), or null when the phone has none or is older than Android 5. */
     @SuppressWarnings("deprecation") // getAllNetworks: still the only call that works from API 21
     static Network lan(Context context) {
+        if (Build.VERSION.SDK_INT < 21) {
+            return null; // #129: getAllNetworks and Network binding don't exist on Android 4.4
+        }
         ConnectivityManager cm = (ConnectivityManager) context.getApplicationContext().getSystemService(Context.CONNECTIVITY_SERVICE);
         if (cm == null) {
             return null;
