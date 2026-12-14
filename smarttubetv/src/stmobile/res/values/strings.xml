@@ -10,6 +10,9 @@
     <string name="mobile_signin_error_title">Sign-in failed</string>
     <string name="mobile_signin_error_generic">%1$s</string>
     <string name="mobile_signin_retry">Retry sign-in</string>
+    <string name="mobile_signin_checking">Checking with Google… If you\'ve tapped Allow, this screen closes by itself.</string>
+    <string name="mobile_signin_error_network">Couldn\'t reach Google. Check your connection, then try again.</string>
+    <string name="mobile_signin_error_account">Google approved the sign-in, but your account couldn\'t be loaded. Please try again.</string>
     <string name="mobile_search_hint">Search YouTube</string>
     <string name="mobile_account_hint">Switch account</string>
     <string name="mobile_menu_hint">Menu</string>

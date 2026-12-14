@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
@@ -72,6 +73,9 @@ public class YTSignInPresenter extends SignInPresenter {
                             Log.e(TAG, "Sign in error: %s", error.getMessage());
                             if (getView() != null) {
                                 getView().showCode(error.getMessage(), "");
+                            } else {
+                                // The phone's sign-in screen may have been left: don't fail silently
+                                MessageHelpers.showLongMessage(getContext(), error.getMessage());
                             }
                         },
                         () -> {

@@ -59,6 +59,18 @@
             android:textSize="36sp"
             android:textStyle="bold" />
 
+        <!-- Shown once the user is back from the browser, while the poll is still waiting. -->
+        <TextView
+            android:id="@+id/signin_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="@string/mobile_signin_checking"
+            android:textColor="@color/mobile_text_secondary"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
         <Button
             android:id="@+id/signin_browser_button"
             android:layout_width="match_parent"

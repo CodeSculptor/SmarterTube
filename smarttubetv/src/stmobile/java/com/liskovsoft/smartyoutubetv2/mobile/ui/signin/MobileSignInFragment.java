@@ -32,6 +32,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.browse.MobileBrowseActivity;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.dialogs.MobileAppDialogActivity;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
+import com.liskovsoft.youtubeapi.service.internal.YouTubeAccountManager;
 
 /**
  * Single-phone sign-in screen. Implements {@link SignInView}, driven directly by
@@ -51,6 +52,7 @@ public class MobileSignInFragment extends Fragment implements SignInView {
     private TextView mCodeView;
     private Button mBrowserButton;
     private Button mDoneButton;
+    private View mStatusView;
     private LinearLayout mErrorBlock;
     private TextView mErrorBody;
     private boolean mBrowserLaunched;
@@ -95,6 +97,7 @@ public class MobileSignInFragment extends Fragment implements SignInView {
         mCodeView = view.findViewById(R.id.signin_code);
         mBrowserButton = view.findViewById(R.id.signin_browser_button);
         mDoneButton = view.findViewById(R.id.signin_done_button);
+        mStatusView = view.findViewById(R.id.signin_status);
         mErrorBlock = view.findViewById(R.id.signin_error_block);
         mErrorBody = view.findViewById(R.id.signin_error_body);
 
@@ -104,6 +107,16 @@ public class MobileSignInFragment extends Fragment implements SignInView {
         view.findViewById(R.id.signin_retry_button).setOnClickListener(v -> retrySignIn());
 
         mPresenter.onViewInitialized();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Back from the browser: the code is still on screen until the next poll answers, so
+        // say the sign-in is being checked rather than looking like nothing happened.
+        if (mBrowserLaunched && mStatusView != null && mErrorBlock.getVisibility() != View.VISIBLE) {
+            mStatusView.setVisibility(View.VISIBLE);
+        }
     }
 
     @Override
@@ -160,7 +173,8 @@ public class MobileSignInFragment extends Fragment implements SignInView {
 
     private void showError(@Nullable String message) {
         String safeMessage = message != null ? message : "";
-        mErrorBody.setText(getString(R.string.mobile_signin_error_generic, safeMessage));
+        mErrorBody.setText(describeError(safeMessage));
+        mStatusView.setVisibility(View.GONE);
         mErrorBlock.setVisibility(View.VISIBLE);
 
         if (mTitleView != null) mTitleView.setVisibility(View.GONE);
@@ -169,6 +183,18 @@ public class MobileSignInFragment extends Fragment implements SignInView {
         mCodeView.setVisibility(View.GONE);
         mBrowserButton.setVisibility(View.GONE);
         mDoneButton.setVisibility(View.GONE);
+    }
+
+    /** Plain wording for the failures a user can act on; anything else is shown as it came. */
+    private String describeError(String message) {
+        if (message.contains(YouTubeAccountManager.ACCOUNTS_LOAD_FAILED)) {
+            return getString(R.string.mobile_signin_error_account);
+        }
+        if (message.contains("java.net.") || message.contains("javax.net.ssl.")
+                || message.contains("Unable to resolve host")) {
+            return getString(R.string.mobile_signin_error_network);
+        }
+        return getString(R.string.mobile_signin_error_generic, message);
     }
 
     private void hideError() {
@@ -195,6 +221,7 @@ public class MobileSignInFragment extends Fragment implements SignInView {
         mAutoRetries = 0; // manual retry restores the auto-retry budget
         mBrowserLaunched = false;
         hideError();
+        mStatusView.setVisibility(View.GONE);
         mBrowserButton.setEnabled(false);
         mCodeView.setText("");
         mPresenter.onViewInitialized();
