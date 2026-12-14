@@ -129,7 +129,7 @@ public class MobileSettingsActivity extends MobileActivity {
             return;
         }
         if (mIndex == null) {
-            mIndex = MobileSettingsSearch.build(mItems, mScannable);
+            mIndex = MobileSettingsSearch.build(this, mItems, mScannable);
         }
         List<SettingsSearchIndex.Entry> results = SettingsSearchIndex.filter(mIndex, query);
         mSearchAdapter.setResults(results);

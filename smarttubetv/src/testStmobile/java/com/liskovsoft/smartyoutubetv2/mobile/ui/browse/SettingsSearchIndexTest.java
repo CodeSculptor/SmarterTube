@@ -7,6 +7,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCatego
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.CommentsReceiver;
+import com.liskovsoft.smartyoutubetv2.mobile.ui.dialogs.SearchKeywords;
 
 import org.junit.Test;
 
@@ -23,6 +24,7 @@ public class SettingsSearchIndexTest {
         private final String title;
         private final String desc;
         private final boolean selected;
+        private Object data;
 
         Item(String title, String desc, boolean selected) {
             this.title = title;
@@ -35,7 +37,7 @@ public class SettingsSearchIndexTest {
         @Override public CharSequence getDescription() { return desc; }
         @Override public boolean isSelected() { return selected; }
         @Override public void onSelect(boolean isSelected) { }
-        @Override public Object getData() { return null; }
+        @Override public Object getData() { return data; }
         @Override public void setRequired(OptionItem... items) { }
         @Override public OptionItem[] getRequired() { return null; }
         @Override public void setRadio(OptionItem... items) { }
@@ -114,6 +116,16 @@ public class SettingsSearchIndexTest {
     public void blankQueryReturnsNothing() {
         assertTrue(SettingsSearchIndex.filter(sample(), "   ").isEmpty());
         assertTrue(SettingsSearchIndex.filter(sample(), null).isEmpty());
+    }
+
+    @Test
+    public void searchKeywordsFindAnOptionByWordsItsLabelDoesNotShow() {
+        Item item = new Item("Hide status and navigation bars", null, true);
+        item.data = new SearchKeywords("Fullscreen mode (without system bars)");
+        List<SettingsSearchIndex.Entry> hits = SettingsSearchIndex.filter(SettingsSearchIndex.fromCategories(
+                0, "User interface", Arrays.asList(OptionCategory.singleSwitch(item))), "fullscreen");
+        assertEquals(1, hits.size());
+        assertEquals("Hide status and navigation bars", hits.get(0).optionTitle);
     }
 
     @Test

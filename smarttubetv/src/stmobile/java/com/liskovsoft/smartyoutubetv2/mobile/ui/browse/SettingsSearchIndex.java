@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.mobile.ui.browse;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.mobile.ui.dialogs.SearchKeywords;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -113,7 +114,8 @@ final class SettingsSearchIndex {
                 if (title.isEmpty()) {
                     continue;
                 }
-                out.add(new Entry(sectionPos, section, catTitle, title, str(option.getDescription()), "", title));
+                String extra = option.getData() instanceof SearchKeywords ? ((SearchKeywords) option.getData()).words : "";
+                out.add(new Entry(sectionPos, section, catTitle, title, str(option.getDescription()), extra, title));
             }
         }
         return out;

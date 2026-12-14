@@ -250,4 +250,6 @@
     <string name="mobile_cast_volume">TV volume</string>
     <string name="mobile_cast_unavailable">Connect to Wi-Fi to play on a TV</string>
 
+    <!-- Phone label for upstream's fullscreen_mode switch, moved to the top of User interface -->
+    <string name="mobile_hide_system_bars">Hide status and navigation bars</string>
 </resources>
