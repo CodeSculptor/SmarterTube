@@ -7,6 +7,7 @@ import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.views.SignInView;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import io.reactivex.disposables.Disposable;
@@ -75,11 +76,16 @@ public class YTSignInPresenter extends SignInPresenter {
                         },
                         () -> {
                             // Success
-                            if (getView() != null) {
-                                getView().close();
+                            SignInView view = getView();
+                            if (view != null) {
+                                view.close();
                             }
 
-                            AccountSelectionPresenter.instance(getContext()).show(true);
+                            // The phone can finish after its sign-in screen was left. Don't pop
+                            // a picker with only one account over whatever is on screen then.
+                            if (view != null || mService.getSignInService().getAccounts().size() > 1) {
+                                AccountSelectionPresenter.instance(getContext()).show(true);
+                            }
                         }
                  );
     }

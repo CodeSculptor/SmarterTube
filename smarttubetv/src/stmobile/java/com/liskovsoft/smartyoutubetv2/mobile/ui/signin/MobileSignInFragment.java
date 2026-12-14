@@ -110,7 +110,11 @@ public class MobileSignInFragment extends Fragment implements SignInView {
     public void onDestroy() {
         super.onDestroy();
         mHandler.removeCallbacksAndMessages(null);
-        if (mPresenter != null) {
+        // Once the browser has been opened the user may already have approved the code, and
+        // leaving this screen ("Done? Return to app", Back) must not stop the poll that
+        // collects the token: the presenter outlives the screen and signs in behind Home.
+        // Opening the sign-in screen again replaces the poll; unapproved codes expire.
+        if (mPresenter != null && !mBrowserLaunched) {
             mPresenter.onViewDestroyed();
         }
     }
