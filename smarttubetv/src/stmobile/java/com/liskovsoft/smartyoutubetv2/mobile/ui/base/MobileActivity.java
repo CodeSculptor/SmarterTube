@@ -14,6 +14,9 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayerBar;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.prefs.MobileThemePrefs;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 
 /**
  * Base for phone (stmobile) activities.
@@ -124,6 +127,7 @@ public abstract class MobileActivity extends MotherActivity {
             mMiniPlayerBar.onResume();
         }
         ImmersiveBars.apply(this); // #47: upstream's hide, with the swipe behaviour set first
+        applyBarIconColors();
         // Register in the ViewManager activity stack (the TV LeanbackActivity does the same).
         // Without this the stack only tracks TV/Leanback activities, so the player's
         // startParentView() can't see a phone screen as its caller and falls back to Home.
@@ -146,7 +150,28 @@ public abstract class MobileActivity extends MotherActivity {
         // #47: the bars can come back while we're covered (shade, dialogs); hide them again.
         if (hasFocus) {
             ImmersiveBars.apply(this);
+            applyBarIconColors();
         }
+    }
+
+    /**
+     * Dark status and navigation bar icons on the light theme: nothing else asks for them, so
+     * the default white icons vanished into the white background with Fullscreen mode off.
+     */
+    private void applyBarIconColors() {
+        boolean light = hasThemedBarBackground()
+                && (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                        != Configuration.UI_MODE_NIGHT_YES
+                && !GeneralData.instance(this).isFullscreenModeEnabled();
+        WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        controller.setAppearanceLightStatusBars(light);
+        controller.setAppearanceLightNavigationBars(light);
+    }
+
+    /** False for screens whose system bars sit over video, which keeps the white icons. */
+    protected boolean hasThemedBarBackground() {
+        return true;
     }
 
     /**

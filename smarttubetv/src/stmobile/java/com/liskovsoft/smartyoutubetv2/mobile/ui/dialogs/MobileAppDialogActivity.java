@@ -193,4 +193,9 @@ public class MobileAppDialogActivity extends MobileActivity {
             overridePendingTransition(0, 0);
         }
     }
+
+    @Override
+    protected boolean hasThemedBarBackground() {
+        return !mPanelMode && !mSheetMode; // both leave the player showing behind the status bar
+    }
 }
