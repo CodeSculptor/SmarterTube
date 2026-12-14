@@ -1,7 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.browse;
 
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -18,7 +17,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.GravityCompat;
-import androidx.core.widget.ImageViewCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -229,7 +227,8 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
 
         if (current != null && current.getAvatarImageUrl() != null) {
             // A real photo: drop the placeholder's monochrome tint so it shows in full colour.
-            ImageViewCompat.setImageTintList(mAccountView, null);
+            // A colour filter, not a tint list, which Android 4.4 cannot remove (#132).
+            mAccountView.clearColorFilter();
             Glide.with(this)
                     .load(current.getAvatarImageUrl())
                     .placeholder(R.drawable.browse_title_account)
@@ -238,8 +237,8 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
         } else {
             Glide.with(this).clear(mAccountView);
             // Re-apply the toolbar tint so the placeholder matches the other toolbar icons.
-            ImageViewCompat.setImageTintList(mAccountView, ColorStateList.valueOf(
-                    ContextCompat.getColor(mAccountView.getContext(), R.color.mobile_text_primary)));
+            mAccountView.setColorFilter(
+                    ContextCompat.getColor(mAccountView.getContext(), R.color.mobile_text_primary));
             mAccountView.setImageResource(R.drawable.browse_title_account);
         }
     }

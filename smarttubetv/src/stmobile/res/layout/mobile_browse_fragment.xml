@@ -59,6 +59,7 @@
                 Account switcher. Mirrors SmartTube TV's title-bar account orb: shows the
                 signed-in account's circular avatar; tap cycles accounts, long-press opens
                 account management. See MobileBrowseFragment.updateAccountIcon().
+                No android:tint here: before API 21 it cannot be removed from code (#132).
             -->
             <ImageView
                 android:id="@+id/btn_account"
@@ -67,7 +68,6 @@
                 android:padding="12dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/browse_title_account"
-                android:tint="@color/mobile_text_primary"
                 android:contentDescription="@string/mobile_account_hint"
                 android:background="?android:attr/selectableItemBackground" />
         </LinearLayout>
