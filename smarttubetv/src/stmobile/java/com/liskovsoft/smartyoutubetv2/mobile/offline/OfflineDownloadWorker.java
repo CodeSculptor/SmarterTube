@@ -297,7 +297,12 @@ public class OfflineDownloadWorker extends Worker {
                 .addAction(0, context.getString(R.string.mobile_offline_cancel),
                         androidx.work.WorkManager.getInstance(context).createCancelPendingIntent(getId()))
                 .build();
-        return new ForegroundInfo(NOTIFICATION_ID_BASE + Math.abs(meta.videoId.hashCode() % 1000), n);
+        int id = NOTIFICATION_ID_BASE + Math.abs(meta.videoId.hashCode() % 1000);
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            // targetSdk 34 requires the type to match the manifest's dataSync declaration.
+            return new ForegroundInfo(id, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        }
+        return new ForegroundInfo(id, n);
     }
 
     private static void notifyDone(Context context, SavedVideo meta) {

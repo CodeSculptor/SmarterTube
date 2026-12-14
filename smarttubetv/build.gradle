@@ -213,9 +213,11 @@ android {
             // declare an stmobile flavor.
             matchingFallbacks = ['ststable']
             // constants.gradle pins targetSdk to 27 for old Android TV boxes.
-            // 33 stops modern phones showing the "built for an older version
-            // of Android" warning.
-            targetSdkVersion 33
+            // 34 (= compileSdk; the highest this AGP 7.4.2 toolchain builds against)
+            // stops modern phones showing the Play Protect "built for an older
+            // version of Android" warning (#128). Android 14 behaviour changes are
+            // handled in src/stmobile (foreground service types etc.).
+            targetSdkVersion 34
             // Phone-port versioning. Lives in the flavor (not defaultConfig) so
             // upstream merges don't conflict on versionCode/versionName lines.
             //
