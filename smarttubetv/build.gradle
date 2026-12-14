@@ -304,8 +304,8 @@ android {
             // 23756 = v1.0.0-rc.4+st32.93 (upstream 32.88-32.93: SABR/playback token fixes, Belarusian; Play on TV #118).
             // 23757 = v1.0.0-rc.5+st32.93 (offline quality up to 1080p and audio only; quieter upload notifications; About links; minimise after a link no longer reopens it; mini-player title).
             // 23758 = v1.0.0-rc.6+st32.97 (upstream 32.94-32.97; target SDK 34 #128; swiping back through Shorts no longer goes black).
-            versionCode 23757
-            versionName "v1.0.0-rc.5+st32.93"
+            versionCode 23758
+            versionName "v1.0.0-rc.6+st32.97"
             // Reproducible builds: override defaultConfig's System.currentTimeMillis() stamp.
             buildConfigField "long", "TIMESTAMP", "0L"
         }
