@@ -66,23 +66,24 @@ public final class MiniPlayerTasks {
         context.startActivity(intent);
     }
 
-    /** Bring the browse task to the front as it was left. False when there is none. */
-    public static boolean bringBrowseForward(Context context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-            // No task list on Android 4.4: Home is singleTask, so starting it brings its task forward.
-            context.startActivity(new Intent(context, MobileBrowseActivity.class)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            return true;
-        }
+    /**
+     * Bring the browse task to the front as it was left, or Home when the task list has none. A link
+     * opened while the app runs drops the still-live browse task from that list (the splash it goes
+     * through shares its affinity), and there is no task list at all on Android 4.4. Home is
+     * singleTask, so starting it finds the existing screen either way. ViewManager.startView() can't
+     * be used for this: it believes Home is already on top and does nothing (#133).
+     */
+    public static void bringBrowseForward(Context context) {
         ActivityManager.AppTask task = findBrowseTask(context);
-        if (task == null) {
-            return false;
+        if (task != null) {
+            try {
+                task.moveToFront();
+                return;
+            } catch (RuntimeException e) {
+                // fall through to starting Home
+            }
         }
-        try {
-            task.moveToFront();
-            return true;
-        } catch (RuntimeException e) {
-            return false;
-        }
+        context.startActivity(new Intent(context, MobileBrowseActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 }

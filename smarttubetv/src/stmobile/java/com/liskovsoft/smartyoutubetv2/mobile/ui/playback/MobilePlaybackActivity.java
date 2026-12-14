@@ -18,7 +18,6 @@ import androidx.lifecycle.Lifecycle;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
-import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.ImmersiveBars;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayerPolicy;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayerState;
@@ -169,7 +168,7 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     /**
      * Mini-player (#96): park this player (it stays alive in its own task, engine blocked as for
      * PiP / background audio) and bring the browse task forward as it was left. The browse
-     * screens then show the bar. With no browse task (opened by a link) Home is started instead.
+     * screens then show the bar. With no browse task listed (opened by a link) Home is started.
      */
     private void minimise() {
         if (mSlidingDown) {
@@ -181,12 +180,9 @@ public class MobilePlaybackActivity extends PlaybackActivity {
         }
         getViewManager().removeTop(this);
         slideDownThen(() -> {
-            boolean moved = MiniPlayerTasks.bringBrowseForward(this);
-            Log.d(TAG_MINI, "minimise(): fragment=" + (mMobileFragment != null) + " browseTaskMoved=" + moved
-                    + (moved ? "" : " -> starting Home"));
-            if (!moved) {
-                getViewManager().startView(BrowseView.class);
-            }
+            Log.d(TAG_MINI, "minimise(): fragment=" + (mMobileFragment != null)
+                    + " browseTask=" + MiniPlayerTasks.hasBrowseTask(this));
+            MiniPlayerTasks.bringBrowseForward(this);
             suppressSystemTransition();
         });
     }
