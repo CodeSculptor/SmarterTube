@@ -30,6 +30,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.channeluploads.MobileChannelUplo
 import com.liskovsoft.smartyoutubetv2.mobile.ui.dialogs.MobileAppDialogActivity;
 import com.liskovsoft.smartyoutubetv2.mobile.notifications.NotificationPollWorker;
 import com.liskovsoft.smartyoutubetv2.mobile.stats.StatsReporter;
+import com.liskovsoft.smartyoutubetv2.mobile.update.ApkInstaller;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.playback.MobilePlaybackActivity;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.prefs.MobileNotificationPrefs;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.prefs.MobilePlayerStylePrefs;
@@ -97,6 +98,9 @@ public class MobileApplication extends MainApplication {
                 StatsReporter.onForeground(activity);
             }
         });
+
+        // Open the installer once an update downloaded in the app is ready.
+        ApkInstaller.register(this);
 
         // Mini-player (#96): the player lives in its own task, so every screen it opens (dialogs,
         // channel, search) must start from the foreground activity to join that task. Track the

@@ -20,9 +20,10 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 /**
  * Update notices shown when the phone Home screen opens:
  * <ul>
- *   <li><b>Update available</b>: a Snackbar when a newer SmarterTube release exists (same
- *   scheme-aware check as About &gt; Check for updates, {@link MobileUpdateChecker}). "View" opens
- *   that release's "What's new" with a Download APK button.</li>
+ *   <li><b>Update available</b>: when a newer SmarterTube release exists (same scheme-aware
+ *   check as About &gt; Check for updates, {@link MobileUpdateChecker}), a dialog with that
+ *   release's "What's new" and a Download APK button. The dialog shows once per new release; after
+ *   that, later checks only show a Snackbar whose "View" reopens it.</li>
  *   <li><b>What's new</b>: a one-time dialog after the app is updated, showing the installed
  *   release's "What's new" section from its GitHub release notes ({@link ReleaseNotes}). Fresh
  *   installs don't get it.</li>
@@ -37,6 +38,7 @@ public final class LaunchUpdateNotices {
     private static final String PREFS_NAME = "mobile_update_notice_prefs";
     private static final String KEY_LAST_SEEN_VERSION = "last_seen_version";
     private static final String KEY_LAST_CHECK_MS = "last_check_ms";
+    private static final String KEY_PROMPTED_TAG = "prompted_tag";
     private static final long CHECK_INTERVAL_MS = 12 * 60 * 60 * 1000L;
     private static final int SNACKBAR_DURATION_MS = 15_000;
 
@@ -80,23 +82,17 @@ public final class LaunchUpdateNotices {
                     }
                     boolean hasUpdate = result.status == MobileUpdateChecker.Status.UPDATE_AVAILABLE
                             || result.status == MobileUpdateChecker.Status.NO_COMPATIBLE_ASSET;
-                    Runnable updateNotice = hasUpdate ? () -> showUpdateSnackbar(activity, result) : null;
+                    Runnable updateNotice = hasUpdate
+                            ? () -> showUpdateNotice(activity, result, done)
+                            : done;
 
                     if (whatsNewOwed) {
                         prefs.edit().putString(KEY_LAST_SEEN_VERSION, current).apply();
-                        if (showWhatsNew(activity, result.installedRelease, () -> {
-                            if (updateNotice != null) {
-                                updateNotice.run();
-                            }
-                            done.run();
-                        })) {
+                        if (showWhatsNew(activity, result.installedRelease, updateNotice)) {
                             return; // the update notice follows the dialog
                         }
                     }
-                    if (updateNotice != null) {
-                        updateNotice.run();
-                    }
-                    done.run();
+                    updateNotice.run();
                 });
     }
 
@@ -123,6 +119,21 @@ public final class LaunchUpdateNotices {
         return true;
     }
 
+    /** The dialog the first time a release is seen, the Snackbar after that. */
+    private static void showUpdateNotice(Activity activity, MobileUpdateChecker.Result result, Runnable done) {
+        SharedPreferences prefs = prefs(activity);
+        if (result.latestTag.equals(prefs.getString(KEY_PROMPTED_TAG, null))) {
+            showUpdateSnackbar(activity, result);
+            done.run();
+            return;
+        }
+        // Recorded on dismiss, so a dialog lost to a rotation is offered again.
+        showUpdateDetails(activity, result, () -> {
+            prefs.edit().putString(KEY_PROMPTED_TAG, result.latestTag).apply();
+            done.run();
+        });
+    }
+
     private static void showUpdateSnackbar(Activity activity, MobileUpdateChecker.Result result) {
         View root = activity.findViewById(android.R.id.content);
         if (root == null) {
@@ -130,11 +141,12 @@ public final class LaunchUpdateNotices {
         }
         Snackbar.make(root, activity.getString(R.string.mobile_update_notice,
                         ReleaseNotes.displayTag(result.latestTag)), SNACKBAR_DURATION_MS)
-                .setAction(R.string.mobile_update_notice_view, v -> showUpdateDetails(activity, result))
+                .setAction(R.string.mobile_update_notice_view, v -> showUpdateDetails(activity, result, null))
                 .show();
     }
 
-    private static void showUpdateDetails(Activity activity, MobileUpdateChecker.Result result) {
+    private static void showUpdateDetails(Activity activity, MobileUpdateChecker.Result result,
+                                          @Nullable Runnable onDismiss) {
         String html = ReleaseNotes.whatsNewHtml(result.latestNotes);
         String releaseUrl = result.releaseUrl != null
                 ? result.releaseUrl : activity.getString(R.string.mobile_about_url_releases);
@@ -150,6 +162,9 @@ public final class LaunchUpdateNotices {
             builder.setPositiveButton(R.string.mobile_about_download, (d, w) -> ApkDownloader.download(activity, result.assetUrl));
         } else {
             builder.setPositiveButton(R.string.mobile_about_open_releases, (d, w) -> openUrl(activity, releaseUrl));
+        }
+        if (onDismiss != null) {
+            builder.setOnDismissListener(d -> onDismiss.run());
         }
         builder.show();
     }
