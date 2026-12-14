@@ -169,6 +169,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
     private ImageView mShortsPrevPoster;
     // +1 = swipe-up / next, -1 = swipe-down / prev, 0 = no pending animation.
     private int mLastSwipeDirection;
+    private final ShortsHistory<Video> mShortsHistory = new ShortsHistory<>();
 
     // Raw touch drag tracking for the Shorts pager (ACTION_DOWN/MOVE/UP in interceptPlayerTouch).
     private float   mSwipeRawStartY;
@@ -563,6 +564,14 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         if (video != null && getView() != null) {
             super.setAspectRatio(video.isShorts ? PlayerData.ASPECT_RATIO_DEFAULT
                     : PlayerData.instance(getContext()).getAspectRatio());
+        }
+
+        if (video != null) {
+            if (video.isShorts && video.videoId != null) {
+                mShortsHistory.visit(video.videoId, video);
+            } else {
+                mShortsHistory.clear();
+            }
         }
 
         if (initPanelViews()) {
@@ -2188,7 +2197,21 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         SuggestionsController sc =
                 PlaybackPresenter.instance(getContext()).getController(SuggestionsController.class);
         loadPoster(mShortsNextPoster, sc != null ? sc.getNext() : null);
-        loadPoster(mShortsPrevPoster, sc != null ? sc.getPrevious() : null);
+        loadPoster(mShortsPrevPoster, shortsPreviousTarget());
+    }
+
+    /** The Short a swipe back leads to, or null when there is none. */
+    private Video shortsPreviousTarget() {
+        Video watched = mShortsHistory.previous();
+        if (watched != null) return watched;
+
+        // First Short of the session: the one before it in the feed or the queue.
+        SuggestionsController sc =
+                PlaybackPresenter.instance(getContext()).getController(SuggestionsController.class);
+        Video earlier = sc != null ? sc.getPrevious() : null;
+        // The queue is reordered by swiping back, so it can offer one already watched: that would
+        // bounce between the same Shorts.
+        return earlier != null && earlier.isShorts && !mShortsHistory.seen(earlier.videoId) ? earlier : null;
     }
 
     private void loadPoster(ImageView poster, Video video) {
@@ -2224,7 +2247,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
             mLastSwipeDirection = 1;
             animateShortsPageTo(-screenH, null); // current page exits up, next poster fills screen
             commitShortsNavigation(true);
-        } else if (dy > thresh) {
+        } else if (dy > thresh && shortsPreviousTarget() != null) {
             mLastSwipeDirection = -1;
             animateShortsPageTo(screenH, null); // current page exits down, prev poster fills screen
             commitShortsNavigation(false);
@@ -2240,7 +2263,9 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         if (next) {
             PlaybackPresenter.instance(getContext()).onNextClicked();
         } else {
-            PlaybackPresenter.instance(getContext()).onPreviousClicked();
+            Video target = shortsPreviousTarget();
+            mShortsHistory.markBack();
+            PlaybackPresenter.instance(getContext()).onNewVideo(target);
         }
         awaitShortsFrame();
     }
@@ -2283,7 +2308,15 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         }
     };
 
-    private final Runnable mShortsFrameTimeout = this::finishShortsTransition;
+    private final Runnable mShortsFrameTimeout = () -> {
+        Video v = PlaybackPresenter.instance(getContext()).getVideo();
+        if (v == null || TextUtils.equals(v.videoId, mSwipeFromVideoId)) {
+            // Nothing new arrived: bring the current Short back on screen.
+            mLastSwipeDirection = 0;
+            resetPageViewsToZero();
+        }
+        finishShortsTransition();
+    };
 
     // Covers the black frame at position 0 that occurs when a Short loops via PLAYBACK_MODE_ONE.
     // In 31.94 upstream changed setPositionMs(100) → setPositionMs(0); the seek briefly blanks
