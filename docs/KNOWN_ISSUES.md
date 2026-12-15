@@ -1,17 +1,23 @@
 # SmarterTube Known Issues
 
-Tracked issues for the current beta. Keep this honest and current — it is part of the release
-checklist and what makes a beta release trustworthy.
+Tracked issues for the current release. Keep this honest and current — it is part of the release
+checklist and what makes a release trustworthy.
 
-Current release: `v1.0.0-rc.7+st32.97`  ·  Upstream SmartTube base: `32.97`  ·  Channel: rc
+Current release: `v1.0.0+st32.97`  ·  Upstream SmartTube base: `32.97`  ·  Channel: stable
 
 ## Status / classification
 
-- SmarterTube is **beta**, not stable. Previous `31.xx-mobile-1.x` releases were labelled as
+- SmarterTube is **stable** from `v1.0.0`. Previous `31.xx-mobile-1.x` releases were labelled as
   full releases prematurely; they are superseded by the beta reset (see
   [VERSIONING.md](VERSIONING.md)).
-- Many feature-matrix rows are **Unknown** (not re-verified on a device this cycle). Unknowns
-  for core flows must be resolved before any 1.0 release.
+- Many feature-matrix rows are **Unknown** (not re-verified on a device this cycle).
+
+## Open bugs at 1.0
+
+- Subscriptions cards show no view count or upload date ([#135]).
+- Shorts thumbnails are cropped in the Shorts section ([#136]).
+- SponsorBlock set to ask first shows no skip prompt ([#144]).
+- The screen still dims with Disable screensaver turned on ([#145]).
 
 ## Background playback + lockscreen controls (added beta.2)
 
@@ -25,7 +31,7 @@ Current release: `v1.0.0-rc.7+st32.97`  ·  Upstream SmartTube base: `32.97`  ·
 ## Known functional gaps
 
 - **Comments are read-only.** Posting comments is blocked on innertube authentication + PoToken
-  work; the TV client has no composer. Not planned for the beta line.
+  work; the TV client has no composer. Tracked as [#140].
 - **YouTube's own notification inbox is not available.** The upstream notifications source is
   dead; the Notifications tab instead lists the new uploads found by the subscriptions-feed poll
   that drives upload alerts.
@@ -249,3 +255,8 @@ Resolved this release:
 
 - This is a phone/tablet companion to SmartTube, **not** a TV replacement. The TV/leanback
   interface is intentionally not part of this product; use upstream SmartTube on a TV.
+[#135]: https://github.com/CodeSculptor/SmarterTube/issues/135
+[#136]: https://github.com/CodeSculptor/SmarterTube/issues/136
+[#140]: https://github.com/CodeSculptor/SmarterTube/issues/140
+[#144]: https://github.com/CodeSculptor/SmarterTube/issues/144
+[#145]: https://github.com/CodeSculptor/SmarterTube/issues/145

@@ -6,9 +6,9 @@ SmarterTube is **not a patched YouTube app and not a wrapper** — it is a nativ
 
 It is a fork of [SmartTube](https://github.com/yuliskov/SmartTube) by yuliskov, and a **companion to it, not a replacement**: SmartTube is for Android TV and set-top boxes, SmarterTube is for touchscreen phones and tablets. It adds a native touch UI (portrait home, search, channel pages, a phone-style player, Shorts, settings, sign-in) on top of SmartTube's YouTube client engine, which is merged from upstream on every release. Because it is built on the SmartTube engine, you also get SmartTube's SponsorBlock, Return YouTube Dislike, DeArrow, background play and more.
 
-> **Beta.** Core flows (Home, Search, channels, playback, Shorts, Settings, sign-in) work and have been checked on phones in portrait and landscape and on tablets. A few upstream options are still reachable only through the Settings screens, and some rows in the [feature matrix](docs/FEATURE_MATRIX.md) haven't been re-verified yet. Unlike app-modifiers, these are real native Android screens, not a repackaged YouTube APK.
+> Core flows (Home, Search, channels, playback, Shorts, Settings, sign-in) work and have been checked on phones in portrait and landscape and on tablets. A few upstream options are still reachable only through the Settings screens, and some rows in the [feature matrix](docs/FEATURE_MATRIX.md) haven't been re-verified yet. Unlike app-modifiers, these are real native Android screens, not a repackaged YouTube APK.
 >
-> Earlier `31.xx-mobile-1.x` builds were published as full `1.x` releases too early. SmarterTube is now reset to a beta line with a clearer version scheme — see [Versioning & releases](#versioning--releases).
+> Earlier `31.xx-mobile-1.x` builds were published as full `1.x` releases too early. SmarterTube was then reset to a beta line with a clearer version scheme, and reached 1.0 from there — see [Versioning & releases](#versioning--releases).
 
 ### Highlights
 
@@ -52,7 +52,7 @@ SmarterTube is an **unofficial fork** of [yuliskov/SmartTube](https://github.com
 
 ## Versioning & releases
 
-SmarterTube is currently **beta**. It uses its own product version and records the upstream SmartTube base separately:
+SmarterTube uses its own product version and records the upstream SmartTube base separately:
 
 ```text
 v0.4.0-beta.1+st31.93
@@ -202,7 +202,7 @@ If the hash matches the one GitHub shows for that asset, the file is intact.
 
 ## Known limitations & risks
 
-SmarterTube is a **beta** release. A few realities are worth knowing before you install:
+A few realities are worth knowing before you install:
 
 - **Some upstream options live only in Settings.** The phone UI covers the core journey (Home, Search, channels, playback, Shorts, sign-in); a few SmartTube options have no button of their own and are only in the Settings screens.
 - **Upstream / YouTube breakage** — YouTube changes its private APIs without warning, which can break playback at any time. Fixes depend on upstream SmartTube's cadence, then a re-merge here.
