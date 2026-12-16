@@ -29,6 +29,8 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 
 import com.bumptech.glide.Glide;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
@@ -233,6 +235,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
     private boolean mReplayingTouch;
     // Display-cutout bands that cover the ends of an edge (#47, see CutoutGuard).
     private androidx.core.graphics.Insets mCutoutBands = androidx.core.graphics.Insets.NONE;
+    private int mStatusBarTop;
     // Hides the Shorts chrome (action rail + back button + seek bar). Only ever scheduled when
     // the auto-hide setting is on, so firing always means "hide now".
     private final Runnable mHideShortsChr = () -> setShortsChrome(false);
@@ -1702,6 +1705,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
     private void initCutoutGuard(Activity activity) {
         ViewCompat.setOnApplyWindowInsetsListener(mRoot, (v, insets) -> {
             mCutoutBands = CutoutGuard.bands(activity, insets);
+            mStatusBarTop = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
             v.post(this::applyCutoutPadding);
             return insets; // pass through untouched: the player's own views lay out as before
         });
@@ -1728,7 +1732,22 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         }
         if (mModernChrome != null) {
             mModernChrome.setCutoutBands(mCutoutBands);
+            mModernChrome.setTopInset(statusBarOverlap(portrait, top));
         }
+    }
+
+    /**
+     * How far the status bar reaches over the portrait player. With Fullscreen mode off the bars
+     * show and the video insets itself below them; the Modern controls have to do the same.
+     */
+    private int statusBarOverlap(boolean portrait, int rootPadding) {
+        if (!portrait || GeneralData.instance(getContext()).isFullscreenModeEnabled()) return 0;
+        // Layout positions, not window location: the slide-up animation translates the window.
+        int rootTop = 0;
+        for (View v = mRoot; v.getParent() instanceof View; v = (View) v.getParent()) {
+            rootTop += v.getTop();
+        }
+        return Math.max(0, mStatusBarTop - rootTop - rootPadding);
     }
 
     /** Tap to pause: single tap plays/pauses, double tap seeks (see interceptPlayerTouch). */

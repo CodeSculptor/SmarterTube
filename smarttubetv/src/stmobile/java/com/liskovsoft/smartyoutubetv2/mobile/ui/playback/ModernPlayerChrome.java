@@ -111,6 +111,7 @@ final class ModernPlayerChrome {
     private List<Action> mMoreActions = new ArrayList<>();
     private boolean mUserSeeking;
     private androidx.core.graphics.Insets mCutoutBands = androidx.core.graphics.Insets.NONE;
+    private int mTopInset;
 
     /** Returns null if the chrome views aren't in the player layout. */
     static ModernPlayerChrome create(MobilePlaybackFragment host, Activity activity) {
@@ -351,6 +352,12 @@ final class ModernPlayerChrome {
         }
     }
 
+    /** Status bar showing over the top of the portrait player: keep the top bar below it. */
+    void setTopInset(int top) {
+        mTopInset = top;
+        applySidePadding();
+    }
+
     /** Cutout bands to keep clear of (#47); only the landscape sides matter here. */
     void setCutoutBands(androidx.core.graphics.Insets bands) {
         mCutoutBands = bands;
@@ -361,7 +368,7 @@ final class ModernPlayerChrome {
         // Landscape runs edge to edge, so keep the controls off the edges, and off a notch band there.
         int left = mLandscape ? Math.max(dp(24), mCutoutBands.left) : 0;
         int right = mLandscape ? Math.max(dp(24), mCutoutBands.right) : 0;
-        mRoot.setPadding(left, 0, right, 0);
+        mRoot.setPadding(left, mLandscape ? 0 : mTopInset, right, 0);
     }
 
     void bindVideo(Video video) {
