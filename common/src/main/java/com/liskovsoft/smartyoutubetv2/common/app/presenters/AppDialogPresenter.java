@@ -289,13 +289,22 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
      * opaque content over the transparent window, so erring wide here is harmless.
      */
     public boolean isSheetDialog() {
-        if (!mBackupIsExpandable || mBackupCategories == null || mBackupCategories.size() != 1) {
+        if (mBackupCategories == null || mBackupCategories.size() != 1) {
             return false;
         }
 
         OptionCategory optionCategory = mBackupCategories.get(0);
 
         if (optionCategory == null || optionCategory.options == null || optionCategory.options.isEmpty()) {
+            return false;
+        }
+
+        // MOD (phone, #144): a one-button prompt meant to sit over the video (SponsorBlock
+        // "skip?", chapter notice) is not expandable, but must not black the player out.
+        boolean isPlayerPrompt = mBackupIsTransparent && mBackupIsOverlay
+                && optionCategory.type == OptionCategory.TYPE_SINGLE_BUTTON;
+
+        if (!mBackupIsExpandable && !isPlayerPrompt) {
             return false;
         }
 
