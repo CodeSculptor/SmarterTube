@@ -230,7 +230,7 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
-        if (current.nextMediaItem != null) {
+        if (SuggestionsController.canFollow(current, current.nextMediaItem)) {
             openVideoInt(Video.from(current.nextMediaItem));
         } else if (!current.isSynced) { // Maybe there's nothing left. E.g. when casting from phone
             // Wait in a loop while suggestions have been loaded...
@@ -408,6 +408,12 @@ public class VideoLoaderController extends BasePlayerController {
 
         if (isEmbedPlayer()) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_CLOSE;
+        }
+
+        // #147: a Short with no Short after it replays instead of stopping on its last frame
+        if ((playbackMode == PlayerConstants.PLAYBACK_MODE_ALL || playbackMode == PlayerConstants.PLAYBACK_MODE_SHUFFLE)
+                && video.isShorts && video.isSynced && mSuggestionsController.getNext() == null) {
+            playbackMode = PlayerConstants.PLAYBACK_MODE_ONE;
         }
 
         switch (playbackMode) {

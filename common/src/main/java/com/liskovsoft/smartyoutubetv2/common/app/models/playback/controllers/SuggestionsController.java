@@ -10,6 +10,7 @@ import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.data.ChapterItem;
 import com.liskovsoft.mediaserviceinterfaces.data.DislikeData;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -244,6 +245,16 @@ public class SuggestionsController extends BasePlayerController {
         appendDislikes(video);
     }
 
+    /**
+     * #147: YouTube's own "next video" is usually a long video, even after a Short. A Short must
+     * only be followed by a Short (see findNextSectionVideo for the section list). A real
+     * playlist keeps its order: the user chose it. Mixes ("RD") are YouTube's picks, so filtered.
+     */
+    static boolean canFollow(Video current, MediaItem next) {
+        return next != null && (!current.isShorts || next.isShorts()
+                || (current.hasPlaylist() && !Helpers.startsWith(current.getPlaylistId(), "RD")));
+    }
+
     public void loadSuggestions(Video video) {
         if (isEmbedPlayer()) {
             return;
@@ -297,11 +308,11 @@ public class SuggestionsController extends BasePlayerController {
             result = next;
         } else if (!getVideo().isShuffled &&
                 Helpers.startsWith(getVideo().getPlaylistId(), "RD") &&
-                getVideo().hasNextPlaylist()) {
+                getVideo().hasNextPlaylist() && canFollow(getVideo(), getVideo().nextMediaItem)) {
             result = Video.from(getVideo().nextMediaItem);
         } else if (mNextSectionVideo != null && !getVideo().isShuffled) {
             result = mNextSectionVideo;
-        } else if (getVideo().nextMediaItem != null) {
+        } else if (canFollow(getVideo(), getVideo().nextMediaItem)) {
             result = Video.from(getVideo().nextMediaItem);
         }
 
