@@ -2200,6 +2200,13 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         loadPoster(mShortsPrevPoster, shortsPreviousTarget());
     }
 
+    /** False while there's no Short to swipe on to: the page springs back instead (#147). */
+    private boolean hasShortsNextTarget() {
+        SuggestionsController sc =
+                PlaybackPresenter.instance(getContext()).getController(SuggestionsController.class);
+        return sc != null && sc.getNext() != null;
+    }
+
     /** The Short a swipe back leads to, or null when there is none. */
     private Video shortsPreviousTarget() {
         Video watched = mShortsHistory.previous();
@@ -2243,7 +2250,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
     private void onShortsSwipeReleased(float dy) {
         int screenH = shortsPageHeight();
         float thresh = screenH * 0.15f;
-        if (dy < -thresh) {
+        if (dy < -thresh && hasShortsNextTarget()) {
             mLastSwipeDirection = 1;
             animateShortsPageTo(-screenH, null); // current page exits up, next poster fills screen
             commitShortsNavigation(true);
