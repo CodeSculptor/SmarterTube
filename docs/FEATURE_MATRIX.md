@@ -54,7 +54,7 @@ explicitly re-tested as provisional and confirm against the release checklist be
 | Subscribe / unsubscribe | Works | Channel-page pill; state resolved from first upload's metadata |
 | Notification bell / inbox | Works (uploads) | YouTube inbox is dead; tab lists uploads found by the subscriptions-feed poll |
 | Upload notifications (push) | Works | Subscriptions-feed poll, shipped 31.93-mobile-1.3 |
-| Status bar insets | Works | Screens pad below system bars that are actually showing (#37, beta.8): with Fullscreen mode on (default) the bars are hidden and nothing changes; if the OS keeps the status bar visible (seen on a Pixel, Android 17) or Fullscreen mode is off, the top bar sits below it. Verified on device (no change on Samsung) and on an API 36 emulator with forced edge-to-edge; the Pixel case is confirmed by the emulator repro only |
+| Status bar insets | Works | Screens pad below system bars that are actually showing (#37, beta.8): with Fullscreen mode on (default) the bars are hidden and nothing changes (the player also hides them over full-screen video with it off, see Full-screen video bars); if the OS keeps the status bar visible (seen on a Pixel, Android 17) or Fullscreen mode is off, the top bar sits below it. Verified on device (no change on Samsung) and on an API 36 emulator with forced edge-to-edge; the Pixel case is confirmed by the emulator repro only |
 
 ## Player
 
@@ -105,6 +105,7 @@ explicitly re-tested as provisional and confirm against the release checklist be
 |---|---|---|
 | Phone portrait | Works | Primary target |
 | Phone landscape | Works | #25 audit (v0.6.0-beta.1): only the player and its sheets/dialogs rotate on phones; browse, search, channel and settings are portrait-locked by design. Landscape player, controls and settings sheets verified on device (#29 fixed) |
+| Full-screen video bars | Works | The status and navigation bars are hidden over landscape video and upright full-screen video even with **Hide status and navigation bars** off (#148); swipe from an edge to peek. They come back in portrait, in split screen and on every other screen, which follow the switch, including a settings dialog opened over the video. The Saved videos player always hides them.
 | Vertical video full-screen | Works | A normal (non-Shorts) vertical video goes full-screen upright from portrait: the strip and panel drop away and the picture fills the screen, no landscape bars. Button again or Back returns to the strip; rotating the phone ends it. Unknown frame size or a normal video keeps the old landscape behaviour; Shorts unchanged. Test script: [design/vertical-fullscreen-test-script.md](design/vertical-fullscreen-test-script.md). |
 | Tablet portrait | Works | #25 audit on a 1536x2048 sw768dp emulator (API 36): Home rows, side menu, search grid (3 columns), channel page + tabs, settings, portrait player strip + up-next, Shorts (fitted, #30). Light-theme side-menu icons fixed (tinted to the text colour) |
 | Tablet landscape | Works | #25 audit (same emulator): Home rows, side menu (scrolls), search, channel, settings, full-screen player + settings sheet (#29 fixed). Channel grid re-flows to 4 columns on rotation, like Home (fixed) |

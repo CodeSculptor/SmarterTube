@@ -1470,6 +1470,11 @@ public class MobilePlaybackFragment extends PlaybackFragment {
 
         applyOverlayDecorVisibility(strip);
 
+        // Upright full screen starts and ends here without a rotation (#148).
+        if (getActivity() instanceof MobilePlaybackActivity) {
+            ((MobilePlaybackActivity) getActivity()).reapplyFullscreen();
+        }
+
         // Before the unchanged-state early return: PIP entry/exit and a style change don't change
         // the layout state but do change whether the modern controls belong on screen.
         applyCutoutPadding();

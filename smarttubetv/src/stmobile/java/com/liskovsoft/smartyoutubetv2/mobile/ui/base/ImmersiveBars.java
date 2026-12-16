@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.mobile.ui.base;
 
 import android.app.Activity;
 import android.os.Build;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 
@@ -29,6 +30,9 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
  * Upstream also asks for the cutout area by editing the window attributes in place, which only
  * reaches the window manager when something else updates the window; it is pushed explicitly
  * here so a hidden status bar doesn't leave an empty strip under the notch.
+ *
+ * The player also hides the bars while its video fills the screen with Fullscreen mode off
+ * (#148); see {@link OverVideo}, which puts the window back as it was afterwards.
  */
 public final class ImmersiveBars {
     private ImmersiveBars() {
@@ -39,6 +43,10 @@ public final class ImmersiveBars {
             return;
         }
 
+        hide(activity);
+    }
+
+    private static void hide(Activity activity) {
         // Upstream's own flags (and the legacy sticky-immersive path below API 30).
         Helpers.makeActivityFullscreen2(activity);
 
@@ -74,7 +82,10 @@ public final class ImmersiveBars {
         }
 
         apply(activity);
+        rehideShowingBars(activity);
+    }
 
+    private static void rehideShowingBars(Activity activity) {
         if (Build.VERSION.SDK_INT < 30) {
             return;
         }
@@ -105,5 +116,89 @@ public final class ImmersiveBars {
     private static boolean isEnabled(Activity activity) {
         return activity != null && !activity.isFinishing()
                 && GeneralData.instance(activity).isFullscreenModeEnabled();
+    }
+
+    /**
+     * The player's bars (#148): with Fullscreen mode on they are always hidden; with it off they
+     * are hidden only while the video fills the screen, and come back afterwards.
+     */
+    public static final class OverVideo {
+        private static final int TRANSLUCENT_BARS = WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION;
+
+        // The window as it was before the bars were hidden for the video.
+        private boolean mHidden;
+        private int mSystemUiVisibility;
+        private int mTranslucentFlags;
+        private int mCutoutMode;
+
+        /**
+         * @param videoFillsScreen landscape or upright full screen
+         * @param reassert the system may have shown the bars again by itself, see {@link #reassert}
+         */
+        public void update(Activity activity, boolean videoFillsScreen, boolean reassert) {
+            if (activity == null || activity.isFinishing()) {
+                return;
+            }
+
+            if (isEnabled(activity)) {
+                if (reassert) {
+                    ImmersiveBars.reassert(activity);
+                } else {
+                    apply(activity);
+                }
+            } else if (videoFillsScreen) {
+                hideForVideo(activity);
+                if (reassert) {
+                    rehideShowingBars(activity);
+                }
+            } else if (mHidden) {
+                restore(activity);
+            }
+        }
+
+        private void hideForVideo(Activity activity) {
+            Window window = activity.getWindow();
+
+            if (!mHidden) {
+                mHidden = true;
+                mSystemUiVisibility = window.getDecorView().getSystemUiVisibility();
+                mTranslucentFlags = window.getAttributes().flags & TRANSLUCENT_BARS;
+                if (Build.VERSION.SDK_INT >= 28) {
+                    mCutoutMode = window.getAttributes().layoutInDisplayCutoutMode;
+                }
+            }
+
+            hide(activity);
+
+            // Fullscreen mode off puts fitsSystemWindows on every view. Below API 30 the "stable"
+            // flag reports hidden bars as showing, which would pad an empty strip beside the video.
+            if (Build.VERSION.SDK_INT < 30) {
+                View decor = window.getDecorView();
+                decor.setSystemUiVisibility(decor.getSystemUiVisibility() & ~View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+            }
+        }
+
+        private void restore(Activity activity) {
+            mHidden = false;
+            Window window = activity.getWindow();
+            View decor = window.getDecorView();
+
+            window.setFlags(mTranslucentFlags, TRANSLUCENT_BARS);
+            decor.setSystemUiVisibility(mSystemUiVisibility);
+
+            if (Build.VERSION.SDK_INT >= 28) {
+                WindowManager.LayoutParams attrs = window.getAttributes();
+                attrs.layoutInDisplayCutoutMode = mCutoutMode;
+                window.setAttributes(attrs);
+            }
+
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowCompat.setDecorFitsSystemWindows(window, true);
+                WindowCompat.getInsetsController(window, decor).show(WindowInsetsCompat.Type.systemBars());
+            }
+
+            ViewCompat.requestApplyInsets(decor);
+        }
     }
 }

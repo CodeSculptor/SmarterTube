@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.mobile.ui.playback;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
@@ -50,6 +51,7 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     private static final long ROTATION_SETTLE_MS = 600;
     private static final long REHIDE_DELAY_MS = 300;
     private final Runnable mReassertFullscreen = this::reassertFullscreen;
+    private final ImmersiveBars.OverVideo mSystemBars = new ImmersiveBars.OverVideo();
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -497,16 +499,28 @@ public class MobilePlaybackActivity extends PlaybackActivity {
         });
     }
 
-    private void reapplyFullscreen() {
+    void reapplyFullscreen() {
         if (!isInPipMode()) {
-            ImmersiveBars.apply(this);
+            mSystemBars.update(this, videoFillsScreen(), false);
         }
     }
 
     private void reassertFullscreen() {
         if (!isInPipMode()) {
-            ImmersiveBars.reassert(this);
+            mSystemBars.update(this, videoFillsScreen(), true);
         }
+    }
+
+    /**
+     * Landscape or upright full screen: the bars hide then even with Fullscreen mode off (#148).
+     * Not in split screen, where a "landscape" window can be the top half of an upright phone.
+     */
+    private boolean videoFillsScreen() {
+        if (Build.VERSION.SDK_INT >= 24 && isInMultiWindowMode()) {
+            return false;
+        }
+        return getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE
+                || (mMobileFragment != null && mMobileFragment.isUprightFullscreen());
     }
 
     @Override
