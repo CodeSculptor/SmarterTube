@@ -22,6 +22,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.GeneralSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.browse.MobileBrowseActivity;
@@ -178,6 +179,7 @@ public class MobileApplication extends MainApplication {
         hideScreenDimmingButtonOnce();
         keepVideoSizeUnderDialogsOnce();
         defaultBackgroundPlaybackOnce();
+        leaveScreenTimeoutToPhoneOnce();
 
         // Ticking a context-menu item in Settings > General just enables it (in its default slot)
         // instead of popping a "Position of …" picker after every tick — a TV-remote flow that
@@ -197,6 +199,26 @@ public class MobileApplication extends MainApplication {
         if (!prefs.getBoolean("background_sound_defaulted", false)) {
             PlayerData.instance(this).setBackgroundMode(PlayerConstants.BACKGROUND_MODE_SOUND);
             prefs.edit().putBoolean("background_sound_defaulted", true).apply();
+        }
+    }
+
+    /**
+     * Leave dimming and sleeping to the phone (#145). Upstream's TV defaults draw a black overlay
+     * over the app after a minute idle, which "Disable screensaver" doesn't affect, while that box
+     * (ticked by default) keeps the screen awake for as long as the app is open. Turn both off:
+     * the phone's own screen timeout then applies, and playing video still keeps the screen on.
+     * A dimming timeout the user picked themselves is left alone. Done once so later choices stick.
+     * stmobile-only; shared common code is untouched, keeping the fork upstream-mergeable.
+     */
+    private void leaveScreenTimeoutToPhoneOnce() {
+        SharedPreferences prefs = getSharedPreferences("mobile_player_prefs", MODE_PRIVATE);
+        if (!prefs.getBoolean("screen_timeout_defaulted", false)) {
+            GeneralData generalData = GeneralData.instance(this);
+            if (generalData.getScreensaverTimeoutMs() == 60 * 1_000) { // upstream's default
+                generalData.setScreensaverTimeoutMs(GeneralData.SCREENSAVER_TIMEOUT_NEVER);
+            }
+            generalData.setScreensaverDisabled(false);
+            prefs.edit().putBoolean("screen_timeout_defaulted", true).apply();
         }
     }
 

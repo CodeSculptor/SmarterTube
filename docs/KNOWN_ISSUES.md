@@ -17,7 +17,6 @@ Current release: `v1.0.0+st32.97`  ·  Upstream SmartTube base: `32.97`  ·  Cha
 - Subscriptions cards show no view count or upload date ([#135]).
 - Shorts thumbnails are cropped in the Shorts section ([#136]).
 - SponsorBlock set to ask first shows no skip prompt ([#144]).
-- The screen still dims with Disable screensaver turned on ([#145]).
 
 ## Background playback + lockscreen controls (added beta.2)
 
@@ -259,4 +258,3 @@ Resolved this release:
 [#136]: https://github.com/CodeSculptor/SmarterTube/issues/136
 [#140]: https://github.com/CodeSculptor/SmarterTube/issues/140
 [#144]: https://github.com/CodeSculptor/SmarterTube/issues/144
-[#145]: https://github.com/CodeSculptor/SmarterTube/issues/145
