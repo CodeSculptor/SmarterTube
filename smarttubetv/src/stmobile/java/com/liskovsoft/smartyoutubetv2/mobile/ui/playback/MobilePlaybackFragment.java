@@ -1707,14 +1707,49 @@ public class MobilePlaybackFragment extends PlaybackFragment {
             mCutoutBands = CutoutGuard.bands(activity, insets);
             mStatusBarTop = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
             v.post(this::applyCutoutPadding);
-            return insets; // pass through untouched: the player's own views lay out as before
+            if (!isBelowStatusBar()) {
+                return insets; // pass through untouched: the player's own views lay out as before
+            }
+            // The root is padded below the status bar, so nothing inside may inset for it again.
+            return insets.replaceSystemWindowInsets(insets.getSystemWindowInsetLeft(), 0,
+                    insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
         });
+        // Nor may the video inset for the navigation bar, which is nowhere near the portrait strip:
+        // inside a 16:9 box that only makes the picture smaller.
+        View player = getView();
+        if (player != null) {
+            ViewCompat.setOnApplyWindowInsetsListener(player, (v, insets) -> {
+                if (!isBelowStatusBar()) {
+                    return ViewCompat.onApplyWindowInsets(v, insets);
+                }
+                v.setPadding(0, 0, 0, 0);
+                return insets.consumeSystemWindowInsets();
+            });
+        }
+        // The tab row under the portrait player has a fixed height: grow it by the navigation bar,
+        // or the inset squeezes out its icons and labels.
+        if (mShortsNavBar != null) {
+            int rowHeight = mShortsNavBar.getLayoutParams().height;
+            ViewCompat.setOnApplyWindowInsetsListener(mShortsNavBar, (v, insets) -> {
+                int bottom = isBelowStatusBar() ? insets.getSystemWindowInsetBottom() : 0;
+                ViewGroup.LayoutParams lp = v.getLayoutParams();
+                if (lp.height != rowHeight + bottom) {
+                    lp.height = rowHeight + bottom;
+                    v.setLayoutParams(lp);
+                }
+                if (!isBelowStatusBar()) {
+                    return ViewCompat.onApplyWindowInsets(v, insets);
+                }
+                v.setPadding(0, 0, 0, bottom);
+                return insets.consumeSystemWindowInsets();
+            });
+        }
         ViewCompat.requestApplyInsets(mRoot);
     }
 
     /**
-     * Portrait: move the whole player (strip, controls, panel) below a top band, minus anything a
-     * parent already fitted. Landscape: the video is letterboxed clear of a side notch anyway, so
+     * Portrait: move the whole player (strip, controls, panel) below a top band (the cutout, or the
+     * status bar when it shows), minus anything a parent already fitted. Landscape: the video is letterboxed clear of a side notch anyway, so
      * only the Modern controls need to keep off the band (ModernPlayerChrome).
      */
     private void applyCutoutPadding() {
@@ -1727,27 +1762,22 @@ public class MobilePlaybackFragment extends PlaybackFragment {
             mRoot.getLocationInWindow(loc);
             top = Math.max(0, mCutoutBands.top - loc[1]);
         }
+        if (isBelowStatusBar()) {
+            top = Math.max(top, mStatusBarTop);
+        }
         if (mRoot.getPaddingTop() != top) {
             mRoot.setPadding(mRoot.getPaddingLeft(), top, mRoot.getPaddingRight(), mRoot.getPaddingBottom());
         }
         if (mModernChrome != null) {
             mModernChrome.setCutoutBands(mCutoutBands);
-            mModernChrome.setTopInset(statusBarOverlap(portrait, top));
         }
     }
 
-    /**
-     * How far the status bar reaches over the portrait player. With Fullscreen mode off the bars
-     * show and the video insets itself below them; the Modern controls have to do the same.
-     */
-    private int statusBarOverlap(boolean portrait, int rootPadding) {
-        if (!portrait || GeneralData.instance(getContext()).isFullscreenModeEnabled()) return 0;
-        // Layout positions, not window location: the slide-up animation translates the window.
-        int rootTop = 0;
-        for (View v = mRoot; v.getParent() instanceof View; v = (View) v.getParent()) {
-            rootTop += v.getTop();
-        }
-        return Math.max(0, mStatusBarTop - rootTop - rootPadding);
+    /** Portrait with Fullscreen mode off: the status bar shows and the player sits below it. */
+    private boolean isBelowStatusBar() {
+        return isAdded()
+                && getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT
+                && !GeneralData.instance(getContext()).isFullscreenModeEnabled();
     }
 
     /** Tap to pause: single tap plays/pauses, double tap seeks (see interceptPlayerTouch). */
