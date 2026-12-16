@@ -410,6 +410,12 @@ public class VideoLoaderController extends BasePlayerController {
             playbackMode = PlayerConstants.PLAYBACK_MODE_CLOSE;
         }
 
+        // #147: a Short with no Short after it replays instead of stopping on its last frame
+        if ((playbackMode == PlayerConstants.PLAYBACK_MODE_ALL || playbackMode == PlayerConstants.PLAYBACK_MODE_SHUFFLE)
+                && video.isShorts && video.isSynced && mSuggestionsController.getNext() == null) {
+            playbackMode = PlayerConstants.PLAYBACK_MODE_ONE;
+        }
+
         switch (playbackMode) {
             case PlayerConstants.PLAYBACK_MODE_REVERSE_LIST:
                 if (video.hasPlaylist() || video.belongsToChannelUploads() || video.belongsToChannel()) {
