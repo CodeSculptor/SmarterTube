@@ -3,7 +3,7 @@
 Tracked issues for the current release. Keep this honest and current — it is part of the release
 checklist and what makes a release trustworthy.
 
-Current release: `v1.0.0+st32.97`  ·  Upstream SmartTube base: `32.97`  ·  Channel: stable
+Current release: `v1.0.1+st32.97`  ·  Upstream SmartTube base: `32.97`  ·  Channel: stable
 
 ## Status / classification
 
@@ -12,7 +12,7 @@ Current release: `v1.0.0+st32.97`  ·  Upstream SmartTube base: `32.97`  ·  Cha
   [VERSIONING.md](VERSIONING.md)).
 - Many feature-matrix rows are **Unknown** (not re-verified on a device this cycle).
 
-## Open bugs at 1.0
+## Open bugs
 
 - Subscriptions cards show no view count or upload date ([#135]).
 

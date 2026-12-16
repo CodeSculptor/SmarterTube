@@ -306,6 +306,7 @@ android {
             // 23758 = v1.0.0-rc.6+st32.97 (upstream 32.94-32.97; target SDK 34 #128; swiping back through Shorts no longer goes black).
             // 23759 = v1.0.0-rc.7+st32.97 (Back from a video link opened while the app is running returns to Home instead of a black screen).
             // 23760 = v1.0.0+st32.97 (first stable: sign-in and update download fixes, grouped Settings, theme fixes, Android 4.4 gear menu and account picture).
+            // 23761 = v1.0.1+st32.97 (View all on Home rows #149; system bars over video #148; Shorts swipe and thumbnails #147 #136; skip prompt #144; screen dimming #145).
             versionCode 23760
             versionName "v1.0.0+st32.97"
             // Reproducible builds: override defaultConfig's System.currentTimeMillis() stamp.
