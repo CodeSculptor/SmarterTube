@@ -173,7 +173,8 @@ Resolved this release:
   (default) hides the system bars; where the OS keeps the status bar visible (reported on a Pixel,
   Android 17), screens are now padded below it. If the status bar is only swiped in briefly it
   overlays the content, as in any fullscreen app; turning off Settings > User interface > Fullscreen
-  mode keeps the bars permanently and lays everything out below them.
+  mode keeps the bars permanently and lays everything out below them (since #148, full-screen
+  video still hides them).
 - **Landscape play/pause icon was out of sync after rotation** — fixed ([#27], verified on device).
   Rotating into landscape rebuilds the full transport control set mid-playback, creating a fresh
   play/pause action that defaulted to the PLAY icon; it is now re-synced to the real playback state
