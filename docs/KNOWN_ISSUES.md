@@ -15,8 +15,6 @@ Current release: `v1.0.0+st32.97`  ·  Upstream SmartTube base: `32.97`  ·  Cha
 ## Open bugs at 1.0
 
 - Subscriptions cards show no view count or upload date ([#135]).
-- Shorts thumbnails are cropped in the Shorts section ([#136]).
-- SponsorBlock set to ask first shows no skip prompt ([#144]).
 
 ## Background playback + lockscreen controls (added beta.2)
 

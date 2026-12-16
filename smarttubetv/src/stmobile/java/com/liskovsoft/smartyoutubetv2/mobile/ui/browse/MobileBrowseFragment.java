@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.bumptech.glide.Glide;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.mobile.offline.MobileOfflineActivity;
@@ -76,6 +77,7 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
     private boolean mSectionSelected;
     private int mGridCardWidth;
     private int mGridSpan;
+    private boolean mShortsGrid;
     private int mShelfCardWidth;
 
     @Nullable
@@ -310,6 +312,8 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
         if (mToolbarTitle != null) {
             mToolbarTitle.setText(section.getTitle());
         }
+        // The Shorts section holds only upright videos (#136).
+        mShortsGrid = section.getId() == MediaGroup.TYPE_SHORTS;
         setupContentForType(section.getType());
         if (mPresenter != null) {
             mPresenter.onSectionFocused(section.getId());
@@ -452,6 +456,14 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
 
     // ----- helpers -----
 
+    private void applyGridSpan() {
+        // Shorts cards are narrow and tall, so fit more across (as "View all" does).
+        mGridSpan = mShortsGrid
+                ? Math.max(3, getResources().getInteger(R.integer.mobile_grid_span) * 3 / 2)
+                : getResources().getInteger(R.integer.mobile_feed_span);
+        mGridCardWidth = getResources().getDisplayMetrics().widthPixels / mGridSpan;
+    }
+
     private void setupContentForType(int type) {
         hideEmptyMessage();
         mContentList.clearOnScrollListeners();
@@ -468,7 +480,12 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
             mShelfAdapter = null;
             mGridAdapter = null;
         } else {
+            applyGridSpan();
             mGridAdapter = new VideoCardAdapter(mGridCardWidth, mVideoClick, mVideoLongClick);
+            if (mShortsGrid) {
+                mGridAdapter.setAdaptiveStyles(true);
+                mGridAdapter.setVerticalShorts(true);
+            }
             mShelfAdapter = null;
             mSettingsAdapter = null;
             mContentList.setLayoutManager(new GridLayoutManager(getContext(), mGridSpan));
@@ -483,8 +500,7 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        mGridSpan = getResources().getInteger(R.integer.mobile_feed_span);
-        mGridCardWidth = getResources().getDisplayMetrics().widthPixels / mGridSpan;
+        applyGridSpan();
         if (mContentList != null && mContentList.getLayoutManager() instanceof GridLayoutManager) {
             ((GridLayoutManager) mContentList.getLayoutManager()).setSpanCount(mGridSpan);
         }
