@@ -129,6 +129,16 @@ public class VideoCardAdapter extends RecyclerView.Adapter<VideoCardAdapter.View
         notifyItemRangeInserted(start, videos.size());
     }
 
+    /** Match a list that changed elsewhere, keeping the scroll position if it only grew. */
+    public void update(List<Video> videos) {
+        int shown = mVideos.size();
+        if (videos.size() >= shown && videos.subList(0, shown).equals(mVideos)) {
+            appendVideos(videos.subList(shown, videos.size()));
+        } else {
+            setVideos(videos);
+        }
+    }
+
     public void clear() {
         mVideos.clear();
         notifyDataSetChanged();

@@ -30,6 +30,11 @@ public class ShelfAdapter extends RecyclerView.Adapter<ShelfAdapter.ViewHolder> 
         void onShelfScrollEnd(Video lastVideo);
     }
 
+    public interface OnViewAll {
+        void onViewAll(VideoGroup group);
+    }
+
+    private OnViewAll mViewAll;
     private int mCardWidth;
     private final VideoCardAdapter.OnVideoAction mClick;
     private final VideoCardAdapter.OnVideoAction mLongClick;
@@ -54,6 +59,18 @@ public class ShelfAdapter extends RecyclerView.Adapter<ShelfAdapter.ViewHolder> 
         mClick = click;
         mLongClick = longClick;
         mScrollEnd = scrollEnd;
+    }
+
+    /** Show a "View all" button beside each row title. Set before the first group arrives. */
+    public void setOnViewAll(OnViewAll viewAll) {
+        mViewAll = viewAll;
+    }
+
+    /** Catch up with groups that were paged or trimmed on the "View all" screen. */
+    public void resync() {
+        for (int i = 0; i < mAdapters.size(); i++) {
+            mAdapters.get(i).update(mGroups.get(i).getVideos());
+        }
     }
 
     /**
@@ -101,6 +118,14 @@ public class ShelfAdapter extends RecyclerView.Adapter<ShelfAdapter.ViewHolder> 
         for (VideoCardAdapter adapter : mAdapters) {
             adapter.remove(videos);
         }
+        // Also from the groups, or resync() would bring them back.
+        if (videos != null) {
+            for (VideoGroup group : mGroups) {
+                for (Video video : videos) {
+                    group.remove(video);
+                }
+            }
+        }
     }
 
     /** Forward a presenter ACTION_SYNC (percent-watched refresh) to every nested card adapter. */
@@ -142,16 +167,27 @@ public class ShelfAdapter extends RecyclerView.Adapter<ShelfAdapter.ViewHolder> 
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         holder.title.setText(mTitles.get(position));
         holder.list.setAdapter(mAdapters.get(position));
+        if (mViewAll != null) {
+            holder.viewAll.setVisibility(View.VISIBLE);
+            holder.viewAll.setOnClickListener(v -> {
+                int index = holder.getAdapterPosition();
+                if (index >= 0 && index < mGroups.size()) {
+                    mViewAll.onViewAll(mGroups.get(index));
+                }
+            });
+        }
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         final TextView title;
         final RecyclerView list;
+        final View viewAll;
 
         ViewHolder(View itemView) {
             super(itemView);
             title = itemView.findViewById(R.id.shelf_title);
             list = itemView.findViewById(R.id.shelf_list);
+            viewAll = itemView.findViewById(R.id.shelf_view_all);
         }
     }
 

@@ -199,6 +199,9 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
     @Override
     public void onResume() {
         super.onResume();
+        if (mShelfAdapter != null) {
+            mShelfAdapter.resync();
+        }
         if (mPresenter != null) {
             mPresenter.onViewResumed();
         }
@@ -455,6 +458,7 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
         if (type == BrowseSection.TYPE_ROW) {
             mShelfAdapter = new ShelfAdapter(mShelfCardWidth, mVideoClick, mVideoLongClick,
                     mShelfScrollEnd);
+            mShelfAdapter.setOnViewAll(group -> MobileRowActivity.start(getContext(), group));
             mGridAdapter = null;
             mSettingsAdapter = null;
             mContentList.setLayoutManager(new LinearLayoutManager(getContext()));

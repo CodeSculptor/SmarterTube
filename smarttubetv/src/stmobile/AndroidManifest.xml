@@ -126,6 +126,15 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.SmarterTube.Mobile" />
 
+        <!-- "View all": one Home row as a vertical list. -->
+        <activity
+            android:name="com.liskovsoft.smartyoutubetv2.mobile.ui.browse.MobileRowActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden"
+            android:screenOrientation="behind"
+            android:theme="@style/Theme.SmarterTube.Mobile" />
+
         <!-- Native phone sign-in screen -->
         <activity
             android:name="com.liskovsoft.smartyoutubetv2.mobile.ui.signin.MobileSignInActivity"

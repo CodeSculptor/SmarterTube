@@ -256,4 +256,5 @@
 
     <!-- Phone label for upstream's fullscreen_mode switch, moved to the top of User interface -->
     <string name="mobile_hide_system_bars">Hide status and navigation bars</string>
+    <string name="mobile_view_all">View all</string>
 </resources>
