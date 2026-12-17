@@ -215,6 +215,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
     private MobilePlayerStylePrefs.Style mLastStyle;
     // Phone-style controls for the Modern and Tap to pause styles.
     private ModernPlayerChrome mModernChrome;
+    private GoLiveButton mGoLive; // #151
     private View mSettingsBtn;
     private View mFullscreenBtn;
     private boolean mResumeAfterSettings;
@@ -305,6 +306,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         mHoldSpeedEnabled = MobilePlayerStylePrefs.isHoldSpeedEnabled(requireContext());
         applyMobileLayout();
         if (mModernChrome != null) mModernChrome.start();
+        if (mGoLive != null) mGoLive.start();
         updateSettingsButton();
         if (mResumeAfterSettings) {
             // Back from the Settings screen that openAppSettings() paused us for.
@@ -395,6 +397,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         mChromeHandler.removeCallbacks(mShortsLoopPoll);
         mChromeHandler.removeCallbacks(mShortsLoopTimeout);
         if (mModernChrome != null) mModernChrome.stop();
+        if (mGoLive != null) mGoLive.stop();
         if (mHoldSpeed != null) mHoldSpeed.release();
         mAwaitingShortsFrame = false;
         mAwaitingShortsLoop = false;
@@ -1484,6 +1487,10 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         if (mModernChrome != null) {
             mModernChrome.applyOrientation(!portrait);
             mModernChrome.sync();
+        }
+        if (mGoLive != null) {
+            mGoLive.applyOrientation(!portrait);
+            mGoLive.sync();
         }
         updateExitFullscreenButton();
         applyLiveChatLayout(showPanel, strip, inPip, video != null);
@@ -2663,6 +2670,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
 
         initShortsViews(activity);
         mModernChrome = ModernPlayerChrome.create(this, activity);
+        mGoLive = GoLiveButton.create(this, activity);
         initTapDetector(activity);
         mSwipe = SwipeGestures.create(activity);
         mPinch = PinchZoom.create(activity, mPinchTarget);

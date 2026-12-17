@@ -933,6 +933,20 @@
         app:layout_constraintStart_toStartOf="@id/playback_controls_fragment"
         app:layout_constraintEnd_toEndOf="@id/playback_controls_fragment" />
 
+    <!--
+        "Go live" pill (#151): shown over a live stream that is behind the live point, while the
+        player controls are up (all three styles). Positioned and driven by GoLiveButton.
+    -->
+    <com.liskovsoft.smartyoutubetv2.mobile.ui.playback.GoLivePill
+        android:id="@+id/mobile_go_live"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/playback_controls_fragment"
+        app:layout_constraintEnd_toEndOf="@id/playback_controls_fragment"
+        app:layout_constraintHorizontal_bias="1"
+        app:layout_constraintStart_toStartOf="@id/playback_controls_fragment" />
+
     <!-- Modern player sheet (#46): settings actions / More videos, above everything else. -->
     <include
         layout="@layout/mobile_modern_sheet"
