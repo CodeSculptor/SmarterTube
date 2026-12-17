@@ -3,7 +3,7 @@
 Tracked issues for the current release. Keep this honest and current — it is part of the release
 checklist and what makes a release trustworthy.
 
-Current release: `v1.0.1+st32.97`  ·  Upstream SmartTube base: `32.97`  ·  Channel: stable
+Current release: `v1.0.2+st32.99`  ·  Upstream SmartTube base: `32.99`  ·  Channel: stable
 
 ## Status / classification
 
