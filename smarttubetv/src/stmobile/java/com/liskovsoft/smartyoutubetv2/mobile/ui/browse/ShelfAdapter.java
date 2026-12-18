@@ -34,6 +34,9 @@ public class ShelfAdapter extends RecyclerView.Adapter<ShelfAdapter.ViewHolder> 
         void onViewAll(VideoGroup group);
     }
 
+    /** Width of a Shorts shelf card as a share of the normal shelf card width. */
+    private static final int SHORTS_WIDTH_PERCENT = 55;
+
     private OnViewAll mViewAll;
     private int mCardWidth;
     private final VideoCardAdapter.OnVideoAction mClick;
@@ -42,6 +45,8 @@ public class ShelfAdapter extends RecyclerView.Adapter<ShelfAdapter.ViewHolder> 
     private final List<Integer> mIds = new ArrayList<>();
     private final List<String> mTitles = new ArrayList<>();
     private final List<VideoCardAdapter> mAdapters = new ArrayList<>();
+    // Shelves of upright Shorts (#152): drawn as narrow 9:16 cards instead of cropped 16:9 ones.
+    private final List<Boolean> mShortsShelf = new ArrayList<>();
     // The source VideoGroup per shelf — kept so the scroll-end callback can pick the
     // last video off the *group*, where the Video↔Group back-reference is guaranteed
     // (the cards' raw Video objects sometimes lose it on Home's mixed-source shelves).
@@ -96,11 +101,17 @@ public class ShelfAdapter extends RecyclerView.Adapter<ShelfAdapter.ViewHolder> 
             }
             mGroups.set(idx, group);
         } else {
-            VideoCardAdapter adapter = new VideoCardAdapter(mCardWidth, mClick, mLongClick);
+            boolean shorts = group.isShorts();
+            VideoCardAdapter adapter = new VideoCardAdapter(cardWidthFor(shorts), mClick, mLongClick);
+            if (shorts) {
+                adapter.setAdaptiveStyles(true);
+                adapter.setVerticalShorts(true);
+            }
             adapter.setVideos(group.getVideos());
             mIds.add(group.getId());
             mTitles.add(group.getTitle() != null ? group.getTitle() : "");
             mAdapters.add(adapter);
+            mShortsShelf.add(shorts);
             mGroups.add(group);
             notifyItemInserted(mAdapters.size() - 1);
         }
@@ -109,9 +120,14 @@ public class ShelfAdapter extends RecyclerView.Adapter<ShelfAdapter.ViewHolder> 
     /** Resize every shelf's cards (rotation changes the screen width the cards are a share of). */
     public void setCardWidth(int cardWidth) {
         mCardWidth = cardWidth;
-        for (VideoCardAdapter adapter : mAdapters) {
-            adapter.setCardWidth(cardWidth);
+        for (int i = 0; i < mAdapters.size(); i++) {
+            mAdapters.get(i).setCardWidth(cardWidthFor(mShortsShelf.get(i)));
         }
+    }
+
+    /** A Shorts card is tall, so it gets a narrower slot than the 16:9 shelf card. */
+    private int cardWidthFor(boolean shorts) {
+        return shorts ? mCardWidth * SHORTS_WIDTH_PERCENT / 100 : mCardWidth;
     }
 
     public void removeVideos(List<Video> videos) {
@@ -139,6 +155,7 @@ public class ShelfAdapter extends RecyclerView.Adapter<ShelfAdapter.ViewHolder> 
         mIds.clear();
         mTitles.clear();
         mAdapters.clear();
+        mShortsShelf.clear();
         mGroups.clear();
         notifyDataSetChanged();
     }
