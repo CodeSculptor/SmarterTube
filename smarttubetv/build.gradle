@@ -309,8 +309,8 @@ android {
             // 23761 = v1.0.1+st32.97 (View all on Home rows #149; system bars over video #148; Shorts swipe and thumbnails #147 #136; skip prompt #144; screen dimming #145).
             // 23762 = v1.0.2+st32.99 (upstream SmartTube 32.99: Home feed and startup fixes).
             // 23763 = v1.0.3+st32.99 (Go live button #151; upright Shorts cards in Home shelves #152).
-            versionCode 23762
-            versionName "v1.0.2+st32.99"
+            versionCode 23763
+            versionName "v1.0.3+st32.99"
             // Reproducible builds: override defaultConfig's System.currentTimeMillis() stamp.
             buildConfigField "long", "TIMESTAMP", "0L"
         }
