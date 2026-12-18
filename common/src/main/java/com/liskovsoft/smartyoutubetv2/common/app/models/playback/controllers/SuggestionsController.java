@@ -601,6 +601,10 @@ public class SuggestionsController extends BasePlayerController {
 
         VideoGroup group = video.getGroup();
 
+        // #153: the retry budget belongs to one video. It used to leak from the previous one when
+        // a continuation ended without emitting (end of feed), leaving later Shorts no retries.
+        mNextRetryCount = 0;
+
         if (group != null) {
             // Make the index consistent with the other sections.
             group.setPosition(-1);
@@ -722,6 +726,21 @@ public class SuggestionsController extends BasePlayerController {
         }
     }
 
+    /**
+     * #153: a swipe on a Short found no Short after it (the feed's first few pages held only long
+     * videos, or none had loaded yet). Page the feed again with a fresh budget so the next swipe
+     * has somewhere to go. No-op when there's nothing to page.
+     */
+    public void retryNextShort() {
+        Video video = getVideo();
+        if (getPlayer() == null || video == null || !video.isShorts || video.getGroup() == null) {
+            return;
+        }
+
+        mNextRetryCount = 0;
+        findNextSectionVideoIfNeeded(video);
+    }
+
     private void findNextSectionVideoIfNeeded(Video video) {
         //if (getPlayerData().getPlaybackMode() == PlayerConstants.PLAYBACK_MODE_SHUFFLE) {
         //    findRandomSectionVideo(video);
@@ -786,7 +805,7 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         // Shorts: keep paging a few times, the first continuation is often all long videos.
-        if (mNextRetryCount >= (shortsOnly ? 3 : 1)) {
+        if (mNextRetryCount >= (shortsOnly ? 6 : 1)) {
             mNextRetryCount = 0;
         } else {
             continueGroup(group, continuation -> findNextSectionVideoIfNeeded(video), getPlayer().isSuggestionsShown());

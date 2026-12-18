@@ -2265,7 +2265,10 @@ public class MobilePlaybackFragment extends PlaybackFragment {
     private boolean hasShortsNextTarget() {
         SuggestionsController sc =
                 PlaybackPresenter.instance(getContext()).getController(SuggestionsController.class);
-        return sc != null && sc.getNext() != null;
+        if (sc == null) return false;
+        if (sc.getNext() != null) return true;
+        sc.retryNextShort(); // #153: don't dead-end, look further down the feed for the next swipe
+        return false;
     }
 
     /** The Short a swipe back leads to, or null when there is none. */
