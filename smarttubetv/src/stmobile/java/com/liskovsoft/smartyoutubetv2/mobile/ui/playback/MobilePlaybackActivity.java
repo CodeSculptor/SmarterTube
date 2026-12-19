@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.playback;
 
+import android.app.PictureInPictureParams;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
@@ -7,6 +8,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
+import android.util.Rational;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.OrientationEventListener;
@@ -18,6 +20,7 @@ import androidx.lifecycle.Lifecycle;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.ImmersiveBars;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayerPolicy;
@@ -177,6 +180,7 @@ public class MobilePlaybackActivity extends PlaybackActivity {
             return; // a second Back during the slide
         }
         MiniPlayerState.setMinimised(true);
+        updateAutoEnterPip(); // parked: Home must not pop it up (#160)
         if (mMobileFragment != null) {
             mMobileFragment.blockEngine(true);
         }
@@ -275,6 +279,44 @@ public class MobilePlaybackActivity extends PlaybackActivity {
             return;
         }
         super.onUserLeaveHint();
+
+        // #160: with gesture navigation (Android 12+) the system takes the app Home itself and
+        // ignores the late enterPictureInPictureMode() call the base class makes here (or enters
+        // PiP only after onStop), and isInPictureInPictureMode() is still false when the base
+        // class decides whether to keep the engine — so it was released and playback just stopped.
+        // The window itself comes from auto-enter (see updateAutoEnterPip()); here we make sure the
+        // engine survives the stop that follows.
+        if (wantsPipOnHome() && !isFinishing() && mMobileFragment != null) {
+            mMobileFragment.blockEngine(true);
+            getViewManager().blockTop(this);
+        }
+    }
+
+    /** Background mode is a pop-up and the "Home" shortcut is part of the chosen trigger. */
+    private boolean wantsPipOnHome() {
+        return Build.VERSION.SDK_INT >= 26
+                && getPlayerData().getBackgroundMode() == PlayerData.BACKGROUND_MODE_PIP
+                && getGeneralData().getBackgroundPlaybackShortcut() != GeneralData.BACKGROUND_PLAYBACK_SHORTCUT_BACK
+                && !MiniPlayerState.isMinimised();
+    }
+
+    /**
+     * #160: arm (or disarm) PiP auto-enter. On Android 12+ a gesture-navigation swipe to Home
+     * enters PiP only for an activity that declared auto-enter; an explicit call from
+     * onUserLeaveHint is too late. Kept in step with the settings every time the player resumes.
+     */
+    private void updateAutoEnterPip() {
+        if (Build.VERSION.SDK_INT < 31) {
+            return;
+        }
+        try {
+            setPictureInPictureParams(new PictureInPictureParams.Builder()
+                    .setAspectRatio(new Rational(16, 9))
+                    .setAutoEnterEnabled(wantsPipOnHome())
+                    .build());
+        } catch (RuntimeException e) {
+            Log.w(TAG_MINI, "auto-enter PiP params rejected: " + e.getMessage());
+        }
     }
 
     private boolean mFinishingForReal;
@@ -534,6 +576,7 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     protected void onResume() {
         super.onResume();
         MiniPlayerState.setMinimised(false); // expanded (bar tap, notification, new video)
+        updateAutoEnterPip();
         slideUpIfRequested();
         reapplyFullscreen();
         if (mForcedOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
