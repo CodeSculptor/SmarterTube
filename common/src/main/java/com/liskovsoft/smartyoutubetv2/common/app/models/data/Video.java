@@ -371,7 +371,13 @@ public final class Video {
             return null;
         }
 
-        String[] split = second.toString().replace(TERTIARY_TEXT_DELIM + " LIVE", "").split(TERTIARY_TEXT_DELIM);
+        String text = second.toString().replace(TERTIARY_TEXT_DELIM + " LIVE", "");
+        String[] split = text.split(TERTIARY_TEXT_DELIM);
+        if (split.length <= 1) {
+            // #135: some accounts get a single-line tile where the channel, views and date are separate
+            // items joined by runs of spaces ("Name     1.7K     3 min ago") instead of bullets.
+            split = text.trim().split("[\\s\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]{2,}");
+        }
         int authorIdx = split.length < 4 ? 0 : 1;
         if (split.length <= 1 || split.length <= authorIdx + 1) {
             return null;
