@@ -68,6 +68,10 @@ public class MobileSearchFragment extends Fragment implements SearchView {
     private TagAdapter mTagsAdapter;
     private MediaServiceSearchTagProvider mTagsProvider;
     private final Map<Integer, List<Video>> mGroups = new LinkedHashMap<>();
+    // #153: Video only holds its VideoGroup weakly, and the player finds the next Short through
+    // it. Nothing else kept the result groups alive, so a Short opened from search had no group
+    // and no swipe target.
+    private final Map<Integer, VideoGroup> mGroupRefs = new LinkedHashMap<>();
     private final Handler mUiHandler = new Handler(Looper.getMainLooper());
     private boolean mProgressShowing;
     private boolean mSwipeRefreshing;
@@ -195,12 +199,14 @@ public class MobileSearchFragment extends Fragment implements SearchView {
         // A continuation carries the full cumulative list for its group, so replacing the
         // slice keyed by group id handles both the first page and later pages.
         mGroups.put(group.getId(), new ArrayList<>(group.getVideos()));
+        mGroupRefs.put(group.getId(), group);
         rebuildResults();
     }
 
     @Override
     public void clearSearch() {
         mGroups.clear();
+        mGroupRefs.clear();
         if (mResultsAdapter != null) {
             mResultsAdapter.clear();
         }
