@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import com.liskovsoft.smartyoutubetv2.common.misc.DiagSink;
 import android.os.Build.VERSION;
 
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
@@ -276,6 +277,8 @@ public class VideoLoaderController extends BasePlayerController {
         String bgImageUrl = null;
 
         getVideo().sync(formatInfo);
+        DiagSink.event("load", "format shorts=" + getVideo().isShorts + " live=" + formatInfo.isLive() + " unplayable=" + formatInfo.isUnplayable()
+                + " dash=" + formatInfo.containsDashFormats() + " sabr=" + formatInfo.containsSabrFormats() + " hls=" + formatInfo.containsHlsUrl());
 
         // Fix stretched video for a couple milliseconds (before the onVideoSizeChanged gets called)
         applyAspectRatio(formatInfo);
@@ -290,6 +293,7 @@ public class VideoLoaderController extends BasePlayerController {
                 return;
             }
 
+            DiagSink.event("load", "video unplayable, next video in 5s");
             player.setTitle(formatInfo.getPlayabilityReason());
             player.showProgressBar(false);
             mSuggestionsController.loadSuggestions(getVideo());
@@ -416,6 +420,8 @@ public class VideoLoaderController extends BasePlayerController {
             playbackMode = PlayerConstants.PLAYBACK_MODE_ONE;
         }
 
+        DiagSink.event("player", "playback ended, mode=" + playbackMode + " shorts=" + video.isShorts);
+
         switch (playbackMode) {
             case PlayerConstants.PLAYBACK_MODE_REVERSE_LIST:
                 if (video.hasPlaylist() || video.belongsToChannelUploads() || video.belongsToChannel()) {
@@ -446,6 +452,7 @@ public class VideoLoaderController extends BasePlayerController {
                     AppDialogPresenter dialog = getAppDialogPresenter();
                     if (!getPlayer().isSuggestionsShown() && (!dialog.isDialogShown() || dialog.isOverlay())) {
                         dialog.closeDialog();
+                        DiagSink.event("player", "closing player: playback mode is close");
                         getPlayer().finishReally();
                     }
                 }

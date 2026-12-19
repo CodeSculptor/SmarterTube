@@ -264,6 +264,12 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     }
 
     @Override
+    public void finish() {
+        com.liskovsoft.smartyoutubetv2.mobile.diag.DiagLog.event("player", "finish via " + com.liskovsoft.smartyoutubetv2.mobile.diag.DiagLog.callers(6));
+        super.finish();
+    }
+
+    @Override
     protected void onDestroy() {
         Log.d(TAG_MINI, "player onDestroy: minimised=" + MiniPlayerState.isMinimised() + " finishing=" + isFinishing());
         super.onDestroy();
@@ -329,6 +335,7 @@ public class MobilePlaybackActivity extends PlaybackActivity {
      */
     @Override
     public void finishReally() {
+        com.liskovsoft.smartyoutubetv2.mobile.diag.DiagLog.event("player", "finishReally via " + com.liskovsoft.smartyoutubetv2.mobile.diag.DiagLog.callers(6));
         Log.d(TAG_MINI, "finishReally(): browseTask=" + MiniPlayerTasks.hasBrowseTask(this));
         MiniPlayerState.setMinimised(false);
         mFinishingForReal = MiniPlayerTasks.hasBrowseTask(this);

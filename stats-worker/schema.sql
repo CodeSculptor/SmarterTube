@@ -56,3 +56,15 @@ CREATE TABLE IF NOT EXISTS feature_days (
   pings   INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, feature)
 );
+
+-- "Send diagnostics" reports: user-reviewed text, fetched by short code. Deleted after 30 days
+-- (on the next report). No install id, no IP. Apply on an existing database with
+-- `wrangler d1 execute smartertube-stats --remote --file=schema.sql` (all statements are IF NOT EXISTS).
+CREATE TABLE IF NOT EXISTS reports (
+  code    TEXT PRIMARY KEY,
+  created INTEGER NOT NULL,
+  version TEXT    NOT NULL,
+  sdk     INTEGER NOT NULL,
+  device  TEXT,
+  body    TEXT    NOT NULL
+);

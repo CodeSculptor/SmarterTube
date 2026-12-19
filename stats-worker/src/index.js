@@ -11,6 +11,8 @@
 //   POST /crash   {v, sdk, device, trace}                -> upserts a crash group
 //   GET  /        public dashboard page (renders /stats)
 //   GET  /stats   public aggregate counts (JSON; ?days=7|30|90|365|730, default 90; cached)
+//   POST /report  {v, sdk, device, text}                 -> stores a user-confirmed diagnostics report, returns {code}
+//   GET  /reports            recent reports (admin)    GET /reports/<code>  one report as text (admin)
 //   GET  /crashes crash groups — needs "Authorization: Bearer <ADMIN_TOKEN>"
 
 import PAGE_HTML from "./page.html";
@@ -33,6 +35,8 @@ export default {
       if (request.method === "POST" && url.pathname === "/crash") return await crash(request, env);
       if (request.method === "GET" && url.pathname === "/") return page();
       if (request.method === "GET" && url.pathname === "/stats") return await stats(url, env);
+      if (request.method === "POST" && url.pathname === "/report") return await report(request, env);
+      if (request.method === "GET" && url.pathname.startsWith("/reports")) return await reports(request, url, env);
       if (request.method === "GET" && url.pathname === "/crashes") return await crashes(request, env);
       return new Response("Not found", { status: 404 });
     } catch (e) {
@@ -202,6 +206,59 @@ async function crashes(request, env) {
     `SELECT sig, version, count, first_day, last_day, sdk, device, trace
      FROM crashes ORDER BY last_day DESC, count DESC LIMIT 200`
   ).all();
+  return Response.json(rows.results);
+}
+
+// "Send diagnostics" reports. The user reviewed the text and pressed send; it carries no install id,
+// and the IP is never read. Kept 30 days, then deleted on the next report. Short code, no 0/O/1/I.
+const REPORT_TTL_MS = 30 * 24 * 3600 * 1000;
+const REPORT_DAILY_CAP = 300;
+const MAX_REPORT = 48 * 1024;
+const CODE_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+function newCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  const c = [...bytes].map((b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
+  return c.slice(0, 3) + "-" + c.slice(3);
+}
+
+async function report(request, env) {
+  const b = await readJson(request);
+  const v = version(b.v);
+  const s = sdk(b.sdk);
+  const device = typeof b.device === "string" ? b.device.slice(0, 80) : "";
+  if (typeof b.text !== "string" || b.text.length === 0) throw new Error("no text");
+  const text = b.text.slice(0, MAX_REPORT);
+  const now = Date.now();
+  await env.DB.prepare("DELETE FROM reports WHERE created < ?1").bind(now - REPORT_TTL_MS).run();
+  const recent = await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE created > ?1")
+    .bind(now - 24 * 3600 * 1000).first();
+  if (recent && recent.n >= REPORT_DAILY_CAP) return new Response("Busy", { status: 429 });
+  for (let i = 0; i < 5; i++) {
+    const code = newCode();
+    try {
+      await env.DB.prepare("INSERT INTO reports (code, created, version, sdk, device, body) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
+        .bind(code, now, v, s, device, text).run();
+      return Response.json({ code });
+    } catch (e) { /* code collision: try another */ }
+  }
+  return new Response("Try again", { status: 503 });
+}
+
+async function reports(request, url, env) {
+  const auth = request.headers.get("Authorization") || "";
+  if (!env.ADMIN_TOKEN || auth !== `Bearer ${env.ADMIN_TOKEN}`) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+  const code = decodeURIComponent(url.pathname.slice("/reports".length).replace(/^\//, "")).toUpperCase();
+  if (code) {
+    const row = await env.DB.prepare("SELECT created, version, sdk, device, body FROM reports WHERE code = ?1").bind(code).first();
+    if (!row) return new Response("No such report (codes expire after 30 days)", { status: 404 });
+    const head = `${code}  ${new Date(row.created).toISOString()}  ${row.version}  API ${row.sdk}  ${row.device}\n\n`;
+    return new Response(head + row.body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
+  const rows = await env.DB.prepare(
+    "SELECT code, created, version, sdk, device FROM reports ORDER BY created DESC LIMIT 100").all();
   return Response.json(rows.results);
 }
 

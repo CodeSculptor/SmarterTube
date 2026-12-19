@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import com.liskovsoft.smartyoutubetv2.common.misc.DiagSink;
 import android.annotation.SuppressLint;
 
 import com.google.android.exoplayer2.source.sabr.parser.exceptions.PoTokenError;
@@ -52,6 +53,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         }
 
         Log.e(TAG, "Player error occurred: %s. Trying to fix…", type);
+        DiagSink.event("player", "engine error type=" + type + " renderer=" + rendererIndex + " cause=" + (error != null ? error.getClass().getSimpleName() : "none"));
 
         mBufferingDetector.reset();
         runEngineErrorAction(type, rendererIndex, error);
@@ -419,6 +421,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
         String message = error.getMessage();
         String className = error.getClass().getSimpleName();
+        DiagSink.event("player", "format info error " + className);
         String fullMsg = String.format("loadFormatInfo error: %s: %s", className, Utils.getStackTraceAsString(error));
         Log.e(TAG, fullMsg);
 

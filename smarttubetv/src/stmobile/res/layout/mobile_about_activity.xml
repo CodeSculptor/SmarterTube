@@ -145,6 +145,16 @@
                 android:background="?android:attr/selectableItemBackground" />
 
             <TextView
+                android:id="@+id/link_diagnostics"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="12dp"
+                android:text="@string/mobile_diag_title"
+                android:textColor="@color/brand_accent"
+                android:textSize="15sp"
+                android:background="?android:attr/selectableItemBackground" />
+
+            <TextView
                 android:id="@+id/link_telegram"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

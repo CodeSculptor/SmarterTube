@@ -48,6 +48,8 @@ public class MobileAboutActivity extends AppCompatActivity {
         findViewById(R.id.link_share).setOnClickListener(v -> shareApp());
         findViewById(R.id.link_report).setOnClickListener(v ->
                 openUrl(getString(R.string.mobile_about_url_report)));
+        findViewById(R.id.link_diagnostics).setOnClickListener(v ->
+                com.liskovsoft.smartyoutubetv2.mobile.diag.DiagDialogs.show(this));
         findViewById(R.id.link_telegram).setOnClickListener(v ->
                 openUrl(getString(R.string.mobile_about_url_telegram)));
         findViewById(R.id.link_discord).setOnClickListener(v ->

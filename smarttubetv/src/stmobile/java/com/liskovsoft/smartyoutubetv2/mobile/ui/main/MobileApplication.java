@@ -89,6 +89,7 @@ public class MobileApplication extends MainApplication {
         // upstream's handler (MainApplication.setupGlobalExceptionHandler) wraps this one and the
         // exceptions it deliberately swallows are never recorded as crashes.
         StatsReporter.installCrashHandler(this);
+        com.liskovsoft.smartyoutubetv2.mobile.diag.DiagLog.install(this);
         super.onCreate();
 
         // Opt-in anonymous usage heartbeat: at most once a day, whenever any screen starts.
