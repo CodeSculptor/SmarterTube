@@ -2257,18 +2257,30 @@ public class MobilePlaybackFragment extends PlaybackFragment {
     private void prepareShortsPosters() {
         SuggestionsController sc =
                 PlaybackPresenter.instance(getContext()).getController(SuggestionsController.class);
-        loadPoster(mShortsNextPoster, sc != null ? sc.getNext() : null);
+        loadPoster(mShortsNextPoster, shortsNextTarget());
         loadPoster(mShortsPrevPoster, shortsPreviousTarget());
     }
 
     /** False while there's no Short to swipe on to: the page springs back instead (#147). */
     private boolean hasShortsNextTarget() {
+        if (shortsNextTarget() != null) return true;
         SuggestionsController sc =
                 PlaybackPresenter.instance(getContext()).getController(SuggestionsController.class);
-        if (sc == null) return false;
-        if (sc.getNext() != null) return true;
-        sc.retryNextShort(); // #153: don't dead-end, look further down the feed for the next swipe
+        if (sc != null) sc.retryNextShort(); // #153: don't dead-end, look further down the feed for the next swipe
         return false;
+    }
+
+    /**
+     * The Short a swipe forward leads to, or null when there is none. After a swipe back that is
+     * the Short just left; the queue can't be relied on for it (#158).
+     */
+    private Video shortsNextTarget() {
+        Video watched = mShortsHistory.next();
+        if (watched != null) return watched;
+
+        SuggestionsController sc =
+                PlaybackPresenter.instance(getContext()).getController(SuggestionsController.class);
+        return sc != null ? sc.getNext() : null;
     }
 
     /** The Short a swipe back leads to, or null when there is none. */
@@ -2332,7 +2344,12 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         Video current = PlaybackPresenter.instance(getContext()).getVideo();
         mSwipeFromVideoId = current != null ? current.videoId : null;
         if (next) {
-            PlaybackPresenter.instance(getContext()).onNextClicked();
+            Video watched = mShortsHistory.next();
+            if (watched != null) {
+                PlaybackPresenter.instance(getContext()).onNewVideo(watched); // back where we swiped from (#158)
+            } else {
+                PlaybackPresenter.instance(getContext()).onNextClicked();
+            }
         } else {
             Video target = shortsPreviousTarget();
             mShortsHistory.markBack();

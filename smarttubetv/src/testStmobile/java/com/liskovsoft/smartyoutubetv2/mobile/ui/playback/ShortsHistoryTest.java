@@ -58,4 +58,28 @@ public class ShortsHistoryTest {
         visit("c");
         assertEquals("a", mHistory.previous());
     }
+
+    @Test
+    public void swipingForwardAfterBackReturnsToTheShortLeft() {
+        visit("a");
+        visit("b");
+        visit("c");
+        assertNull(mHistory.next());
+        back();
+        assertEquals("c", mHistory.next());
+        assertEquals("a", mHistory.previous());
+        visit(mHistory.next()); // forward again
+        assertNull(mHistory.next());
+        assertEquals("b", mHistory.previous());
+    }
+
+    @Test
+    public void aNewShortAfterBackReplacesTheWayForward() {
+        visit("a");
+        visit("b");
+        back();
+        visit("c");
+        assertNull(mHistory.next());
+        assertEquals("a", mHistory.previous());
+    }
 }

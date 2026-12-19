@@ -15,6 +15,7 @@ final class ShortsHistory<T> {
     private final List<String> mIds = new ArrayList<>();
     private final List<T> mItems = new ArrayList<>();
     private final Set<String> mSeen = new HashSet<>();
+    private int mCursor = -1;
     private boolean mGoingBack;
 
     /** The next new video is one the viewer swiped back to. */
@@ -25,21 +26,24 @@ final class ShortsHistory<T> {
     /** A Short is now current. Safe to call repeatedly for the same one. */
     void visit(String id, T item) {
         mSeen.add(id);
-        int last = mIds.size() - 1;
         int index = mIds.lastIndexOf(id);
 
-        if (index >= 0 && index == last) {
+        if (index >= 0 && index == mCursor) {
             mItems.set(index, item);
             return; // same video again, a pending swipe back is still pending
         }
 
-        if (index >= 0) { // returned to an earlier one: forget what came after it
-            mIds.subList(index + 1, mIds.size()).clear();
-            mItems.subList(index + 1, mItems.size()).clear();
+        if (index >= 0) { // returned to a watched one: the ones after it stay as the way forward (#158)
             mItems.set(index, item);
+            mCursor = index;
         } else {
             if (mGoingBack) { // went back past the start of the history
                 clear();
+            }
+            // A new Short after swiping back replaces the way forward.
+            if (mCursor + 1 < mIds.size()) {
+                mIds.subList(mCursor + 1, mIds.size()).clear();
+                mItems.subList(mCursor + 1, mItems.size()).clear();
             }
             mIds.add(id);
             mItems.add(item);
@@ -47,6 +51,7 @@ final class ShortsHistory<T> {
                 mIds.remove(0);
                 mItems.remove(0);
             }
+            mCursor = mIds.size() - 1;
         }
 
         mGoingBack = false;
@@ -54,7 +59,15 @@ final class ShortsHistory<T> {
 
     /** The Short watched before the current one, or null. */
     T previous() {
-        return mItems.size() < 2 ? null : mItems.get(mItems.size() - 2);
+        return mCursor < 1 ? null : mItems.get(mCursor - 1);
+    }
+
+    /**
+     * The Short the viewer swiped back from, or null. Swiping forward again must return to it: the
+     * feed's own idea of "next" is gone once the previous Short has been stripped of its links.
+     */
+    T next() {
+        return mCursor < 0 || mCursor + 1 >= mItems.size() ? null : mItems.get(mCursor + 1);
     }
 
     /** Whether this Short has been current at any time, even if swiped back past since. */
@@ -65,6 +78,7 @@ final class ShortsHistory<T> {
     void clear() {
         mIds.clear();
         mItems.clear();
+        mCursor = -1;
         mGoingBack = false;
     }
 }
