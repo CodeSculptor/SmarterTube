@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.notifications.NotificationPollWorke
 import com.liskovsoft.smartyoutubetv2.mobile.stats.StatsDialogs;
 import com.liskovsoft.smartyoutubetv2.mobile.stats.StatsReporter;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.prefs.MobileCardAvatarPrefs;
+import com.liskovsoft.smartyoutubetv2.mobile.ui.prefs.MobileRemoteControlPrefs;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.prefs.MobileNotificationPrefs;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.prefs.MobilePlayerStylePrefs;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.prefs.MobileThemePrefs;
@@ -70,9 +71,11 @@ final class MobileSettingsRows {
             }
         }
         // Not listed on phones. "About": upstream's TV-oriented panel; the drawer footer has ours.
-        // Remote control and Auto frame rate are TV-side features (docs/KNOWN_ISSUES.md).
+        // Auto frame rate is a TV-side feature (docs/KNOWN_ISSUES.md). Remote control stays hidden
+        // unless the user opts in via "Show Remote control" (#154).
         upstream.remove(context.getString(R.string.settings_about));
-        upstream.remove(context.getString(R.string.settings_remote_control));
+        boolean showRemote = MobileRemoteControlPrefs.isShown(context);
+        SettingsItem remoteControl = upstream.remove(context.getString(R.string.settings_remote_control));
         upstream.remove(context.getString(R.string.auto_frame_rate));
 
         // Playback
@@ -111,6 +114,11 @@ final class MobileSettingsRows {
         take(context, upstream, items, R.string.settings_accounts);
         take(context, upstream, items, R.string.settings_language_country);
         take(context, upstream, items, R.string.app_backup_restore);
+        items.add(row(context, R.string.mobile_show_remote_control_title,
+                () -> showRemoteControlToggle(context), R.drawable.settings_player_style));
+        if (showRemote && remoteControl != null) {
+            items.add(remoteControl);
+        }
         if (StatsReporter.isConfigured(context)) {
             items.add(row(context, R.string.mobile_stats_title,
                     () -> StatsDialogs.showSettingsPicker(context), R.drawable.settings_stats));
@@ -283,6 +291,32 @@ final class MobileSettingsRows {
                     NotificationPollWorker.schedule(context);
                     if (turnOn) {
                         requestPostNotificationsPermission(context);
+                    }
+                })
+                .show();
+    }
+
+    /**
+     * Opt-in "Show Remote control" (#154), off by default. Reveals upstream's Remote control screen
+     * so a phone/tablet can act as a cast receiver. The settings list is built once per screen, so
+     * the Settings activity is recreated to show or hide the entry straight away.
+     */
+    private static void showRemoteControlToggle(Activity context) {
+        String[] labels = {
+                context.getString(R.string.mobile_notifications_option_off),
+                context.getString(R.string.mobile_show_remote_control_on),
+        };
+        int checked = MobileRemoteControlPrefs.isShown(context) ? 1 : 0;
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.mobile_show_remote_control_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    boolean show = which == 1;
+                    dialog.dismiss();
+                    if (show != MobileRemoteControlPrefs.isShown(context)) {
+                        MobileRemoteControlPrefs.setShown(context, show);
+                        if (context instanceof MobileSettingsActivity) {
+                            context.recreate();
+                        }
                     }
                 })
                 .show();
