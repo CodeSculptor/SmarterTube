@@ -7,6 +7,7 @@ import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.Rational;
 import android.view.KeyEvent;
@@ -69,6 +70,22 @@ public class MobilePlaybackActivity extends PlaybackActivity {
         applyOrientationForCurrentVideo();
         watchSystemBars();
         registerBackCallback();
+    }
+
+    // Called by MotherActivity.onCreate between applying the TV density and inflating the player.
+    @Override
+    protected void initTheme() {
+        super.initTheme();
+        applySystemFontSize();
+    }
+
+    /**
+     * The player keeps the TV-derived density, which its controls are sized for, but that also
+     * sets the text scale and so drops the system font size (#161). Put the font size back.
+     */
+    private void applySystemFontSize() {
+        DisplayMetrics metrics = getResources().getDisplayMetrics();
+        metrics.scaledDensity = metrics.density * getResources().getConfiguration().fontScale;
     }
 
     @Override
@@ -524,6 +541,7 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        applySystemFontSize();
         reapplyFullscreen();
         // Again once the rotation has been laid out, and once it has settled: some ROMs (MIUI, a
         // Lenovo) show the status bar again as a rotation from portrait finishes.
@@ -582,6 +600,7 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        applySystemFontSize(); // super has re-applied the TV density
         MiniPlayerState.setMinimised(false); // expanded (bar tap, notification, new video)
         updateAutoEnterPip();
         slideUpIfRequested();
