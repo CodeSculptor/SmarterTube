@@ -152,8 +152,6 @@ public class MobileRowActivity extends MobileActivity {
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        // MotherActivity has just put the TV density back.
-        restoreRealDensity();
         if (mList != null) {
             mList.post(this::applyLayout);
         }

@@ -7,6 +7,7 @@ import android.content.res.Resources;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayerBar;
@@ -142,6 +143,15 @@ public abstract class MobileActivity extends MotherActivity {
             mMiniPlayerBar.onPause();
         }
         super.onPause();
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // MotherActivity has just put the TV density back, which drops the system font size and
+        // display size from every view inflated from now on. On a tablet that happens at start-up
+        // too, as the portrait-locked screens turn to landscape (#161).
+        restoreRealDensity();
     }
 
     @Override
