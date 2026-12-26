@@ -139,6 +139,8 @@ Official builds are published only on this GitHub Releases page (and the Smarter
 
 ### Verifying your download
 
+[Can I trust this APK?](docs/TRUST.md) has the signing certificate fingerprint, the permissions and why they're there, and what the opt-in stats collect.
+
 Release APKs are named `SmarterTube-<version>-st<base>-<arch>.apk` (e.g. `SmarterTube-v0.4.0-beta.1-st31.93-arm64-v8a.apk`).
 
 Every APK on the Releases page carries a **SHA-256 digest**, shown by GitHub next to the asset. After downloading, compare it against the file on your device:
