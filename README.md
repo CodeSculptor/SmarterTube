@@ -2,6 +2,8 @@
 
 **SmartTube's YouTube engine with a native touch interface for Android phones and tablets, a companion to [SmartTube](https://github.com/yuliskov/SmartTube) on your TV.**
 
+**Website: [codesculptor.com/apps/smartertube](https://codesculptor.com/apps/smartertube/)**, the place to start. GitHub is for downloads, code and issues.
+
 <table align="center">
   <tr>
     <td align="center" width="250"><img src="images/phone_browse.png" width="230" alt="Home feed with Recommended, Shorts and Continue watching rows"/></td>
@@ -46,6 +48,8 @@ SmartTube is made for Android TV and set-top boxes, driven by a remote. SmarterT
 
 **How do I update?**
 The app tells you when a new release is out. On Android 7.1 or newer it downloads the APK and opens Android's installer for you to confirm; on older versions it opens the download link. Obtainium or the F-Droid repo can handle updates for you instead.
+
+More questions? See the [SmarterTube page](https://codesculptor.com/apps/smartertube/).
 
 ---
 
