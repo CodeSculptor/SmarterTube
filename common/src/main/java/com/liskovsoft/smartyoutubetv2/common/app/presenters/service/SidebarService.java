@@ -159,6 +159,16 @@ public class SidebarService implements ProfileChangeListener {
         shiftSection(sectionId, 1);
     }
 
+    /** Phone drag-and-drop: moves the section to where the target section is now. */
+    public void moveSection(int sectionId, int targetSectionId) {
+        int index = findPinnedItemIndex(sectionId);
+        int targetIndex = findPinnedItemIndex(targetSectionId);
+
+        if (index != -1 && targetIndex != -1) {
+            shiftSection(sectionId, targetIndex - index);
+        }
+    }
+
     public boolean canMoveSectionUp(int sectionId) {
         return canShiftSection(sectionId, -1);
     }

@@ -163,6 +163,11 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
         RecyclerView sectionList = view.findViewById(R.id.section_list);
         sectionList.setLayoutManager(new LinearLayoutManager(getContext()));
         sectionList.setAdapter(mSectionAdapter);
+        mSectionAdapter.enableReorder(sectionList, (sectionId, targetSectionId) -> {
+            if (mPresenter != null) {
+                mPresenter.moveSection(sectionId, targetSectionId);
+            }
+        });
 
         // Open the menu with an on-screen right-swipe — the left screen edge belongs to
         // the system Back gesture and must not be used for this. See mSwipeToOpenMenu.
