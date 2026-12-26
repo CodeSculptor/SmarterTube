@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.mobile.cast;
 
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.AppLanguage;
 import android.content.Context;
 import android.net.Network;
 import android.os.Build;
@@ -187,7 +188,7 @@ public final class CastController {
 
     private void startSession(LoungeProtocol.Screen screen, String tvName, String videoId, String title, long positionMs, Callback callback) {
         mScreen = screen;
-        mTvName = tvName != null && !tvName.isEmpty() ? tvName : mContext.getString(R.string.mobile_cast_tv_default);
+        mTvName = tvName != null && !tvName.isEmpty() ? tvName : AppLanguage.getString(mContext, R.string.mobile_cast_tv_default);
         CastPrefs.saveScreen(mContext, screen.screenId, mTvName);
         LoungeClient client = new LoungeClient(CastPrefs.deviceId(mContext), "SmarterTube (" + Build.MODEL + ")");
         mClient = client;
@@ -247,7 +248,7 @@ public final class CastController {
         boolean wasConnecting = mState == State.CONNECTING;
         lost(client);
         if (wasConnecting && callback != null) {
-            mMain.post(() -> callback.onFailure(mContext.getString(R.string.mobile_cast_error_unreachable)));
+            mMain.post(() -> callback.onFailure(AppLanguage.getString(mContext, R.string.mobile_cast_error_unreachable)));
         }
     }
 
@@ -319,7 +320,7 @@ public final class CastController {
         mState = State.DISCONNECTED;
         mMain.post(() -> {
             notifyChanged();
-            if (callback != null) callback.onFailure(mContext.getString(messageRes));
+            if (callback != null) callback.onFailure(AppLanguage.getString(mContext, messageRes));
         });
     }
 

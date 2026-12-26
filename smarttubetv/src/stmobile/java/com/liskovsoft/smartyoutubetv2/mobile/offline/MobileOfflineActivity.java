@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.mobile.offline;
 
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.AppLanguage;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -28,6 +30,11 @@ import java.util.List;
 
 /** "Saved videos": the offline library, with live progress for downloads in flight. */
 public class MobileOfflineActivity extends AppCompatActivity {
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLanguage.wrap(newBase));
+    }
+
     private static final long REFRESH_MS = 1000;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());

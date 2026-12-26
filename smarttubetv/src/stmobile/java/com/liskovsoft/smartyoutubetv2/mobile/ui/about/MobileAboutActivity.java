@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.about;
 
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.AppLanguage;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -28,6 +30,11 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  * the upstream AppUpdateChecker, which points at SmartTube's own (TV) release URLs.
  */
 public class MobileAboutActivity extends AppCompatActivity {
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLanguage.wrap(newBase));
+    }
+
     private boolean mChecking;
 
     @Override

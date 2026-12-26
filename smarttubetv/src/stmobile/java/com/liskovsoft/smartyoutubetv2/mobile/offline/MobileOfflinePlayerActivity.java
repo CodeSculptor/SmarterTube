@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.mobile.offline;
 
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.AppLanguage;
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.BitmapDrawable;
@@ -35,6 +37,11 @@ import java.util.List;
  * the last position next time.
  */
 public class MobileOfflinePlayerActivity extends AppCompatActivity {
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLanguage.wrap(newBase));
+    }
+
     public static final String EXTRA_VIDEO_ID = "video_id";
     private static final long END_MARGIN_MS = 5_000;
 
