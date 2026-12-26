@@ -537,6 +537,15 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         updateSections();
     }
 
+    /**
+     * Phone drag-and-drop: the view has already moved its row, so only the stored order and the
+     * section list are updated. No rebuild, which would reload the section on screen.
+     */
+    public void moveSection(int sectionId, int targetSectionId) {
+        getSidebarService().moveSection(sectionId, targetSectionId);
+        initPinnedData();
+    }
+
     public void renameSection(BrowseSection section) {
         mCurrentSection = section; // move current focus
         getSidebarService().renameSection(section.getId(), section.getTitle());
