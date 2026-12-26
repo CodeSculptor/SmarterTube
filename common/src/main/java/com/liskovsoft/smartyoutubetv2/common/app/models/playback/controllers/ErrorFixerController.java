@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import com.liskovsoft.smartyoutubetv2.common.app.views.LocalPlayer;
 import com.liskovsoft.smartyoutubetv2.common.misc.DiagSink;
 import android.annotation.SuppressLint;
 
@@ -48,6 +49,13 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     @Override
     public void onEngineError(int type, int rendererIndex, Throwable error) {
+        if (isLocalVideo()) { // MOD (phone): none of the stream fixes apply to a file
+            if (getPlayer() instanceof LocalPlayer) {
+                ((LocalPlayer) getPlayer()).onLocalError();
+            }
+            return;
+        }
+
         if (isOfflineSkipFix("Player error occurred")) {
             return;
         }
@@ -66,7 +74,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     private void handleTickleErrorsIfNeeded() {
         // Handle only those errors that happened without a buffering
-        if (getPlayer() == null || !getPlayer().getPlayWhenReady() || getPlayer().isPlaying() || mBufferingDetector.isBuffering()) {
+        if (getPlayer() == null || !getPlayer().getPlayWhenReady() || getPlayer().isPlaying() || mBufferingDetector.isBuffering()
+                || isLocalVideo()) {
             return;
         }
 
@@ -75,7 +84,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
 
     @Override
     public void onLongBuffering() {
-        if (getPlayer() == null || !getPlayer().getPlayWhenReady()) {
+        if (getPlayer() == null || !getPlayer().getPlayWhenReady() || isLocalVideo()) {
             return;
         }
 
@@ -170,6 +179,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
     public void onEngineReleased() {
         sErrorSkippedOffline = false;
         mBufferingDetector.reset();
+    }
+
+    private boolean isLocalVideo() {
+        return getVideo() != null && getVideo().isLocal;
     }
 
     /**

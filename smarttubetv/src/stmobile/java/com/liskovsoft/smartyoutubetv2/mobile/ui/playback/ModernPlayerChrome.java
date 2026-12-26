@@ -481,7 +481,7 @@ final class ModernPlayerChrome {
     private boolean canSaveOffline() {
         PlaybackView player = PlaybackPresenter.instance(mActivity).getPlayer();
         Video video = player != null ? player.getVideo() : null;
-        return video != null && video.videoId != null && !video.isLive;
+        return video != null && video.videoId != null && !video.isLive && !video.isLocal;
     }
 
     private void saveCurrentOffline() {

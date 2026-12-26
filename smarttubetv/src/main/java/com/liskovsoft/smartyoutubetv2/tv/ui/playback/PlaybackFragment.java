@@ -42,6 +42,7 @@ import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.ext.leanback.LeanbackPlayerAdapter;
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector;
+import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.trackselection.AdaptiveTrackSelection;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.util.Util;
@@ -985,6 +986,15 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     @Override
     public void openHlsUrl(String hlsPlaylistUrl) {
         mExoPlayerController.openHlsUrl(hlsPlaylistUrl);
+    }
+
+    /** MOD (phone): play a source built from saved files. */
+    protected void openLocalSource(MediaSource mediaSource) {
+        mExoPlayerController.openLocal(mediaSource);
+        // Drop the previous video's seek previews
+        if (mPlayerGlue != null && mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {
+            ((StoryboardSeekDataProvider) mPlayerGlue.getSeekProvider()).init(null, 0);
+        }
     }
 
     @Override

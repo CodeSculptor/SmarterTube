@@ -93,6 +93,8 @@ public final class Video {
     public boolean isPending;
     public boolean finishOnEnded;
     public boolean incognito;
+    /** MOD (phone): a saved (offline) copy, played from its files with no network. Not persisted. */
+    public boolean isLocal;
     public String likeCount;
     public String dislikeCount;
     public String subscriberCount;

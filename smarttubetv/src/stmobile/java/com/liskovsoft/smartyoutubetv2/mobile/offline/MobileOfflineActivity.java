@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.mobile.offline;
 
-import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
@@ -13,21 +12,21 @@ import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.liskovsoft.smartyoutubetv2.mobile.ui.base.SystemBarInsets;
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** "Saved videos": the offline library, with live progress for downloads in flight. */
-public class MobileOfflineActivity extends AppCompatActivity {
+public class MobileOfflineActivity extends MobileActivity {
     private static final long REFRESH_MS = 1000;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
@@ -49,7 +48,6 @@ public class MobileOfflineActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.mobile_offline_activity);
-        SystemBarInsets.apply(this);
         mStore = OfflinePrefs.store(this);
 
         mUsage = findViewById(R.id.offline_usage);
@@ -65,6 +63,11 @@ public class MobileOfflineActivity extends AppCompatActivity {
         list.setLayoutManager(new LinearLayoutManager(this));
         mAdapter = new RowAdapter();
         list.setAdapter(mAdapter);
+    }
+
+    @Override
+    protected boolean hostsMiniPlayer() {
+        return true;
     }
 
     @Override
@@ -92,9 +95,7 @@ public class MobileOfflineActivity extends AppCompatActivity {
 
     private void onRowClick(SavedVideo v) {
         if (v.isDone()) {
-            Intent intent = new Intent(this, MobileOfflinePlayerActivity.class);
-            intent.putExtra(MobileOfflinePlayerActivity.EXTRA_VIDEO_ID, v.videoId);
-            startActivity(intent);
+            OfflinePlayback.open(this, v);
         } else if (SavedVideo.PAUSED.equals(v.state) || SavedVideo.FAILED.equals(v.state)) {
             OfflineDownloads.resume(this, v.videoId);
         } else {
@@ -104,6 +105,7 @@ public class MobileOfflineActivity extends AppCompatActivity {
     }
 
     private void confirmDelete(SavedVideo v) {
+        if (blockedByPlayer(v)) return;
         OfflineDialogs.builder(this)
                 .setMessage(getString(R.string.mobile_offline_delete_one, v.title != null ? v.title : v.videoId))
                 .setPositiveButton(R.string.mobile_offline_delete, (d, w) -> {
@@ -116,6 +118,9 @@ public class MobileOfflineActivity extends AppCompatActivity {
 
     private void confirmDeleteAll() {
         if (mItems.isEmpty()) return;
+        for (SavedVideo v : mItems) {
+            if (blockedByPlayer(v)) return;
+        }
         OfflineDialogs.builder(this)
                 .setMessage(R.string.mobile_offline_delete_all_confirm)
                 .setPositiveButton(R.string.mobile_offline_delete, (d, w) -> {
@@ -124,6 +129,13 @@ public class MobileOfflineActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    /** A video in the player (or parked in the mini-player) keeps its files. */
+    private boolean blockedByPlayer(SavedVideo v) {
+        if (!OfflinePlayback.isPlaying(this, v.videoId)) return false;
+        Toast.makeText(this, R.string.mobile_offline_delete_playing, Toast.LENGTH_LONG).show();
+        return true;
     }
 
     private String statusText(SavedVideo v) {

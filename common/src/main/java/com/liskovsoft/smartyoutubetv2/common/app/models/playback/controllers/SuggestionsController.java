@@ -256,7 +256,7 @@ public class SuggestionsController extends BasePlayerController {
     }
 
     public void loadSuggestions(Video video) {
-        if (isEmbedPlayer()) {
+        if (isEmbedPlayer() || (video != null && video.isLocal)) { // MOD (phone): saved videos have no network
             return;
         }
 
