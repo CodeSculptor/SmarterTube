@@ -9,6 +9,6 @@
     android:paddingTop="20dp"
     android:paddingBottom="6dp"
     android:textAllCaps="true"
-    android:textColor="@color/brand_accent"
+    android:textColor="@color/mobile_accent"
     android:textSize="12sp"
     android:textStyle="bold" />

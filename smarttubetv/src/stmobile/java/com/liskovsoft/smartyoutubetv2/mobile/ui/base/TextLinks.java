@@ -28,7 +28,8 @@ public final class TextLinks {
         void onTimestamp(long positionMs);
     }
 
-    private static final int LINK_COLOR = 0xFF3EA6FF;
+    private static final int LINK_COLOR = 0xFF3EA6FF; // on dark backgrounds
+    private static final int LINK_COLOR_ON_LIGHT = 0xFF065FD4;
     private static final Pattern URL = Pattern.compile("https?://[^\\s<>\"]+");
     private static final Pattern HASHTAG = Pattern.compile("(?<![\\p{L}\\p{N}_&/#])#[\\p{L}\\p{N}_]+");
     private static final Pattern TIMESTAMP = Pattern.compile("(?<![\\d:])(?:\\d{1,2}:)?[0-5]?\\d:[0-5]\\d(?![\\d:])");
@@ -190,7 +191,11 @@ public final class TextLinks {
 
         @Override
         public void updateDrawState(TextPaint ds) {
-            ds.setColor(LINK_COLOR);
+            // Pick by the surrounding text: dark text means a light background.
+            int text = ds.getColor();
+            boolean darkText = android.graphics.Color.red(text) + android.graphics.Color.green(text)
+                    + android.graphics.Color.blue(text) < 3 * 128;
+            ds.setColor(darkText ? LINK_COLOR_ON_LIGHT : LINK_COLOR);
             ds.setUnderlineText(false);
         }
     }

@@ -4,7 +4,7 @@
     <style name="Theme.SmarterTube.Mobile" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand_primary</item>
         <item name="colorPrimaryDark">@color/brand_primary_dark</item>
-        <item name="colorAccent">@color/brand_accent</item>
+        <item name="colorAccent">@color/mobile_accent</item>
         <item name="android:windowBackground">@color/brand_primary</item>
         <item name="android:colorBackground">@color/brand_primary</item>
         <item name="colorBackgroundFloating">@color/mobile_dialog_background</item>

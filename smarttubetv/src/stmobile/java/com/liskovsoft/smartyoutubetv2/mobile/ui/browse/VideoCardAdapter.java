@@ -278,6 +278,9 @@ public class VideoCardAdapter extends RecyclerView.Adapter<VideoCardAdapter.View
         }
         holder.avatar.setOnClickListener(null);
         holder.avatar.setClickable(false);
+        holder.avatar.setContentDescription(video.getAuthor() != null
+                ? holder.itemView.getContext().getString(R.string.mobile_a11y_channel, video.getAuthor())
+                : holder.itemView.getContext().getString(R.string.mobile_a11y_open_channel));
         Context context = holder.itemView.getContext();
         String channelId = ChannelAvatarLoader.keyOf(video);
         holder.avatarChannelId = channelId;

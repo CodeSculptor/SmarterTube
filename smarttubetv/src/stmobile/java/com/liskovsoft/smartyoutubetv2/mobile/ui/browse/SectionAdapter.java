@@ -193,6 +193,7 @@ class SectionAdapter extends RecyclerView.Adapter<SectionAdapter.ViewHolder> {
         }
 
         boolean selected = section.getId() == mSelectedId;
+        holder.itemView.setSelected(selected);
         holder.itemView.setBackgroundColor(selected
                 ? ContextCompat.getColor(holder.itemView.getContext(), R.color.mobile_drawer_selected)
                 : Color.TRANSPARENT);

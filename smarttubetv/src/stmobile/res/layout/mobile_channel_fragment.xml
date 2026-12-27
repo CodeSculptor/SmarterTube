@@ -20,6 +20,7 @@
 
         <TextView
             android:id="@+id/btn_back"
+            android:contentDescription="@string/mobile_back"
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:gravity="center"
@@ -41,9 +42,9 @@
         <!-- In-channel search (upstream ChannelPresenter.onSearchSubmit). Opens the search row. -->
         <ImageView
             android:id="@+id/btn_channel_search"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:padding="11dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="13dp"
             android:scaleType="fitCenter"
             android:src="@android:drawable/ic_menu_search"
             android:tint="@color/mobile_text_primary"
@@ -53,13 +54,14 @@
         <TextView
             android:id="@+id/btn_subscribe"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
+            android:gravity="center"
             android:layout_marginStart="8dp"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
-            android:background="@drawable/bg_subscribe_pill"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
+            android:background="@drawable/bg_subscribe_pill_inset"
             android:foreground="?android:attr/selectableItemBackground"
             android:singleLine="true"
             android:textSize="13sp"
@@ -69,11 +71,11 @@
 
         <ImageView
             android:id="@+id/btn_bell"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="8dp"
-            android:padding="8dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="0dp"
+            android:layout_marginEnd="4dp"
+            android:padding="12dp"
             android:scaleType="fitCenter"
             android:src="@drawable/settings_notifications"
             app:tint="@color/mobile_text_primary"
@@ -167,8 +169,8 @@
         android:visibility="gone"
         app:tabMode="scrollable"
         app:tabGravity="start"
-        app:tabIndicatorColor="@color/brand_accent"
-        app:tabSelectedTextColor="@color/brand_accent"
+        app:tabIndicatorColor="@color/mobile_accent"
+        app:tabSelectedTextColor="@color/mobile_accent"
         app:tabTextColor="@color/mobile_text_secondary" />
 
     <!--
@@ -189,8 +191,8 @@
             android:orientation="horizontal"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="4dp" />
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp" />
     </HorizontalScrollView>
 
     <FrameLayout

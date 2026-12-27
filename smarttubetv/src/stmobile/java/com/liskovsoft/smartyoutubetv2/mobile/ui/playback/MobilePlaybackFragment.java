@@ -1,5 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.playback;
 
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.core.view.AccessibilityDelegateCompat;
+import android.view.accessibility.AccessibilityManager;
+import android.os.Bundle;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import android.app.Activity;
 import android.content.Context;
@@ -650,10 +654,16 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         if (mPortraitLikeBtn != null) {
             mPortraitLikeBtn.setText(video.likeCount != null
                     ? Helpers.THUMB_UP + " " + video.likeCount : Helpers.THUMB_UP);
+            mPortraitLikeBtn.setContentDescription(video.likeCount != null
+                    ? getString(R.string.mobile_a11y_like_count, video.likeCount)
+                    : getString(R.string.mobile_player_like));
         }
         if (mPortraitDislikeBtn != null) {
             mPortraitDislikeBtn.setText(video.dislikeCount != null
                     ? Helpers.THUMB_DOWN + " " + video.dislikeCount : Helpers.THUMB_DOWN);
+            mPortraitDislikeBtn.setContentDescription(video.dislikeCount != null
+                    ? getString(R.string.mobile_a11y_dislike_count, video.dislikeCount)
+                    : getString(R.string.mobile_player_dislike));
         }
 
         bindShortsChrome(video);
@@ -746,10 +756,14 @@ public class MobilePlaybackFragment extends PlaybackFragment {
     }
 
     private void tintPortraitButton(TextView btn, boolean active) {
-        if (btn != null) btn.setTextColor(active ? SHORTS_ACTIVE_TINT : 0xFFAAAAAA);
+        if (btn != null) {
+            btn.setTextColor(active ? SHORTS_ACTIVE_TINT : 0xFFAAAAAA);
+            btn.setSelected(active); // read out by screen readers; colour alone isn't
+        }
     }
 
     private void tintRailButton(ImageView btn, boolean active) {
+        btn.setSelected(active);
         if (active) {
             btn.setColorFilter(SHORTS_ACTIVE_TINT);
         } else {
@@ -1930,7 +1944,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         applyOverlayDecorVisibility(true);
         setShortsChrome(true);
         mChromeHandler.removeCallbacks(mHideShortsChr);
-        if (PlayerData.instance(getContext()).getUiHideTimeoutSec() > 0) {
+        if (PlayerData.instance(getContext()).getUiHideTimeoutSec() > 0 && !isScreenReaderActive()) {
             mChromeHandler.postDelayed(mHideShortsChr, 3000);
         }
     }
@@ -2689,6 +2703,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         bindPanelAction(activity, R.id.mobile_video_comments_card, R.id.action_chat);
 
         initShortsViews(activity);
+        initAccessibility(activity);
         mModernChrome = ModernPlayerChrome.create(this, activity);
         mGoLive = GoLiveButton.create(this, activity);
         initTapDetector(activity);
@@ -2698,6 +2713,53 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         initCutoutGuard(activity);
 
         return true;
+    }
+
+    private void initAccessibility(Activity activity) {
+        View video = activity.findViewById(R.id.mobile_a11y_video);
+        if (video == null) {
+            return;
+        }
+        ViewCompat.setAccessibilityDelegate(video, new AccessibilityDelegateCompat() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfoCompat info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setContentDescription(getString(mLayoutState == 2
+                        ? R.string.mobile_a11y_video_short : R.string.mobile_a11y_video));
+                info.setClickable(true);
+                info.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK);
+            }
+
+            @Override
+            public boolean performAccessibilityAction(View host, int action, Bundle args) {
+                if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) {
+                    return super.performAccessibilityAction(host, action, args);
+                }
+                onAccessibilityVideoClick();
+                return true;
+            }
+        });
+    }
+
+    private void onAccessibilityVideoClick() {
+        if (mLayoutState == 2) {
+            boolean play = !getPlayWhenReady();
+            setPlayWhenReady(play);
+            showShortsPlayPauseIcon(play);
+            revealShortsChrome();
+        } else if (isOverlayShown()) {
+            mForceHideControls = true;
+            hideControlsOverlay(true);
+            mForceHideControls = false;
+        } else {
+            showControlsOverlay(true);
+        }
+    }
+
+    private boolean isScreenReaderActive() {
+        AccessibilityManager manager = getContext() != null
+                ? (AccessibilityManager) getContext().getSystemService(Context.ACCESSIBILITY_SERVICE) : null;
+        return manager != null && manager.isTouchExplorationEnabled();
     }
 
     private void bindPanelAction(Activity activity, int viewId, int actionId) {

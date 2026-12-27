@@ -385,6 +385,9 @@ final class ModernPlayerChrome {
             mSeek.setProgress(duration > 0 ? (int) (position * SEEK_MAX / duration) : 0);
         }
         mCc.setAlpha(isOn(R.id.lb_control_closed_captioning) ? 1f : 0.6f);
+        mCc.setSelected(isOn(R.id.lb_control_closed_captioning));
+        mLike.setSelected(isOn(R.id.action_thumbs_up));
+        mDislike.setSelected(isOn(R.id.action_thumbs_down));
         tint(mLike, isOn(R.id.action_thumbs_up));
         tint(mDislike, isOn(R.id.action_thumbs_down));
     }

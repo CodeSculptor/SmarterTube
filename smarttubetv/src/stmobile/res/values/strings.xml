@@ -268,4 +268,13 @@
     <!-- Phone label for upstream's fullscreen_mode switch, moved to the top of User interface -->
     <string name="mobile_hide_system_bars">Hide status and navigation bars</string>
     <string name="mobile_view_all">View all</string>
+    <!-- Screen reader labels -->
+    <string name="mobile_a11y_open_channel">Channel</string>
+    <string name="mobile_a11y_clear">Clear</string>
+    <string name="mobile_a11y_close">Close</string>
+    <string name="mobile_a11y_video">Video. Double-tap to show or hide the controls</string>
+    <string name="mobile_a11y_video_short">Video. Double-tap to play or pause</string>
+    <string name="mobile_a11y_like_count">Like, %1$s</string>
+    <string name="mobile_a11y_dislike_count">Dislike, %1$s</string>
+    <string name="mobile_a11y_channel">Channel %1$s</string>
 </resources>

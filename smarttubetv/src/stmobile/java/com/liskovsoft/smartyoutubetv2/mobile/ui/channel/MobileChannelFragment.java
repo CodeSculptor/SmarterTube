@@ -253,7 +253,7 @@ public class MobileChannelFragment extends Fragment implements ChannelView {
         int right = mSubscribeButton.getPaddingRight();
         int bottom = mSubscribeButton.getPaddingBottom();
         mSubscribeButton.setBackgroundResource(
-                mSubscribed ? R.drawable.bg_subscribe_pill_active : R.drawable.bg_subscribe_pill);
+                mSubscribed ? R.drawable.bg_subscribe_pill_active_inset : R.drawable.bg_subscribe_pill_inset);
         mSubscribeButton.setPadding(left, top, right, bottom);
 
         mSubscribeButton.setTextColor(getResources().getColor(
@@ -582,7 +582,7 @@ public class MobileChannelFragment extends Fragment implements ChannelView {
         if (mSortOptions != null) {
             float density = getResources().getDisplayMetrics().density;
             int padH = Math.round(12 * density);
-            int padV = Math.round(6 * density);
+            int padV = Math.round(14 * density); // 6dp inside the pill + its 8dp inset
             for (int i = 0; i < mSortOptions.size(); i++) {
                 MediaGroup option = mSortOptions.get(i);
                 if (option == null || TextUtils.isEmpty(option.getTitle())) {
@@ -593,7 +593,9 @@ public class MobileChannelFragment extends Fragment implements ChannelView {
                 TextView chip = new TextView(getContext());
                 chip.setText(option.getTitle());
                 chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-                chip.setBackgroundResource(R.drawable.bg_sort_chip);
+                chip.setBackgroundResource(R.drawable.bg_sort_chip_inset);
+                chip.setMinHeight(Math.round(48 * density));
+                chip.setGravity(android.view.Gravity.CENTER);
                 chip.setPadding(padH, padV, padH, padV);
                 chip.setSelected(selected);
                 chip.setTextColor(getResources().getColor(

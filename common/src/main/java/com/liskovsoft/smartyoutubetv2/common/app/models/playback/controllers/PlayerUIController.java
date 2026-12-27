@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import android.content.Context;
+import android.view.accessibility.AccessibilityManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
@@ -68,6 +70,11 @@ public class PlayerUIController extends BasePlayerController {
     };
     private final Runnable mUiAutoHideHandler = () -> {
         if (getPlayer() == null) {
+            return;
+        }
+
+        // A screen reader user needs time to move between the controls (phone port).
+        if (isScreenReaderActive()) {
             return;
         }
 
@@ -639,6 +646,12 @@ public class PlayerUIController extends BasePlayerController {
         } else if (buttonId == R.id.lb_control_closed_captioning) {
             onSubtitleLongClicked();
         }
+    }
+
+    private boolean isScreenReaderActive() {
+        AccessibilityManager manager = getContext() != null
+                ? (AccessibilityManager) getContext().getSystemService(Context.ACCESSIBILITY_SERVICE) : null;
+        return manager != null && manager.isTouchExplorationEnabled();
     }
 
     private void disableUiAutoHideTimeout() {

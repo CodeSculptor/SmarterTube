@@ -147,12 +147,12 @@
                  MobilePlaybackFragment.updateExitFullscreenButton; Modern has its own. -->
             <ImageView
                 android:id="@+id/mobile_exit_fullscreen"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
-                android:layout_marginStart="8dp"
-                android:padding="8dp"
+                android:layout_marginStart="4dp"
+                android:padding="12dp"
                 android:src="@drawable/ic_modern_fullscreen_exit"
                 android:tint="#FFFFFFFF"
                 android:background="@drawable/bg_borderless_feedback"
