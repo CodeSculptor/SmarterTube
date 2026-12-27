@@ -5,8 +5,10 @@ Each run force-stops the app, cold starts it from the launcher, then taps a vide
 The screen is recorded on the device and the times are read from the video frames:
 
   cold start    `am start -W` TotalTime: launch to the first frame of Home (may still be empty)
-  screen ready  start of the launch animation to Home cards with thumbnails on screen
+  screen ready  launch to the thumbnail of the card about to be tapped being on screen
   first frame   tap on a card to the first picture in the player
+
+System animations are turned off while it runs, so none of the times include a window transition.
 
 Usage:
   python tools/perf/startup_timings.py --serial <serial> [--runs 20] [--out <dir>] [--tap X,Y]
@@ -101,36 +103,33 @@ def changed(a, b):
     return float(np.mean(np.abs(a - b) > 20))
 
 
-def detail(frame):
-    """How much picture is in the content area: near zero for blank or loading screens."""
-    h = frame.shape[0]
-    return float(np.mean(np.abs(np.diff(frame[int(h * .10):int(h * .88)], axis=1))))
-
-
-def screen_ready(data):
-    """Indexes of (launch animation start, Home filled)."""
-    start = next((i for i in range(1, len(data)) if changed(data[i], data[0]) > .10), None)
-    if start is None:
+def home_and_ready(data, toolbar_rows, card, scale):
+    """Indexes of (first frame of Home, the tapped card's thumbnail painted)."""
+    final = data[-1]
+    ink = np.abs(final[:toolbar_rows] - np.median(final[:toolbar_rows])) > 40  # the title and icons
+    x, y, r = int(card[0] * scale), int(card[1] * scale), max(4, int(100 * scale))
+    patch = (slice(y - r, y + r), slice(x - r, x + r))
+    if not ink.any() or np.std(final[patch]) < 8:  # still a flat placeholder at the end
         return None, None
-    levels = [detail(f) for f in data]
-    final = levels[-1]
-    blank = next((i for i in range(start, len(data)) if levels[i] < .3 * final), None)
-    if blank is None:
-        return start, None
-    return start, next((i for i in range(blank, len(data)) if levels[i] >= .6 * final), None)
+    home = next((i for i in range(len(data))
+                 if np.mean(np.abs(data[i][:toolbar_rows] - final[:toolbar_rows])[ink] < 30) > .8), None)
+    if home is None:
+        return None, None
+    return home, next((i for i in range(home, len(data))
+                       if np.mean(np.abs(data[i][patch] - final[patch])) < 12), None)
 
 
-def first_picture(data, tap, scale, video_top, video_height):
+def first_picture(data, tap, scale, video_height):
     """Indexes of (tap visible, first video picture)."""
     x, y = int(tap[0] * scale), int(tap[1] * scale)
     area = (slice(max(0, y - 6), y + 6), slice(max(0, x - 6), x + 6))
     start = next((i for i in range(1, len(data)) if changed(data[i][area], data[0][area]) > .10), None)
     if start is None:
         return None, None
-    top, bottom = int(video_top * scale), int((video_top + video_height) * scale)
+    bottom = int(video_height * scale)
     went_dark = False
     for i in range(start, len(data)):
-        video = data[i][top:bottom]
+        video = data[i][:bottom]
         if np.mean(video < 40) > .85:
             went_dark = True
         elif went_dark and np.mean(video > 40) > .35:
@@ -146,17 +145,22 @@ def save_frame(video, seconds, png):
 def find_card(dev):
     dev.sh("uiautomator dump /sdcard/st_timing.xml")
     xml = dev.sh("cat /sdcard/st_timing.xml")
-    for node in ET.fromstring(xml[xml.index("<hierarchy"):]).iter("node"):
-        if node.get("resource-id") == PKG + ":id/card_thumb":
-            x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
-            if x2 - x1 > y2 - y1 > 100:  # a whole landscape card, not a Short
-                return (x1 + x2) // 2, (y1 + y2) // 2
+    nodes = ET.fromstring(xml[xml.index("<hierarchy"):]).iter("node")
+    boxes = [(n.get("resource-id"), n.get("text"), list(map(int, re.findall(r"\d+", n.get("bounds")))))
+             for n in nodes]
+    for name, _, (x1, y1, x2, y2) in boxes:
+        if name != PKG + ":id/card_thumb" or not x2 - x1 > y2 - y1 > 100:  # not a Short or a cut-off card
+            continue
+        # A length badge marks a single video, as opposed to a mix, album or playlist.
+        if any(n == PKG + ":id/card_duration" and re.match(r"\d+(:\d\d)+$", t or "")
+               and x1 < b[0] < x2 and y1 < b[1] < y2 for n, t, b in boxes):
+            return (x1 + x2) // 2, (y1 + y2) // 2
     raise RuntimeError("no video card on screen; pass --tap X,Y")
 
 
 def summarise(name, values):
     if not values:
-        return "%-15s no samples" % name
+        return "%-15s no samples" % name[:-3]
     return "%-15s median %6.0f ms   p90 %6.0f ms   min %6.0f   max %6.0f   n=%d" % (
         name[:-3], np.median(values), np.percentile(values, 90), min(values), max(values), len(values))
 
@@ -167,7 +171,7 @@ def main():
     ap.add_argument("--runs", type=int, default=20)
     ap.add_argument("--out", default=None, help="where to keep results (default: a new temp folder)")
     ap.add_argument("--tap", help="card position in screen pixels, X,Y (default: found on screen)")
-    ap.add_argument("--settle", type=int, default=15, help="seconds of recording for the cold start")
+    ap.add_argument("--settle", type=int, default=30, help="seconds of recording for the cold start")
     args = ap.parse_args()
 
     out = args.out or tempfile.mkdtemp(prefix="st-timings-")
@@ -177,9 +181,7 @@ def main():
     if not sizes:
         sys.exit("cannot reach device " + args.serial)
     width, height = map(int, sizes[-1])
-    status = re.search(r"type=(?:ITYPE_STATUS_BAR|statusBars).*?frame=\[0,0\]\[\d+,(\d+)\]", dev.sh("dumpsys window"))
     density = int(re.findall(r"\d+", dev.sh("wm density"))[-1])
-    video_top = int(status.group(1)) if status else 24 * density // 160
     record_size = (width // 2 // 2 * 2, height // 2 // 2 * 2)
     component = PKG + "/" + ACTIVITY
     version = re.search(r"versionName=(\S+)", dev.sh("dumpsys package " + PKG))
@@ -193,6 +195,10 @@ def main():
 
     touches = dev.sh("settings get system show_touches").strip()
     dev.sh("settings put system show_touches 1")
+    scales = {}
+    for key in ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"):
+        scales[key] = dev.sh("settings get global " + key).strip()
+        dev.sh("settings put global %s 0" % key)
     rows = []
     try:
         for run in range(1, args.runs + 1):
@@ -206,21 +212,26 @@ def main():
                 launch = dev.record(args.settle, record_size,
                                     lambda: dev.sh("am start -W -n " + component), video)
                 total = re.search(r"TotalTime: (\d+)", launch)
-                if total and "Status: ok" in launch:
+                if total and "Status: ok" in launch and "LaunchState: WARM" not in launch:
                     row["cold_start_ms"] = int(total.group(1))
+                dev.require_app()
+                tap = tuple(map(int, args.tap.split(","))) if args.tap else find_card(dev)
+
                 pts, data = frames(video)
-                start, ready = screen_ready(data)
-                if ready is not None:
-                    row["screen_ready_ms"] = round((pts[ready] - pts[start]) * 1000)
+                scale = data.shape[2] / width
+                home, ready = home_and_ready(data, int(56 * density / 160 * scale), tap, scale)
+                if ready is not None and "cold_start_ms" in row:
+                    # Home's first frame is where the cold start time ends; add the wait for its contents.
+                    row["screen_ready_ms"] = row["cold_start_ms"] + round((pts[ready] - pts[home]) * 1000)
                     save_frame(video, pts[ready], os.path.join(out, "start-%02d-ready.png" % run))
 
                 dev.require_app()
-                tap = tuple(map(int, args.tap.split(","))) if args.tap else find_card(dev)
-                dev.require_app()
                 video = os.path.join(out, "play-%02d.mp4" % run)
-                dev.record(15, record_size, lambda: dev.sh("input tap %d %d" % tap), video)
+                dev.record(20, record_size, lambda: dev.sh("input tap %d %d" % tap), video)
+                if "Playback" not in dev.focus():
+                    raise RuntimeError("the tap did not open the player: " + dev.focus())
                 pts, data = frames(video)
-                start, picture = first_picture(data, tap, data.shape[2] / width, video_top, width * 9 // 16)
+                start, picture = first_picture(data, tap, data.shape[2] / width, width * 9 // 16)
                 if picture is not None:
                     row["first_frame_ms"] = round((pts[picture] - pts[start]) * 1000)
                     save_frame(video, pts[picture], os.path.join(out, "play-%02d-frame.png" % run))
@@ -235,6 +246,11 @@ def main():
             dev.sh("settings put system show_touches " + touches)
         else:
             dev.sh("settings delete system show_touches")
+        for key, value in scales.items():
+            if value in ("", "null"):
+                dev.sh("settings delete global " + key)
+            else:
+                dev.sh("settings put global %s %s" % (key, value))
 
     with open(os.path.join(out, "runs.csv"), "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=("run",) + METRICS + ("error",))
