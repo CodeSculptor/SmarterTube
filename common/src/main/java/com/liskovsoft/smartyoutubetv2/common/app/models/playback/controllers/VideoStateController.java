@@ -487,10 +487,14 @@ public class VideoStateController extends BasePlayerController {
 
         savePosition();
 
-        if (!isBeginEmbed()) {
+        if (!isBeginEmbed() && !isLocalVideo()) { // MOD (phone): a saved video keeps its position on the device only
             updateHistory();
             syncWithPlaylists();
         }
+    }
+
+    private boolean isLocalVideo() {
+        return getVideo() != null && getVideo().isLocal;
     }
 
     private void restoreState() {

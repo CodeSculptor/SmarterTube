@@ -163,7 +163,7 @@ public class SponsorBlockController extends BasePlayerController {
 
     private boolean checkVideo(Video video) {
         //return video != null && !video.isLive && !video.isUpcoming;
-        return video != null;
+        return video != null && !video.isLocal; // MOD (phone): segments need the network
     }
 
     private void updateSponsorSegmentsAndWatch(Video item) {

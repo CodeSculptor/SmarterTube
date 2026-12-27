@@ -4,6 +4,11 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.core.view.AccessibilityDelegateCompat;
 import android.view.accessibility.AccessibilityManager;
 import android.os.Bundle;
+import com.google.android.exoplayer2.source.MediaSource;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.ChatController;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.CommentsController;
+import com.liskovsoft.smartyoutubetv2.common.app.views.LocalPlayer;
+import com.liskovsoft.smartyoutubetv2.mobile.offline.OfflinePlayback;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import android.app.Activity;
 import android.content.Context;
@@ -90,7 +95,7 @@ import io.reactivex.disposables.Disposable;
  * mirrors the same {@link VideoGroup}s the Leanback suggestions rows receive, and a row tap goes
  * through the standard {@link PlaybackPresenter#onSuggestionItemClicked(Video)} path.
  */
-public class MobilePlaybackFragment extends PlaybackFragment {
+public class MobilePlaybackFragment extends PlaybackFragment implements LocalPlayer {
     private ConstraintLayout mRoot;
     private LinearLayout mPanel;
     private TextView mTitleView;
@@ -256,7 +261,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
     /** Resumes from the same position when the network returns after a drop. See NetworkResumeHelper. */
     private final NetworkResumeHelper mNetworkResume = new NetworkResumeHelper(new NetworkResumeHelper.Host() {
         @Override public Context getContext() { return MobilePlaybackFragment.this.getContext(); }
-        @Override public boolean isEngineActive() { return isEngineInitialized(); }
+        @Override public boolean isEngineActive() { return isEngineInitialized() && !isPlayingLocal(); }
         @Override public boolean getPlayWhenReady() { return isEngineInitialized() && MobilePlaybackFragment.this.getPlayWhenReady(); }
         @Override public boolean isPlaying() { return isEngineInitialized() && MobilePlaybackFragment.this.isPlaying(); }
         @Override public boolean isErrorSkipped() { return ErrorFixerController.isErrorSkippedOffline(); }
@@ -565,6 +570,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
     @Override
     public void setVideo(Video video) {
         super.setVideo(video);
+        OfflinePlayback.removeArtwork(this, video);
         mVideoWidth = 0; // new video: size unknown until its first frame size arrives
         mVideoHeight = 0;
         mUprightFullscreen = false;
@@ -621,10 +627,66 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         }
     }
 
+    // ---- Saved (offline) videos ------------------------------------------------------------
+
+    @Override
+    public boolean openLocal(Video video) {
+        Context context = getContext();
+        MediaSource source = context != null ? OfflinePlayback.source(context, video.videoId) : null;
+        if (source == null) {
+            return false;
+        }
+        openLocalSource(source);
+        if (mModernChrome != null) mModernChrome.loadStoryboard(null, 0);
+        showProgressBar(false);
+        clearSuggestions();
+        // The previous video's comments and chat would otherwise stay attached to this one
+        PlaybackPresenter presenter = PlaybackPresenter.instance(context);
+        CommentsController comments = presenter.getController(CommentsController.class);
+        if (comments != null) comments.onMetadata(null);
+        ChatController chat = presenter.getController(ChatController.class);
+        if (chat != null) chat.onMetadata(null);
+        updateLiveChatEntry(null);
+        applyLocalPanel(true); // the line above brings the comments card back
+        // Lift the cover over the last video's frame (the online loader does this after it opens)
+        showBackground(null);
+        OfflinePlayback.showArtwork(this, video.videoId);
+        return true;
+    }
+
+    @Override
+    public void onLocalError() {
+        showProgressBar(false);
+        showOverlay(true);
+        Context context = getContext();
+        if (context != null) {
+            MessageHelpers.showLongMessage(context, context.getString(R.string.mobile_offline_damaged));
+        }
+    }
+
+    private boolean isPlayingLocal() {
+        Video video = getVideo();
+        return video != null && video.isLocal;
+    }
+
+    /** Actions under the video that need the network are hidden for a saved copy. */
+    private void applyLocalPanel(boolean local) {
+        Activity activity = getActivity();
+        if (activity == null) return;
+        int visibility = local ? View.GONE : View.VISIBLE;
+        for (int id : new int[]{R.id.mobile_video_like_btn, R.id.mobile_video_dislike_btn,
+                R.id.mobile_video_subscribe_btn, R.id.mobile_video_save_btn,
+                R.id.mobile_video_queue_btn, R.id.mobile_video_comments_card}) {
+            View view = activity.findViewById(id);
+            if (view != null) view.setVisibility(visibility);
+        }
+    }
+
     private void bindHeader(Video video) {
         if (video == null) {
             return;
         }
+        applyLocalPanel(video.isLocal);
 
         // New video: start with the description collapsed (but don't collapse on the periodic
         // metadata refreshes of the same video).
@@ -685,6 +747,9 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         if (mShortsChannelBtn != null) mShortsChannelBtn.setImageResource(R.drawable.ic_shorts_channel);
         mAvatarVideoId = video.videoId;
         RxHelper.disposeActions(mAvatarAction);
+        if (video.isLocal) {
+            return;
+        }
 
         MediaItemService itemService = YouTubeServiceManager.instance().getMediaItemService();
         if (itemService == null) {
@@ -2670,7 +2735,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         if (channelRow != null) {
             channelRow.setOnClickListener(v -> {
                 Video current = PlaybackPresenter.instance(getContext()).getVideo();
-                if (current != null) ChannelPresenter.instance(getContext()).openChannel(current);
+                if (current != null && !current.isLocal) ChannelPresenter.instance(getContext()).openChannel(current);
             });
         }
 

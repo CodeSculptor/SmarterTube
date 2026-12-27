@@ -367,6 +367,12 @@ final class ModernPlayerChrome {
     void bindVideo(Video video) {
         mTitle.setText(video != null && video.getTitle() != null ? video.getTitle() : "");
         mChannel.setText(video != null && video.getAuthor() != null ? video.getAuthor() : "");
+        // A saved copy has no subtitles, suggestions, comments or account actions
+        int online = video != null && video.isLocal ? View.GONE : View.VISIBLE;
+        for (int id : new int[] {R.id.modern_cc, R.id.modern_like, R.id.modern_dislike,
+                R.id.modern_comments, R.id.modern_save, R.id.modern_more_videos}) {
+            mRoot.findViewById(id).setVisibility(online);
+        }
         if (mSheetShowsUpNext) {
             closeSheet(); // a video picked from More videos is now playing
         }
@@ -484,7 +490,7 @@ final class ModernPlayerChrome {
     private boolean canSaveOffline() {
         PlaybackView player = PlaybackPresenter.instance(mActivity).getPlayer();
         Video video = player != null ? player.getVideo() : null;
-        return video != null && video.videoId != null && !video.isLive;
+        return video != null && video.videoId != null && !video.isLive && !video.isLocal;
     }
 
     private void saveCurrentOffline() {

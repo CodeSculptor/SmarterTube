@@ -229,6 +229,7 @@
     <string name="mobile_offline_cant_generic">This video can\'t be saved right now.</string>
     <string name="mobile_offline_no_space">Not enough free space.</string>
     <string name="mobile_offline_damaged">This saved video is damaged. Delete it from Saved videos and save it again.</string>
+    <string name="mobile_offline_delete_playing">This saved video is in the player. Close it first.</string>
     <string name="mobile_offline_quality_title">Save to watch later</string>
     <string name="mobile_offline_audio_only">Audio only</string>
     <string name="mobile_offline_notice_title">Save for offline viewing</string>

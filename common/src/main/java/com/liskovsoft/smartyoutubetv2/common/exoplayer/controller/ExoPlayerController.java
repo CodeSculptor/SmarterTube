@@ -190,6 +190,13 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
         return 0;
     }
 
+    /** MOD (phone): play a source built from saved files. */
+    public void openLocal(MediaSource mediaSource) {
+        openMediaSource(mediaSource);
+        // Not a DASH+HLS merge: that filter drops tracks with no declared bitrate, as files have
+        mTrackSelectorManager.setMergedSource(false);
+    }
+
     private void openMediaSource(MediaSource mediaSource) {
         resetPlayerState(); // fixes occasional video artifacts and problems with quality switching
         setQualityInfo("");

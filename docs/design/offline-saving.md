@@ -1,6 +1,7 @@
 # Offline saving (design, awaiting approval)
 
-Status: **PHASE 1, design only. No code written.** Branch `claude/feat-offline-saving`.
+Status: **built.** Sections 0-8 are the original design; "As built" sections at the end say what
+shipped, and the last one (main player) replaces how M1 and M2 played saved videos.
 Goal: let a user save a video (or just its audio) to the phone for personal offline viewing, and play
 it later through the same player with no network.
 
@@ -442,7 +443,7 @@ no `MobilePlaybackFragment` change.**
 | Minimum API gate (21) | `OfflineSupport` |
 
 Deviations from the design, and why:
-1. **Playback does not use the streaming player.** `VideoLoaderController.loadVideo` always asks the
+1. **Playback does not use the streaming player** (changed since, see "Main player playback"). `VideoLoaderController.loadVideo` always asks the
    network for format info and, offline, falls into upstream's retry loop; bypassing that needs a
    `common/` change (decision D9). M1 plays the file in a small separate activity (ExoPlayer
    `PlayerView`, resume position kept in `meta.json`, pauses when backgrounded). So: **no
@@ -526,7 +527,7 @@ app's own engine already produces for playback. Nothing new is generated and no 
   H.264 B-frames poorly on older Android. If export is ever wanted, muxing belongs there.
 - Same resumable worker, one file at a time; a stream that changed between attempts starts over.
 - An unfinished save restarts if another quality is chosen. To change a finished one, delete it first.
-- Not included: background or screen-off playback of audio-only saves.
+- Background and screen-off playback came with main-player playback (below).
 
 ## Device test script (M2)
 
@@ -542,3 +543,66 @@ app's own engine already produces for playback. Nothing new is generated and no 
 9. A save made before this update still plays.
 10. Signed in: repeat 1, 2 and 4.
 
+
+---
+
+# Main player playback (owner approved 2026-12-26)
+
+Saved videos open in the normal player, so background audio, picture-in-picture, the mini-player,
+the media notification, gestures and speed work as they do online. The separate
+`MobileOfflinePlayerActivity` is gone. Nothing new is generated and nothing is fetched to play.
+
+## How
+
+A `Video` with `isLocal` set is offered to the player view (`LocalPlayer`, implemented only by
+`MobilePlaybackFragment`) instead of loading stream info. `OfflinePlayback` builds it from the saved
+files (two progressive sources merged, or one). If the files are gone, the flag is dropped and the
+video plays online. TV builds never set the flag.
+
+`common/` and `src/main` additions, all guarded by that flag:
+
+| File | Change |
+|---|---|
+| `Video` | `isLocal` (not persisted) |
+| `LocalPlayer` (new) | `openLocal`, `onLocalError` |
+| `VideoLoaderController` | hands a local video to the view before asking for stream info |
+| `SuggestionsController` | no suggestion or metadata load |
+| `VideoStateController` | position saved on the device only: no watch-history or playlist calls |
+| `SponsorBlockController` | no segment lookup |
+| `ErrorFixerController` | no stream "fixes"; shows "This saved video is damaged" |
+| `ExoPlayerController`, `PlaybackFragment` | `openLocal` / `openLocalSource` |
+
+In stmobile: network-resume stays idle, the avatar lookup is skipped, like/dislike/subscribe/save/
+queue/comments under the video and "Save offline" in the gear sheet are hidden, audio-only saves show
+their thumbnail, the library hosts the mini-player bar, and a video that is in the player cannot be
+deleted.
+
+## Behaviour notes
+
+- Resume position is the player's usual on-device one, shared with online playback of the same video,
+  and follows the same rules (short videos start over unless "remember position of short videos" is
+  on). A position stored by the earlier separate player is carried over once.
+- Autoplay has nothing to go to unless something is queued. A queued or earlier online video needs a
+  connection.
+- Background audio follows the player's Background playback setting, as online.
+- No subtitles, chapters or SponsorBlock segments for saved videos.
+
+Device check, 2026-12-27 (SM-S948B, app network blocked, existing 1080p, 360p and audio-only saves):
+offline playback, notification title and pause/play, seek, 2x speed, landscape, mini-player, Delete all
+refused while playing, picture-in-picture, resume after close, restart after finishing, audio-only with
+the screen off, and online playback afterwards all passed. Not checked: lock screen appearance,
+previous/next, a fresh 720p save, the background-audio setting.
+
+## Device test script (main player)
+
+1. Save a video at 720p and another as Audio only. Turn airplane mode on.
+2. Saved videos > tap the video: plays in the normal player, no spinner, no "Waiting for connection".
+3. Seek, change speed, pause, resume; landscape and back.
+4. Notification and lock screen: title, play/pause work.
+5. Back: mini-player bar shows on Saved videos; playback continues; tap to expand; close it.
+6. Home key: picture-in-picture or background audio, per the Background playback setting.
+7. Audio only: thumbnail on screen; keeps playing with the screen off.
+8. Close and reopen: resumes near where you left off.
+9. Delete while it is in the mini-player: refused with a message.
+10. Back online: an ordinary video plays with suggestions, comments and avatar as before, also
+    directly after a saved one.
