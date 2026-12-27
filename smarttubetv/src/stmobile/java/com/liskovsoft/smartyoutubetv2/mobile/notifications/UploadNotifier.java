@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.mobile.notifications;
 
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.AppLanguage;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -42,6 +43,7 @@ public final class UploadNotifier {
 
     /** Post a grouped notification for {@code newItems}. No-op on empty input. */
     public static void notifyNewUploads(Context context, List<MediaItem> newItems) {
+        context = AppLanguage.wrap(context);
         if (newItems == null || newItems.isEmpty()) {
             return;
         }

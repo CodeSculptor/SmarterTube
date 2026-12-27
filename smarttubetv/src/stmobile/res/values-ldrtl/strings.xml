@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Right-to-left layouts: the back glyph points the other way. -->
+    <string name="mobile_back_arrow" translatable="false">→</string>
+</resources>

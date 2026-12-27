@@ -227,6 +227,7 @@ Specific gaps:
 - Discord: https://discord.gg/kVCkEWvEjt
 - Bug reports: https://github.com/CodeSculptor/SmarterTube/issues
 - Feature ideas: [see what has been suggested](https://github.com/CodeSculptor/SmarterTube/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement+sort%3Areactions-%2B1-desc) and add a 👍 to the first post of the ones you want. The most wanted are listed first.
+- Translations: the phone and tablet screens follow the app's language setting. To improve the wording in your language, see [correcting a translation](docs/translating.md).
 
 ---
 

@@ -27,6 +27,7 @@ import java.util.List;
 
 /** "Saved videos": the offline library, with live progress for downloads in flight. */
 public class MobileOfflineActivity extends MobileActivity {
+
     private static final long REFRESH_MS = 1000;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());

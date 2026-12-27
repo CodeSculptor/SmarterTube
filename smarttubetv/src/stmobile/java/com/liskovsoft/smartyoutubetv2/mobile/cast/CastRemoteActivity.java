@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.mobile.cast;
 
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.AppLanguage;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -28,6 +29,11 @@ import java.util.Locale;
  * it, "Play on this phone" ends it and continues the video here at the TV's position.
  */
 public class CastRemoteActivity extends AppCompatActivity implements CastController.Listener {
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppLanguage.wrap(newBase));
+    }
+
     private static final int TICK_MS = 500;
 
     private CastController mCast;

@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.mobile.notifications;
 
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.AppLanguage;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -48,6 +49,11 @@ public class MediaNotificationService extends Service {
     private static final String ACTION_NEXT = "smartertube.media.NEXT";
     private MediaControllerCompat mController;
     private boolean mLastPlaying;
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(AppLanguage.wrap(base));
+    }
 
     private final MediaControllerCompat.Callback mCallback = new MediaControllerCompat.Callback() {
         @Override

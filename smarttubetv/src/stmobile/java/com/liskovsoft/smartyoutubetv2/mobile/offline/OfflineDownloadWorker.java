@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.mobile.offline;
 
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.AppLanguage;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -45,7 +46,7 @@ public class OfflineDownloadWorker extends Worker {
     @Override
     public Result doWork() {
         String videoId = getInputData().getString(KEY_VIDEO_ID);
-        Context context = getApplicationContext();
+        Context context = AppLanguage.wrap(getApplicationContext());
         OfflineStore store = OfflinePrefs.store(context);
         SavedVideo meta = videoId != null ? store.get(videoId) : null;
         if (meta == null) return Result.failure();
@@ -91,7 +92,7 @@ public class OfflineDownloadWorker extends Worker {
             return retryOrFail(store, meta, e.getClass().getSimpleName() + ": " + e.getMessage());
         } catch (RuntimeException e) {
             Log.e(TAG, "download %s crashed: %s", videoId, e.getMessage());
-            return fail(store, meta, "Unexpected error");
+            return fail(store, meta, context.getString(R.string.mobile_offline_unexpected_error));
         }
     }
 
@@ -100,7 +101,7 @@ public class OfflineDownloadWorker extends Worker {
     /** Downloads one stream into its file. Returns null when it is complete, else the work result. */
     private Result transfer(OkHttpClient client, OfflineEngineResolver resolver, OfflineStore store, SavedVideo meta,
                             OfflineSource source, boolean audio, int maxHeight) throws IOException {
-        Context context = getApplicationContext();
+        Context context = AppLanguage.wrap(getApplicationContext());
         String videoId = meta.videoId;
         OfflineStream stream = audio ? source.audio : source.video;
         File finished = audio ? store.audioFile(videoId) : store.videoFile(videoId);

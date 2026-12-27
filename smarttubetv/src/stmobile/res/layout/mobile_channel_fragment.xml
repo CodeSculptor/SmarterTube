@@ -24,7 +24,7 @@
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:gravity="center"
-            android:text="←"
+            android:text="@string/mobile_back_arrow"
             android:textColor="@color/mobile_text_primary"
             android:textSize="24sp"
             android:background="?android:attr/selectableItemBackground" />
