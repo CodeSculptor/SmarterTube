@@ -57,8 +57,15 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     private final Runnable mReassertFullscreen = this::reassertFullscreen;
     private final ImmersiveBars.OverVideo mSystemBars = new ImmersiveBars.OverVideo();
 
+    /** Set once a player has been created in this process. */
+    private static boolean sCreatedInProcess;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Android killed the app with the player open and is now rebuilding it: there is no
+        // video to show, so leave for Home rather than sit on a blank player.
+        boolean restoredAfterKill = savedInstanceState != null && !sCreatedInProcess;
+        sCreatedInProcess = true;
         super.onCreate(savedInstanceState);
 
         Fragment fragment =
@@ -70,6 +77,10 @@ public class MobilePlaybackActivity extends PlaybackActivity {
         applyOrientationForCurrentVideo();
         watchSystemBars();
         registerBackCallback();
+
+        if (restoredAfterKill && PlaybackPresenter.instance(this).getVideo() == null) {
+            finishReally();
+        }
     }
 
     // Called by MotherActivity.onCreate between applying the TV density and inflating the player.
