@@ -103,16 +103,17 @@ def changed(a, b):
     return float(np.mean(np.abs(a - b) > 20))
 
 
-def home_and_ready(data, toolbar_rows, card, scale):
+def home_and_ready(data, title_rows, card, scale):
     """Indexes of (first frame of Home, the tapped card's thumbnail painted)."""
     final = data[-1]
-    ink = np.abs(final[:toolbar_rows] - np.median(final[:toolbar_rows])) > 40  # the title and icons
+    bar = slice(int(title_rows[0] * scale), int(title_rows[1] * scale) + 1)
+    ink = np.abs(final[bar] - np.median(final[bar])) > 40  # the letters of the title
     x, y, r = int(card[0] * scale), int(card[1] * scale), max(4, int(100 * scale))
     patch = (slice(y - r, y + r), slice(x - r, x + r))
     if not ink.any() or np.std(final[patch]) < 8:  # still a flat placeholder at the end
         return None, None
     home = next((i for i in range(len(data))
-                 if np.mean(np.abs(data[i][:toolbar_rows] - final[:toolbar_rows])[ink] < 30) > .8), None)
+                 if np.mean(np.abs(data[i][bar] - final[bar])[ink] < 30) > .8), None)
     if home is None:
         return None, None
     return home, next((i for i in range(home, len(data))
@@ -143,6 +144,7 @@ def save_frame(video, seconds, png):
 
 
 def find_card(dev):
+    """Centre of the first video card, and the top and bottom of the toolbar title."""
     dev.sh("uiautomator dump /sdcard/st_timing.xml")
     xml = dev.sh("cat /sdcard/st_timing.xml")
     nodes = ET.fromstring(xml[xml.index("<hierarchy"):]).iter("node")
@@ -154,7 +156,10 @@ def find_card(dev):
         # A length badge marks a single video, as opposed to a mix, album or playlist.
         if any(n == PKG + ":id/card_duration" and re.match(r"\d+(:\d\d)+$", t or "")
                and x1 < b[0] < x2 and y1 < b[1] < y2 for n, t, b in boxes):
-            return (x1 + x2) // 2, (y1 + y2) // 2
+            title = next((b for n, _, b in boxes if n == PKG + ":id/toolbar_title"), None)
+            if not title:
+                raise RuntimeError("no toolbar title on screen")
+            return ((x1 + x2) // 2, (y1 + y2) // 2), (title[1], title[3])
     raise RuntimeError("no video card on screen; pass --tap X,Y")
 
 
@@ -181,7 +186,6 @@ def main():
     if not sizes:
         sys.exit("cannot reach device " + args.serial)
     width, height = map(int, sizes[-1])
-    density = int(re.findall(r"\d+", dev.sh("wm density"))[-1])
     record_size = (width // 2 // 2 * 2, height // 2 // 2 * 2)
     component = PKG + "/" + ACTIVITY
     version = re.search(r"versionName=(\S+)", dev.sh("dumpsys package " + PKG))
@@ -215,11 +219,13 @@ def main():
                 if total and "Status: ok" in launch and "LaunchState: WARM" not in launch:
                     row["cold_start_ms"] = int(total.group(1))
                 dev.require_app()
-                tap = tuple(map(int, args.tap.split(","))) if args.tap else find_card(dev)
+                tap, title = find_card(dev)
+                if args.tap:
+                    tap = tuple(map(int, args.tap.split(",")))
 
                 pts, data = frames(video)
                 scale = data.shape[2] / width
-                home, ready = home_and_ready(data, int(56 * density / 160 * scale), tap, scale)
+                home, ready = home_and_ready(data, title, tap, scale)
                 if ready is not None and "cold_start_ms" in row:
                     # Home's first frame is where the cold start time ends; add the wait for its contents.
                     row["screen_ready_ms"] = row["cold_start_ms"] + round((pts[ready] - pts[home]) * 1000)
