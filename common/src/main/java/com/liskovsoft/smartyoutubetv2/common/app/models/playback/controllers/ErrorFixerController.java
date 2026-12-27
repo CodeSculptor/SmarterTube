@@ -11,6 +11,7 @@ import com.google.android.exoplayer2.source.sabr.parser.exceptions.SabrStreamErr
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
@@ -438,7 +439,7 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         String fullMsg = String.format("loadFormatInfo error: %s: %s", className, Utils.getStackTraceAsString(error));
         Log.e(TAG, fullMsg);
 
-        if (!Helpers.containsAny(message, "fromNullable result is null")) {
+        if (!Helpers.containsAny(message, RxHelper.NULL_RESULT)) {
             MessageHelpers.showLongMessage(getContext(), fullMsg);
             if (getPlayer() != null) {
                 getPlayer().setTitle(fullMsg);
