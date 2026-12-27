@@ -587,6 +587,12 @@ deleted.
 - Background audio follows the player's Background playback setting, as online.
 - No subtitles, chapters or SponsorBlock segments for saved videos.
 
+Device check, 2026-12-27 (SM-S948B, app network blocked, existing 1080p, 360p and audio-only saves):
+offline playback, notification title and pause/play, seek, 2x speed, landscape, mini-player, Delete all
+refused while playing, picture-in-picture, resume after close, restart after finishing, audio-only with
+the screen off, and online playback afterwards all passed. Not checked: lock screen appearance,
+previous/next, a fresh 720p save, the background-audio setting.
+
 ## Device test script (main player)
 
 1. Save a video at 720p and another as Audio only. Turn airplane mode on.

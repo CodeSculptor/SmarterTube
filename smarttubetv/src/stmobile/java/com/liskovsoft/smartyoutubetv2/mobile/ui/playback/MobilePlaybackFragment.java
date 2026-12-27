@@ -643,6 +643,9 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
         ChatController chat = presenter.getController(ChatController.class);
         if (chat != null) chat.onMetadata(null);
         updateLiveChatEntry(null);
+        applyLocalPanel(true); // the line above brings the comments card back
+        // Lift the cover over the last video's frame (the online loader does this after it opens)
+        showBackground(null);
         OfflinePlayback.showArtwork(this, video.videoId);
         return true;
     }
