@@ -5,8 +5,8 @@ SmarterTube is sideloaded, so this page sets out what you can check for yourself
 ## Where to download
 
 - [GitHub Releases](https://github.com/CodeSculptor/SmarterTube/releases)
-- [Obtainium](../README.md#auto-updates-via-obtainium), which installs from those same GitHub Releases
-- [SmarterTube's own F-Droid repo](../README.md#install-via-f-droid-self-hosted-repo)
+- [Obtainium](https://github.com/CodeSculptor/SmarterTube#auto-updates-via-obtainium), which installs from those same GitHub Releases
+- [SmarterTube's own F-Droid repo](https://github.com/CodeSculptor/SmarterTube#install-via-f-droid-self-hosted-repo)
 
 A copy from anywhere else is not an official build unless one of these pages links to it.
 
@@ -83,23 +83,8 @@ This is the full list in the release APK. Much of it comes from the SmartTube co
 
 ## Anonymous stats and crash reports
 
-Both are off unless you say yes. You are asked once on the Home screen, and can change your answer in **Settings > Anonymous stats**. The server is a small Cloudflare Worker whose code is in [`stats-worker/`](../stats-worker/).
-
-**Usage count**, at most once a day. The app sends:
-
-- the app version and Android version
-- a coarse label for how the app was installed (for example F-Droid, Obtainium or a downloaded APK)
-- whether this is your first count this week, this month, or ever
-- if you used Play on TV since the last count, a yes to say so
-
-The server adds these to daily totals. The totals are public at [smartertube-stats.codesculptor.workers.dev](https://smartertube-stats.codesculptor.workers.dev/).
-
-**Crash report**, the next time you open the app after a crash. The app sends the app version, Android version, phone make and model, and the stack trace: error types and places in the code, with the error messages left out. The server groups identical crashes and keeps them for the developer to read.
-
-If you said no and the app crashes, it asks whether to send that one report. Choosing **Don't send** deletes it.
+Both are off unless you say yes. You are asked once on the Home screen, and can change your answer in **Settings > Anonymous stats**. Exactly what is sent, and what never is, is set out in the [privacy policy](https://github.com/CodeSculptor/SmarterTube/blob/master/PRIVACY.md). The server's code is in [`stats-worker/`](https://github.com/CodeSculptor/SmarterTube/tree/master/stats-worker), and the usage totals are public at [smartertube-stats.codesculptor.workers.dev](https://smartertube-stats.codesculptor.workers.dev/).
 
 **Send diagnostics** (on the About screen) is separate and only runs when you press it. It shows you the exact text first: versions, phone model, whether you are signed in, a few player settings and a short log of recent app events. Nothing is uploaded unless you then tap **Send & get code**. Reports older than 30 days are deleted when the next report arrives.
 
-None of these carries your Google account, sign-in token, watch history, video titles, searches or an ID for you or your device. Cloudflare, which hosts the server, sees your IP address as any web host does; the server code does not read or store it.
-
-The app contains no advertising or third-party analytics SDK. What it sends to YouTube and to optional services such as SponsorBlock is described in the [privacy policy](../PRIVACY.md).
+The app contains no advertising or third-party analytics SDK.
