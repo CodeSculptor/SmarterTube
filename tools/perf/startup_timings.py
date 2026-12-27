@@ -133,7 +133,7 @@ def first_picture(data, tap, scale, video_height):
         video = data[i][:bottom]
         if np.mean(video < 40) > .85:
             went_dark = True
-        elif went_dark and np.mean(video > 40) > .35:
+        elif went_dark and np.mean(video > 16) > .15:  # low bar: a night scene is mostly near black
             return start, i
     return start, None
 
