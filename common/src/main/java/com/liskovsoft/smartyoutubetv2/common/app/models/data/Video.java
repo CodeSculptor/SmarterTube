@@ -29,6 +29,7 @@ import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * Video is an object that holds the various metadata associated with a single video.
@@ -36,9 +37,10 @@ import java.util.List;
 public final class Video {
     public static final String PLAYLIST_LIKED_MUSIC = "LM";
     public static final String TERTIARY_TEXT_DELIM = "•";
-    // Newer home/recommended tiles: "Author \u00A0 840K \u00A0 2mo ago" (NBSP separated, no bullet)
-    // (e.g. "Dave's Garage \u00A0 840K \u00A0 2mo ago")
-    private static final String TERTIARY_TEXT_DELIM_2 = "\u00A0";
+    // Some tiles have no bullets: channel, views and date are padded apart by runs of spacing characters
+    // ("Name \u00A0 840K \u00A0 2mo ago", #135). One on its own belongs to the text: "11\u00A0\u043c\u043b\u043d" (11M).
+    private static final Pattern PADDING_DELIM =
+            Pattern.compile("[\\s\\u00A0\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]{2,}");
     public static final long MAX_LIVE_DURATION_MS = 24 * 60 * 60 * 1_000;
     public static final float MIN_WATCHED_PERCENT = 10; // min value for immediately closed videos
     private static final int MAX_AUTHOR_LENGTH_CHARS = 20;
@@ -345,15 +347,13 @@ public final class Video {
 
     private String extractAuthor(String secondTitle) {
         String result = secondTitle;
-        String delim = getDelim(secondTitle);
 
-        if (delim != null) {
-            secondTitle = secondTitle.replace(delim + " LIVE", ""); // remove special marks
-            String[] split = secondTitle.split(delim);
+        if (secondTitle != null) {
+            String[] split = splitSecondTitle(secondTitle);
 
-            if (split.length <= 1) {
-                result = secondTitle;
-            } else {
+            if (split.length == 1) {
+                result = split[0];
+            } else if (split.length > 1) {
                 // First part may be a special label (4K, Stream, New etc)
                 // Two cases to detect label: 1) Description is long (4 items); 2) First item of info is too short (2 letters)
                 //result = split.length < 4 && split[0].trim().length() > 2 ? split[0] : split[1];
@@ -365,20 +365,23 @@ public final class Video {
         return !TextUtils.isEmpty(result) && (!belongsToChannelUploads() || !Helpers.isNumeric(result.substring(0, 1))) ? result.trim() : null;
     }
 
-    private String getDelim(String secondTitle) {
-        if (secondTitle == null) {
-            return null;
+    /** The items of a second title: separated by bullets or, on tiles without them, by padding. */
+    static String[] splitSecondTitle(String secondTitle) {
+        String text = secondTitle.replace(TERTIARY_TEXT_DELIM + " LIVE", ""); // remove special marks
+
+        if (text.indexOf(TERTIARY_TEXT_DELIM) > 0) {
+            return text.split(TERTIARY_TEXT_DELIM);
         }
 
-        String result = null;
+        List<String> result = new ArrayList<>();
 
-        if (secondTitle.indexOf(TERTIARY_TEXT_DELIM) > 0) {
-            result = TERTIARY_TEXT_DELIM;
-        } else if (secondTitle.indexOf(TERTIARY_TEXT_DELIM_2) > 0) {
-            result = TERTIARY_TEXT_DELIM_2;
+        for (String part : PADDING_DELIM.split(text.trim())) {
+            if (!part.isEmpty()) { // right-to-left text can start with a run of direction marks
+                result.add(part);
+            }
         }
 
-        return result;
+        return result.toArray(new String[0]);
     }
 
     /**
@@ -391,14 +394,7 @@ public final class Video {
             return null;
         }
 
-        String text = second.toString().replace(TERTIARY_TEXT_DELIM + " LIVE", "");
-        String[] split = text.split(TERTIARY_TEXT_DELIM);
-        if (split.length <= 1) {
-            // #135: some accounts get a single-line tile where the channel, views and date are separate
-            // items joined by runs of spaces ("Name     1.7K     3 min ago") instead of bullets. Newer tiles
-            // pad them with a non-breaking space ("Name \u00A0 840K \u00A0 2mo ago"), which \s does not match.
-            split = text.trim().split("[\\s\\u00A0\\u200E\\u200F\\u202A-\\u202E\\u2066-\\u2069]{2,}");
-        }
+        String[] split = splitSecondTitle(second.toString());
         int authorIdx = split.length < 4 ? 0 : 1;
         if (split.length <= 1 || split.length <= authorIdx + 1) {
             return null;
