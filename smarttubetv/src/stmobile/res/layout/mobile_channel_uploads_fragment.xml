@@ -19,6 +19,7 @@
 
         <TextView
             android:id="@+id/btn_back"
+            android:contentDescription="@string/mobile_back"
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:gravity="center"

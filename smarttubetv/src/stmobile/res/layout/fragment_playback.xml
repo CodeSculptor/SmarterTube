@@ -18,6 +18,21 @@
     android:layout_height="match_parent"
     android:background="@android:color/black">
 
+    <!--
+        Screen reader handle for the video itself (behind the player, so it takes no touches):
+        without it TalkBack has nothing to focus that brings the hidden controls back.
+    -->
+    <View
+        android:id="@+id/mobile_a11y_video"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:contentDescription="@string/mobile_a11y_video"
+        android:importantForAccessibility="yes"
+        app:layout_constraintTop_toTopOf="@+id/playback_controls_fragment"
+        app:layout_constraintStart_toStartOf="@+id/playback_controls_fragment"
+        app:layout_constraintEnd_toEndOf="@+id/playback_controls_fragment"
+        app:layout_constraintBottom_toBottomOf="@+id/playback_controls_fragment" />
+
     <fragment
         android:id="@+id/playback_controls_fragment"
         android:name="com.liskovsoft.smartyoutubetv2.mobile.ui.playback.MobilePlaybackFragment"
@@ -202,10 +217,10 @@
             <!-- Full-screen shortcut; Classic style only (Modern has its own button on the video; #62). -->
             <ImageView
                 android:id="@+id/mobile_video_fullscreen"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:padding="8dp"
-                android:layout_marginStart="4dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="12dp"
+                android:layout_marginStart="0dp"
                 android:src="@drawable/ic_modern_fullscreen"
                 android:tint="#FFCCCCCC"
                 android:background="@drawable/bg_borderless_feedback"
@@ -215,10 +230,10 @@
             <!-- App Settings shortcut; shown in the Classic style only (Modern has it in the gear sheet). -->
             <ImageView
                 android:id="@+id/mobile_video_settings"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:padding="8dp"
-                android:layout_marginStart="4dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:padding="12dp"
+                android:layout_marginStart="0dp"
                 android:src="@drawable/ic_modern_settings"
                 android:tint="#FFCCCCCC"
                 android:background="@drawable/bg_borderless_feedback"
@@ -227,6 +242,7 @@
 
             <TextView
                 android:id="@+id/mobile_video_expand"
+            android:importantForAccessibility="no"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:paddingStart="12dp"
@@ -319,7 +335,7 @@
                     <TextView
                         android:id="@+id/mobile_video_channel"
                         android:layout_width="match_parent"
-                        android:layout_height="28dp"
+                        android:layout_height="28sp"
                         android:gravity="center_vertical"
                         android:textColor="@android:color/white"
                         android:textSize="18sp"
@@ -329,7 +345,7 @@
                     <TextView
                         android:id="@+id/mobile_video_subs"
                         android:layout_width="match_parent"
-                        android:layout_height="26dp"
+                        android:layout_height="26sp"
                         android:gravity="center_vertical"
                         android:textColor="#FFAAAAAA"
                         android:textSize="15sp"
@@ -357,7 +373,7 @@
                 <!-- Like/dislike replace the plain stats text — tappable, count turns blue when active. -->
                 <LinearLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="26dp"
+                    android:layout_height="48dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical|end">
 
@@ -378,7 +394,7 @@
                         android:id="@+id/mobile_video_dislike_btn"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
-                        android:minWidth="44dp"
+                        android:minWidth="48dp"
                         android:gravity="center"
                         android:paddingStart="4dp"
                         android:paddingEnd="4dp"
@@ -403,14 +419,14 @@
                 android:orientation="horizontal"
                 android:paddingStart="16dp"
                 android:paddingEnd="8dp"
-                android:paddingBottom="10dp">
+                android:paddingBottom="4dp">
 
                 <TextView
                     android:id="@+id/mobile_video_subscribe_btn"
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_height="48dp"
                     android:layout_marginEnd="8dp"
-                    android:background="@drawable/bg_mobile_panel_pill"
+                    android:background="@drawable/bg_mobile_panel_pill_inset"
                     android:gravity="center"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
@@ -420,11 +436,11 @@
 
                 <ImageView
                     android:id="@+id/mobile_video_bell_btn"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_marginEnd="8dp"
-                    android:background="@drawable/bg_mobile_panel_pill"
-                    android:padding="8dp"
+                    android:background="@drawable/bg_mobile_panel_pill_inset"
+                    android:padding="14dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/settings_notifications"
                     app:tint="@android:color/white"
@@ -434,9 +450,9 @@
                 <TextView
                     android:id="@+id/mobile_video_share_btn"
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_height="48dp"
                     android:layout_marginEnd="8dp"
-                    android:background="@drawable/bg_mobile_panel_pill"
+                    android:background="@drawable/bg_mobile_panel_pill_inset"
                     android:gravity="center"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
@@ -447,9 +463,9 @@
                 <TextView
                     android:id="@+id/mobile_video_save_btn"
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_height="48dp"
                     android:layout_marginEnd="8dp"
-                    android:background="@drawable/bg_mobile_panel_pill"
+                    android:background="@drawable/bg_mobile_panel_pill_inset"
                     android:gravity="center"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
@@ -460,9 +476,9 @@
                 <TextView
                     android:id="@+id/mobile_video_queue_btn"
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_height="48dp"
                     android:layout_marginEnd="8dp"
-                    android:background="@drawable/bg_mobile_panel_pill"
+                    android:background="@drawable/bg_mobile_panel_pill_inset"
                     android:gravity="center"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp"
@@ -476,7 +492,7 @@
         <LinearLayout
             android:id="@+id/mobile_video_comments_card"
             android:layout_width="match_parent"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:layout_marginStart="12dp"
             android:layout_marginEnd="12dp"
             android:layout_marginBottom="10dp"
@@ -498,6 +514,7 @@
 
             <TextView
                 android:id="@+id/mobile_video_comments_arrow"
+            android:importantForAccessibility="no"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="›"
@@ -524,7 +541,9 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:paddingTop="6dp" />
+            android:paddingTop="6dp"
+            android:paddingBottom="56dp"
+            android:clipToPadding="false" />
     </LinearLayout>
 
     <!-- Landscape / full-screen live chat: a translucent side overlay (MobileLiveChat). -->
@@ -562,7 +581,7 @@
             android:orientation="vertical"
             android:gravity="center"
             android:background="?android:attr/selectableItemBackground">
-            <ImageView android:layout_width="30dp" android:layout_height="30dp"
+            <ImageView android:layout_width="28dp" android:layout_height="28dp"
                 android:src="@drawable/ic_shorts_nav_home"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:paddingTop="2dp"
@@ -577,7 +596,7 @@
             android:orientation="vertical"
             android:gravity="center"
             android:background="?android:attr/selectableItemBackground">
-            <ImageView android:layout_width="30dp" android:layout_height="30dp"
+            <ImageView android:layout_width="28dp" android:layout_height="28dp"
                 android:src="@drawable/ic_shorts_nav_shorts"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:paddingTop="2dp"
@@ -592,7 +611,7 @@
             android:orientation="vertical"
             android:gravity="center"
             android:background="?android:attr/selectableItemBackground">
-            <ImageView android:layout_width="30dp" android:layout_height="30dp"
+            <ImageView android:layout_width="28dp" android:layout_height="28dp"
                 android:src="@drawable/ic_shorts_nav_subs"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:paddingTop="2dp"
@@ -607,7 +626,7 @@
             android:orientation="vertical"
             android:gravity="center"
             android:background="?android:attr/selectableItemBackground">
-            <ImageView android:layout_width="30dp" android:layout_height="30dp"
+            <ImageView android:layout_width="28dp" android:layout_height="28dp"
                 android:src="@drawable/ic_shorts_nav_playlists"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:paddingTop="2dp"
@@ -622,7 +641,7 @@
             android:orientation="vertical"
             android:gravity="center"
             android:background="?android:attr/selectableItemBackground">
-            <ImageView android:layout_width="30dp" android:layout_height="30dp"
+            <ImageView android:layout_width="28dp" android:layout_height="28dp"
                 android:src="@drawable/ic_shorts_nav_you"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:paddingTop="2dp"
@@ -653,6 +672,7 @@
     -->
     <LinearLayout
         android:id="@+id/mobile_shorts_profile_sheet"
+            android:accessibilityPaneTitle="@string/mobile_nav_you"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -665,8 +685,9 @@
         <!-- Drag handle: tap to close. -->
         <FrameLayout
             android:id="@+id/profile_sheet_handle"
+            android:contentDescription="@string/mobile_a11y_close"
             android:layout_width="match_parent"
-            android:layout_height="26dp"
+            android:layout_height="48dp"
             android:background="?android:attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true">
@@ -729,7 +750,7 @@
             android:paddingStart="16dp"
             android:background="?android:attr/selectableItemBackground">
             <TextView android:layout_width="28dp" android:layout_height="wrap_content"
-                android:gravity="center" android:textSize="20sp" android:text="📺"/>
+                android:gravity="center" android:textSize="20sp" android:text="📺" android:importantForAccessibility="no"/>
             <TextView android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:paddingStart="12dp"
                 android:textColor="@android:color/white" android:textSize="15sp"
@@ -746,7 +767,7 @@
             android:paddingStart="16dp"
             android:background="?android:attr/selectableItemBackground">
             <TextView android:layout_width="28dp" android:layout_height="wrap_content"
-                android:gravity="center" android:textSize="20sp" android:text="🕐"/>
+                android:gravity="center" android:textSize="20sp" android:text="🕐" android:importantForAccessibility="no"/>
             <TextView android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:paddingStart="12dp"
                 android:textColor="@android:color/white" android:textSize="15sp"
@@ -763,7 +784,7 @@
             android:paddingStart="16dp"
             android:background="?android:attr/selectableItemBackground">
             <TextView android:layout_width="28dp" android:layout_height="wrap_content"
-                android:gravity="center" android:textSize="20sp" android:text="📝"/>
+                android:gravity="center" android:textSize="20sp" android:text="📝" android:importantForAccessibility="no"/>
             <TextView android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:paddingStart="12dp"
                 android:textColor="@android:color/white" android:textSize="15sp"
@@ -780,7 +801,7 @@
             android:paddingStart="16dp"
             android:background="?android:attr/selectableItemBackground">
             <TextView android:layout_width="28dp" android:layout_height="wrap_content"
-                android:gravity="center" android:textSize="20sp" android:text="⚙"/>
+                android:gravity="center" android:textSize="20sp" android:text="⚙" android:importantForAccessibility="no"/>
             <TextView android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_weight="1" android:paddingStart="12dp"
                 android:textColor="@android:color/white" android:textSize="15sp"
@@ -813,6 +834,7 @@
     -->
     <LinearLayout
         android:id="@+id/mobile_shorts_playlist_sheet"
+            android:accessibilityPaneTitle="@string/mobile_player_save"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
@@ -825,8 +847,9 @@
         <!-- Drag handle: tap to close. -->
         <FrameLayout
             android:id="@+id/playlist_sheet_handle"
+            android:contentDescription="@string/mobile_a11y_close"
             android:layout_width="match_parent"
-            android:layout_height="26dp"
+            android:layout_height="48dp"
             android:background="?android:attr/selectableItemBackground"
             android:clickable="true"
             android:focusable="true">

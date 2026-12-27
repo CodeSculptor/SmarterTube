@@ -19,7 +19,8 @@
     <color name="mobile_surface">#FFF5F5F5</color>
     <color name="mobile_primary">@color/brand_primary</color>
     <color name="mobile_primary_dark">@color/brand_primary_dark</color>
-    <color name="mobile_accent">@color/brand_accent</color>
+    <!-- Accent for text and thin controls; the brand amber is unreadable on white. -->
+    <color name="mobile_accent">#FF8A5A00</color>
     <color name="mobile_text_primary">@color/brand_on_primary</color>
     <color name="mobile_text_secondary">#FF555555</color>
     <color name="mobile_drawer_selected">#1F000000</color>

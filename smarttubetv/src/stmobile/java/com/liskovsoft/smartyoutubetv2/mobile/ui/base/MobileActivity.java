@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 
 /**
  * Base for phone (stmobile) activities.
@@ -204,8 +205,27 @@ public abstract class MobileActivity extends MotherActivity {
     protected void restoreRealDensity() {
         DisplayMetrics real = Resources.getSystem().getDisplayMetrics();
         DisplayMetrics dm = getResources().getDisplayMetrics();
-        dm.density = real.density;
-        dm.scaledDensity = real.scaledDensity;
-        dm.densityDpi = real.densityDpi;
+        float scale = tabletUiScale();
+        dm.density = real.density * scale;
+        dm.scaledDensity = real.scaledDensity * scale;
+        dm.densityDpi = Math.round(real.densityDpi * scale);
+        // MotherActivity's cached TV metrics also carry the window size from app start, so a screen
+        // built after a rotation sized its cards for the old orientation.
+        DisplayMetrics window = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getMetrics(window);
+        dm.widthPixels = window.widthPixels;
+        dm.heightPixels = window.heightPixels;
+    }
+
+    /**
+     * The "UI size" setting, applied to the phone screens on tablets (#161): upstream only feeds
+     * it into the TV density, which {@link #restoreRealDensity} throws away, so the setting did
+     * nothing here. Enlarge only: values below 1 would take buttons under the minimum touch size.
+     */
+    private float tabletUiScale() {
+        if (Resources.getSystem().getConfiguration().smallestScreenWidthDp < 600) {
+            return 1f;
+        }
+        return Math.max(1f, MainUIData.instance(this).getUIScale());
     }
 }

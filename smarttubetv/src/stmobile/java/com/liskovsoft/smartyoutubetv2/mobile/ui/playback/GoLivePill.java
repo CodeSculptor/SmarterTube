@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 public class GoLivePill extends View {
     private static final int HEIGHT_DP = 36;
     private static final int PAD_DP = 16;
+    private static final int TOUCH_DP = 48;
 
     private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -46,13 +47,14 @@ public class GoLivePill extends View {
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
         int width = Math.round(mText.measureText(mLabel) + 2 * PAD_DP * mDensity);
-        setMeasuredDimension(width, Math.round(HEIGHT_DP * mDensity));
+        setMeasuredDimension(width, Math.round(TOUCH_DP * mDensity));
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
         float half = mStroke.getStrokeWidth() / 2f;
-        mRect.set(half, half, getWidth() - half, getHeight() - half);
+        float inset = (TOUCH_DP - HEIGHT_DP) / 2f * mDensity;
+        mRect.set(half, inset + half, getWidth() - half, getHeight() - inset - half);
         float radius = mRect.height() / 2f;
         canvas.drawRoundRect(mRect, radius, radius, mFill);
         canvas.drawRoundRect(mRect, radius, radius, mStroke);

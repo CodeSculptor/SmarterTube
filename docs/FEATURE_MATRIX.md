@@ -111,6 +111,9 @@ explicitly re-tested as provisional and confirm against the release checklist be
 | Vertical video full-screen | Works | A normal (non-Shorts) vertical video goes full-screen upright from portrait: the strip and panel drop away and the picture fills the screen, no landscape bars. Button again or Back returns to the strip; rotating the phone ends it. Unknown frame size or a normal video keeps the old landscape behaviour; Shorts unchanged. Test script: [design/vertical-fullscreen-test-script.md](design/vertical-fullscreen-test-script.md). |
 | Tablet portrait | Works | #25 audit on a 1536x2048 sw768dp emulator (API 36): Home rows, side menu, search grid (3 columns), channel page + tabs, settings, portrait player strip + up-next, Shorts (fitted, #30). Light-theme side-menu icons fixed (tinted to the text colour) |
 | Tablet landscape | Works | #25 audit (same emulator): Home rows, side menu (scrolls), search, channel, settings, full-screen player + settings sheet (#29 fixed). Channel grid re-flows to 4 columns on rotation, like Home (fixed) |
+| Tablet text size (#161) | Works | Phone screens follow the system font and display size, and on tablets (600dp and up) the **UI size** setting above 1.0x enlarges their text and buttons. Emulator only |
+| Screen reader (TalkBack) | Partially works | Labelled buttons and states, a focusable video that shows / hides the controls, no auto-hide while TalkBack is on. Not yet tried with TalkBack on a real device; gaps in KNOWN_ISSUES |
+| Touch targets, font scaling, light-theme contrast | Works | 48dp targets except the player seek bar; accent text is darkened on light backgrounds. Emulator only |
 | TV / leanback interface | Not applicable | Phone/tablet product; use upstream SmartTube for TV |
 
 ## Platform

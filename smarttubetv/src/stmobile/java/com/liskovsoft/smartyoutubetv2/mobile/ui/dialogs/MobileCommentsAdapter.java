@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.dialogs;
 
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.TextLinks;
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.TouchTargets;
 import android.graphics.PorterDuff;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -268,6 +269,12 @@ public class MobileCommentsAdapter extends RecyclerView.Adapter<MobileCommentsAd
         };
         h.likeIcon.setOnClickListener(likeListener);
         h.likeCount.setOnClickListener(likeListener);
+        h.likeIcon.setContentDescription(likeListener == null ? null
+                : h.itemView.getContext().getString(R.string.mobile_player_like));
+        h.likeCount.setContentDescription(TextUtils.isEmpty(likeCount) ? null
+                : h.itemView.getContext().getString(R.string.mobile_a11y_like_count, likeCount));
+        h.likeCount.setSelected(item.isLiked());
+        TouchTargets.expand((ViewGroup) h.itemView, h.likeIcon, likeListener == null ? null : h.likeCount);
     }
 
     static class Holder extends RecyclerView.ViewHolder {

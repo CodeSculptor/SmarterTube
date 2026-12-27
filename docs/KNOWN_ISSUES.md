@@ -62,6 +62,23 @@ Reworked for touch ([#26], verified on device — Player, General, Auto Frame Ra
 
 [#26]: https://github.com/CodeSculptor/SmarterTube/issues/26
 
+## Accessibility and tablet text size (next release)
+
+- **Small text on tablets** ([#161]): the system font size is now kept after rotation and in the
+  player, and on tablets **UI size** now enlarges the phone screens too (it used to reach only the
+  player). Values below 1.0x leave the phone screens at normal size, and phones are unaffected.
+- **Narrow video cards after a screen was rebuilt** (rotation, theme change): card widths now
+  follow the current window.
+- **Screen readers:** buttons are labelled, liked / subtitles-on / current-section states are
+  announced, TalkBack can bring the player controls back through the video itself, and the
+  controls no longer hide on a timer while TalkBack is on.
+- Still open:
+  - The player seek bar's touch area is 24dp high, under the 48dp guideline.
+  - The player's bottom sheets don't stop TalkBack moving to what is behind them.
+  - In the Classic player style, faded-out control buttons can still be focused by TalkBack.
+
+[#161]: https://github.com/CodeSculptor/SmarterTube/issues/161
+
 ## Layout / orientation (Gate C audit, [#25])
 
 - Audited for `v0.6.0-beta.1`: phone landscape (player only; other phone screens are
