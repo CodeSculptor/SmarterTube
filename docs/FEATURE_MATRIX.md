@@ -99,7 +99,7 @@ explicitly re-tested as provisional and confirm against the release checklist be
 | Check for updates (phone) | Works | Gate A: scheme-aware, channel + ABI; see UPDATER_COMPATIBILITY.md |
 | Update notice on launch + one-time "What's new" | Works | v0.8.0-beta.1; parsed from the release notes' "What's new" section |
 | Upstream auto-update check on phone | Not applicable | Inert (phone versionCode ≫ upstream); fork uses its own checker |
-| In-app APK install | Not implemented | Update opens the GitHub asset/release URL for manual install |
+| In-app APK install | Partially works | Android 7.1+: the app downloads the APK and opens Android's installer, which the user confirms. Older versions open the download link in the browser |
 | Self-hosted F-Droid repo | Works | GitHub Pages, our own signed APKs; auto-published on release (fdroid/) |
 
 ## Layout & orientation
