@@ -145,6 +145,7 @@
     -->
     <LinearLayout
         android:id="@+id/mobile_shorts_info_bar"
+        android:fitsSystemWindows="false"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:orientation="vertical"
