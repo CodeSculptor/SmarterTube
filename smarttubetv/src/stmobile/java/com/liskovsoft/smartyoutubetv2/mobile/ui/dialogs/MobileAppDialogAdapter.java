@@ -302,6 +302,8 @@ class MobileAppDialogAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+        holder.itemView.setOnLongClickListener(null);
+        holder.itemView.setLongClickable(false);
         Row row = mRows.get(position);
         if (holder instanceof HeaderHolder) {
             bindHeader((HeaderHolder) holder, row);
@@ -490,6 +492,15 @@ class MobileAppDialogAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         }
 
         h.itemView.setOnClickListener(v -> onOptionClicked(row));
+        // Buttons can have a second action, as on TV (e.g. "Not interested": long press gives the
+        // reasons). Cleared for recycled rows at the top of onBindViewHolder.
+        if (row.categoryType == OptionCategory.TYPE_SINGLE_BUTTON) {
+            h.itemView.setOnLongClickListener(v -> {
+                row.item.onLongPress();
+                notifyDataSetChanged();
+                return true;
+            });
+        }
     }
 
     private void onOptionClicked(Row row) {
