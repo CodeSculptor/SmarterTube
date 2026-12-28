@@ -38,6 +38,7 @@ public class SettingsSearchIndexTest {
         @Override public CharSequence getDescription() { return desc; }
         @Override public boolean isSelected() { return selected; }
         @Override public void onSelect(boolean isSelected) { }
+        @Override public void onLongPress() { }
         @Override public Object getData() { return data; }
         @Override public void setRequired(OptionItem... items) { }
         @Override public OptionItem[] getRequired() { return null; }
