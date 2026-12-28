@@ -312,8 +312,8 @@ android {
             // 23764 = v1.0.4+st33.01 (Shorts swipe fixes #153 #158; pop-up on gesture Home swipe #160; Subscriptions views/date #135; opt-in Remote control #154; Send diagnostics #156).
             // 23765 = v1.0.5+st33.05 (saved videos in the main player; 17 phone UI languages; drag to reorder the side menu #137; accessibility and tablet UI size #161; system font size #161).
             // 23766 = v1.0.6+st33.07 (post comments when signed in #140; comment count; blank player from Recents, missing full screen title; upstream 33.06-33.07).
-            versionCode 23765
-            versionName "v1.0.5+st33.05"
+            versionCode 23766
+            versionName "v1.0.6+st33.07"
             // Reproducible builds: override defaultConfig's System.currentTimeMillis() stamp.
             buildConfigField "long", "TIMESTAMP", "0L"
         }
