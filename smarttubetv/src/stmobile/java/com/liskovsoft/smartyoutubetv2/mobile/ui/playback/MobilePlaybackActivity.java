@@ -62,9 +62,11 @@ public class MobilePlaybackActivity extends PlaybackActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // Android killed the app with the player open and is now rebuilding it: there is no
-        // video to show, so leave for Home rather than sit on a blank player.
-        boolean restoredAfterKill = savedInstanceState != null && !sCreatedInProcess;
+        // The app died with the player open and Android is now rebuilding it: there is no video
+        // to show, so leave for Home rather than sit on a blank player. There may be saved state
+        // (killed in the background) or none (force-stopped, updated or crashed, then reopened
+        // from Recents). Only a recreation within a living process can restore from saved state.
+        boolean canRestore = savedInstanceState != null && sCreatedInProcess;
         sCreatedInProcess = true;
         super.onCreate(savedInstanceState);
 
@@ -78,7 +80,7 @@ public class MobilePlaybackActivity extends PlaybackActivity {
         watchSystemBars();
         registerBackCallback();
 
-        if (restoredAfterKill && PlaybackPresenter.instance(this).getVideo() == null) {
+        if (!canRestore && PlaybackPresenter.instance(this).getVideo() == null) {
             finishReally();
         }
     }
