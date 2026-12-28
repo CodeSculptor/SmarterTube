@@ -65,12 +65,41 @@ public class SabrLivePrefetcherTest {
     private static final byte[] RESPONSE = {1, 2, 3, 4, 5};
 
     @Test
+    public void aPrefetchedResponseIsKeptForARetryOnlyUntilTheChunkLoads() throws Exception {
+        SabrManifest manifest = liveManifest(1);
+        DefaultSabrChunkSource source = source(manifest);
+        source.enableLivePrefetch(new RecordingFactory(RESPONSE), null);
+        SabrStream stream = manifest.getSabrStream(C.TRACK_TYPE_AUDIO);
+        MediaChunk seek = firstChunk(source);
+        receive(stream, SEQUENCE + 10);
+        ChunkHolder out = new ChunkHolder();
+        source.getNextChunk(0, 0, Collections.singletonList(seek), out);
+        receive(stream, SEQUENCE + 10, SEQUENCE + 1, 1);
+        source.getNextChunk(0, 0, Arrays.asList(seek, (MediaChunk) out.chunk), out);
+        DataSource loading = loadingDataSource(out.chunk);
+
+        byte[] buffer = new byte[3];
+        assertEquals(RESPONSE.length, loading.open(out.chunk.dataSpec));
+        assertEquals(2, loading.read(buffer, 0, 2));
+        loading.close();
+        assertEquals(3, loading.open(out.chunk.dataSpec.subrange(2)));
+        assertEquals(3, loading.read(buffer, 0, 3));
+        assertArrayEquals(new byte[] {3, 4, 5}, buffer);
+        loading.close();
+
+        source.onChunkLoadCompleted(out.chunk);
+
+        // A completed chunk stays in the queue, but its source no longer holds the response.
+        assertArrayEquals(new byte[0], readAll(loading));
+    }
+
+    @Test
     public void thePlayersRequestGetsTheResponseFetchedAhead() throws Exception {
         RecordingFactory factory = new RecordingFactory(RESPONSE);
         SabrLivePrefetcher prefetcher = new SabrLivePrefetcher(factory, null);
         RecordingDataSource upstream = new RecordingDataSource(new byte[] {9});
 
-        prefetcher.prefetch(ITAG, SEQUENCE, spec(), 1_000);
+        prefetcher.prefetch(ITAG, SEQUENCE, SabrLivePrefetcherTest::spec, 1_000);
         DataSource dataSource = prefetcher.dataSourceFor(ITAG, SEQUENCE, upstream);
 
         assertArrayEquals(RESPONSE, readAll(dataSource));
@@ -83,7 +112,7 @@ public class SabrLivePrefetcherTest {
         SabrLivePrefetcher prefetcher = new SabrLivePrefetcher(new RecordingFactory(null), null);
         RecordingDataSource upstream = new RecordingDataSource(new byte[] {9});
 
-        prefetcher.prefetch(ITAG, SEQUENCE, spec(), 1_000);
+        prefetcher.prefetch(ITAG, SEQUENCE, SabrLivePrefetcherTest::spec, 1_000);
 
         assertArrayEquals(new byte[] {9}, readAll(prefetcher.dataSourceFor(ITAG, SEQUENCE, upstream)));
         assertEquals(1, upstream.opened);
@@ -99,9 +128,11 @@ public class SabrLivePrefetcherTest {
         SabrLivePrefetcher prefetcher = new SabrLivePrefetcher(factory, null);
         RecordingDataSource upstream = new RecordingDataSource(new byte[] {9});
 
-        prefetcher.prefetch(ITAG, SEQUENCE, spec(), 1_000);
+        prefetcher.prefetch(ITAG, SEQUENCE, SabrLivePrefetcherTest::spec, 1_000);
         assertArrayEquals(new byte[] {9}, readAll(prefetcher.dataSourceFor(ITAG, SEQUENCE, upstream)));
-        prefetcher.prefetch(ITAG, SEQUENCE + 1, spec(), 1_000);
+        prefetcher.prefetch(ITAG, SEQUENCE + 1, () -> {
+            throw new AssertionError("Built a request during the burst pause");
+        }, 1_000);
 
         assertEquals(1, upstream.opened);
         assertEquals(1, factory.sources.size());
@@ -123,9 +154,9 @@ public class SabrLivePrefetcherTest {
         RecordingFactory factory = new RecordingFactory(RESPONSE);
         SabrLivePrefetcher prefetcher = new SabrLivePrefetcher(factory, null);
         RecordingDataSource upstream = new RecordingDataSource(new byte[] {9});
-        prefetcher.prefetch(ITAG, SEQUENCE, spec(), 1_000);
-        prefetcher.prefetch(ITAG, SEQUENCE + 1, spec(), 1_000);
-        prefetcher.prefetch(ITAG, SEQUENCE + 2, spec(), 1_000);
+        prefetcher.prefetch(ITAG, SEQUENCE, SabrLivePrefetcherTest::spec, 1_000);
+        prefetcher.prefetch(ITAG, SEQUENCE + 1, SabrLivePrefetcherTest::spec, 1_000);
+        prefetcher.prefetch(ITAG, SEQUENCE + 2, SabrLivePrefetcherTest::spec, 1_000);
 
         assertSame(upstream, prefetcher.dataSourceFor(251, SEQUENCE + 2, upstream));
         assertTrue(prefetcher.dataSourceFor(ITAG, SEQUENCE + 2, upstream) instanceof SabrLivePrefetcher.PrefetchedDataSource);
@@ -245,8 +276,11 @@ public class SabrLivePrefetcherTest {
         }
 
         // The player's next request gets the one asked for ahead, and one more is asked for
+        int previousRequestNumber = manifest.getSabrRequestNumber();
         source.getNextChunk(0, 0, Collections.singletonList(seek), new ChunkHolder());
         assertEquals(4, factory.sources.size());
+        // Only the new prefetch and the player's own fallback need a request body and number.
+        assertEquals(previousRequestNumber + 2, manifest.getSabrRequestNumber());
     }
 
     /**
