@@ -65,7 +65,9 @@ public class CommentsController extends BasePlayerController {
             getPlayer().showControls(false);
         }
 
-        String title = getPlayer() != null && getPlayer().getVideo() != null ? getPlayer().getVideo().getTitleFull() : mTitle;
+        String videoTitle = getPlayer() != null && getPlayer().getVideo() != null ? getPlayer().getVideo().getTitleFull() : null;
+        // A video opened from a link has no title of its own while its formats reload
+        String title = videoTitle != null ? videoTitle : mTitle;
 
         CommentsReceiver commentsReceiver = new AbstractCommentsReceiver(getContext()) {
             @Override
@@ -175,8 +177,10 @@ public class CommentsController extends BasePlayerController {
         AppDialogPresenter appDialogPresenter = getAppDialogPresenter();
 
         if (mCommentCount != null) {
-            title = TextUtils.concat(mCommentCount.replace(" ", Helpers.NON_BREAKING_SPACE),
-                    Helpers.NON_BREAKING_SPACE, Helpers.SPEECH_BALLOON, " ", Video.TERTIARY_TEXT_DELIM, " ", title);
+            CharSequence count = TextUtils.concat(mCommentCount.replace(" ", Helpers.NON_BREAKING_SPACE),
+                    Helpers.NON_BREAKING_SPACE, Helpers.SPEECH_BALLOON);
+            // concat would print a missing title as "null"
+            title = title != null ? TextUtils.concat(count, " ", Video.TERTIARY_TEXT_DELIM, " ", title) : count;
         }
 
         appDialogPresenter.appendCommentsCategory(title, UiOptionItem.from(title, receiver));
