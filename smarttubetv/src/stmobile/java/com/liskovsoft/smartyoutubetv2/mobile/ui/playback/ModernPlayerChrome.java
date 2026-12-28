@@ -365,7 +365,7 @@ final class ModernPlayerChrome {
     }
 
     void bindVideo(Video video) {
-        mTitle.setText(video != null && video.getTitle() != null ? video.getTitle() : "");
+        mTitle.setText(video != null && video.getTitleFull() != null ? video.getTitleFull() : "");
         mChannel.setText(video != null && video.getAuthor() != null ? video.getAuthor() : "");
         // A saved copy has no subtitles, suggestions, comments or account actions
         int online = video != null && video.isLocal ? View.GONE : View.VISIBLE;
