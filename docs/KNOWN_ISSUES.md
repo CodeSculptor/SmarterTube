@@ -259,6 +259,14 @@ Resolved this release:
 [#32]: https://github.com/CodeSculptor/SmarterTube/issues/32
 [#33]: https://github.com/CodeSculptor/SmarterTube/issues/33
 
+## Comment replies and deleting own comments
+
+- Phone comments can be posted at the top level only. Replies need a device-attestation token that
+  the YouTube TV client path can't produce, and a reply request built like a comment silently becomes
+  a top-level comment, so replies are not offered.
+- Deleting your own comment is not offered: no delete action is known on the TV client path. Use
+  YouTube in a browser to delete a comment.
+
 ## Updater notes
 
 - The phone "Check for updates" reads the fork's GitHub releases. Its manifest URL / release

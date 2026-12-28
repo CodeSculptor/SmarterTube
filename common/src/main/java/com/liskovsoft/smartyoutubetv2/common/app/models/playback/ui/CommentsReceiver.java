@@ -19,6 +19,17 @@ public interface CommentsReceiver {
     void onCommentClicked(CommentItem commentItem);
     void onCommentLongClicked(CommentItem commentItem);
     void onFinish(Backup backup);
+    /** Whether the user can post a top-level comment here (signed in, top-level list). */
+    boolean canPost();
+    /** Posts a top-level comment. Never retried automatically; {@code callback} is called once on the main thread. */
+    void onPostComment(String text, PostCallback callback);
+    /** Unsent text, kept while the same video is open so closing the screen doesn't lose it. */
+    String getDraft();
+    void setDraft(String text);
+    interface PostCallback {
+        void onPosted();
+        void onFailed(String message);
+    }
     String getLoadingMessage();
     String getErrorMessage();
 }
