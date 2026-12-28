@@ -235,4 +235,13 @@
     <string name="mobile_a11y_dislike_count">Не нравится, %1$s</string>
     <string name="mobile_a11y_channel">Канал %1$s</string>
     <string name="mobile_offline_delete_playing">Нельзя удалить видео во время воспроизведения</string>
+    <string name="mobile_comment_hint">Добавьте комментарий…</string>
+    <string name="mobile_comment_send">Отправить</string>
+    <string name="mobile_comment_posting">Отправка…</string>
+    <string name="mobile_comment_posted">Комментарий отправлен. YouTube может показать его не сразу или скрыть.</string>
+    <string name="mobile_comment_failed">Не удалось отправить комментарий: %1$s. Текст сохранён.</string>
+    <string name="mobile_comment_failed_generic">Не удалось отправить комментарий. Текст сохранён; нажмите «Отправить», чтобы повторить.</string>
+    <string name="mobile_comment_notice_title">Отправка комментариев</string>
+    <string name="mobile_comment_notice_body">Комментарии отправляются через неофициальный клиент YouTube, поэтому YouTube может фильтровать или скрывать их. Если отправка не удалась, текст сохраняется, а повторных попыток автоматически не будет. Нажмите «Отправить» ещё раз.</string>
+    <string name="mobile_comment_notice_ok">Понятно</string>
 </resources>

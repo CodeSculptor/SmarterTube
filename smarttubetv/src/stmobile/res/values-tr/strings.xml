@@ -233,4 +233,13 @@
     <string name="mobile_a11y_dislike_count">Beğenme, %1$s</string>
     <string name="mobile_a11y_channel">Kanal %1$s</string>
     <string name="mobile_offline_delete_playing">Bir video oynatılırken silinemez</string>
+    <string name="mobile_comment_hint">Yorum ekle…</string>
+    <string name="mobile_comment_send">Paylaş</string>
+    <string name="mobile_comment_posting">Paylaşılıyor…</string>
+    <string name="mobile_comment_posted">Yorum paylaşıldı. YouTube\'un göstermesi biraz sürebilir veya YouTube yorumu gizleyebilir.</string>
+    <string name="mobile_comment_failed">Yorumunuz paylaşılamadı: %1$s. Metniniz korundu.</string>
+    <string name="mobile_comment_failed_generic">Yorumunuz paylaşılamadı. Metniniz korundu; yeniden denemek için Paylaş\'a dokunun.</string>
+    <string name="mobile_comment_notice_title">Yorum paylaşma</string>
+    <string name="mobile_comment_notice_body">Yorumlar resmi olmayan bir YouTube istemcisiyle paylaşılır; bu nedenle YouTube bunları filtreleyebilir veya gizleyebilir. Paylaşım başarısız olursa metniniz korunur ve otomatik olarak yeniden denenmez. Göndermek için tekrar Paylaş\'a dokunun.</string>
+    <string name="mobile_comment_notice_ok">Anladım</string>
 </resources>

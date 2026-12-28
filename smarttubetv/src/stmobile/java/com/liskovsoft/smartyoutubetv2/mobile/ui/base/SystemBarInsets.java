@@ -40,6 +40,11 @@ public final class SystemBarInsets {
     }
 
     public static void apply(Activity activity) {
+        apply(activity, false);
+    }
+
+    /** @param aboveKeyboard also keep the content above the on-screen keyboard while it is open */
+    public static void apply(Activity activity, boolean aboveKeyboard) {
         View content = activity.findViewById(android.R.id.content);
         if (content == null) {
             return;
@@ -59,6 +64,10 @@ public final class SystemBarInsets {
             // ...except a cutout band over the ends of the bars' edges, which hides buttons (#47).
             Insets cutout = CutoutGuard.bands(activity, insets);
             Insets pad = Insets.max(bars, cutout);
+            if (aboveKeyboard) {
+                // The window is laid out edge to edge, so adjustResize alone doesn't shrink it
+                pad = Insets.max(pad, insets.getInsets(WindowInsetsCompat.Type.ime()));
+            }
             v.setPadding(left + pad.left, top + pad.top, right + pad.right, bottom + pad.bottom);
             // Fully consumed, which stops dispatch to the children, as the platform's own fitting
             // does. With Fullscreen mode off, the FitSystemWindows theme sets fitsSystemWindows on

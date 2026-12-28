@@ -232,4 +232,13 @@
     <string name="mobile_a11y_dislike_count">不喜歡，%1$s</string>
     <string name="mobile_a11y_channel">頻道 %1$s</string>
     <string name="mobile_offline_delete_playing">影片播放時無法刪除</string>
+    <string name="mobile_comment_hint">新增留言…</string>
+    <string name="mobile_comment_send">發布</string>
+    <string name="mobile_comment_posting">發布中…</string>
+    <string name="mobile_comment_posted">留言已發布。YouTube 可能需要一點時間才會顯示，也可能會將其隱藏。</string>
+    <string name="mobile_comment_failed">無法發布你的留言：%1$s。已保留你的文字。</string>
+    <string name="mobile_comment_failed_generic">無法發布你的留言。已保留你的文字，請輕觸「發布」再試一次。</string>
+    <string name="mobile_comment_notice_title">發布留言</string>
+    <string name="mobile_comment_notice_body">留言是透過非官方的 YouTube 用戶端發布，因此 YouTube 可能會過濾或隱藏。如果發布失敗，你的文字會保留，且不會自動重試。請再次輕觸「發布」以傳送。</string>
+    <string name="mobile_comment_notice_ok">知道了</string>
 </resources>

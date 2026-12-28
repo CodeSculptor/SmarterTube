@@ -232,4 +232,13 @@
     <string name="mobile_a11y_dislike_count">踩，%1$s</string>
     <string name="mobile_a11y_channel">频道 %1$s</string>
     <string name="mobile_offline_delete_playing">视频播放时无法删除</string>
+    <string name="mobile_comment_hint">添加评论…</string>
+    <string name="mobile_comment_send">发布</string>
+    <string name="mobile_comment_posting">正在发布…</string>
+    <string name="mobile_comment_posted">评论已发布。YouTube 可能需要一点时间才会显示，也可能会将其隐藏。</string>
+    <string name="mobile_comment_failed">无法发布你的评论：%1$s。已保留你的文字。</string>
+    <string name="mobile_comment_failed_generic">无法发布你的评论。已保留你的文字，请点按“发布”重试。</string>
+    <string name="mobile_comment_notice_title">发布评论</string>
+    <string name="mobile_comment_notice_body">评论通过非官方的 YouTube 客户端发布，因此 YouTube 可能会过滤或隐藏。如果发布失败，你的文字会保留，且不会自动重试。请再次点按“发布”以发送。</string>
+    <string name="mobile_comment_notice_ok">知道了</string>
 </resources>

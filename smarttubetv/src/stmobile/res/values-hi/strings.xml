@@ -233,4 +233,13 @@
     <string name="mobile_a11y_dislike_count">नापसंद, %1$s</string>
     <string name="mobile_a11y_channel">चैनल %1$s</string>
     <string name="mobile_offline_delete_playing">चल रहे वीडियो को हटाया नहीं जा सकता</string>
+    <string name="mobile_comment_hint">टिप्पणी जोड़ें…</string>
+    <string name="mobile_comment_send">पोस्ट करें</string>
+    <string name="mobile_comment_posting">पोस्ट हो रही है…</string>
+    <string name="mobile_comment_posted">टिप्पणी पोस्ट हो गई। YouTube को इसे दिखाने में थोड़ा समय लग सकता है, या वह इसे छिपा सकता है।</string>
+    <string name="mobile_comment_failed">आपकी टिप्पणी पोस्ट नहीं हो सकी: %1$s. आपका टेक्स्ट सुरक्षित है।</string>
+    <string name="mobile_comment_failed_generic">आपकी टिप्पणी पोस्ट नहीं हो सकी। आपका टेक्स्ट सुरक्षित है; फिर से कोशिश करने के लिए \'पोस्ट करें\' पर टैप करें।</string>
+    <string name="mobile_comment_notice_title">टिप्पणियाँ पोस्ट करना</string>
+    <string name="mobile_comment_notice_body">टिप्पणियाँ एक अनौपचारिक YouTube क्लाइंट से पोस्ट होती हैं, इसलिए YouTube उन्हें फ़िल्टर कर सकता है या छिपा सकता है। पोस्ट विफल होने पर आपका टेक्स्ट सुरक्षित रहता है और अपने-आप दोबारा कोशिश नहीं होती। भेजने के लिए फिर से \'पोस्ट करें\' पर टैप करें।</string>
+    <string name="mobile_comment_notice_ok">ठीक है</string>
 </resources>

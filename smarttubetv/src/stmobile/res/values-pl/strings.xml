@@ -235,4 +235,13 @@
     <string name="mobile_a11y_dislike_count">Nie podoba mi się, %1$s</string>
     <string name="mobile_a11y_channel">Kanał %1$s</string>
     <string name="mobile_offline_delete_playing">Nie można usunąć filmu podczas odtwarzania</string>
+    <string name="mobile_comment_hint">Dodaj komentarz…</string>
+    <string name="mobile_comment_send">Opublikuj</string>
+    <string name="mobile_comment_posting">Publikowanie…</string>
+    <string name="mobile_comment_posted">Komentarz opublikowany. YouTube może pokazać go po chwili albo go ukryć.</string>
+    <string name="mobile_comment_failed">Nie udało się opublikować komentarza: %1$s. Tekst został zachowany.</string>
+    <string name="mobile_comment_failed_generic">Nie udało się opublikować komentarza. Tekst został zachowany; kliknij Opublikuj, aby spróbować ponownie.</string>
+    <string name="mobile_comment_notice_title">Publikowanie komentarzy</string>
+    <string name="mobile_comment_notice_body">Komentarze są publikowane przez nieoficjalnego klienta YouTube, więc YouTube może je filtrować lub ukrywać. Jeśli publikacja się nie uda, tekst zostanie zachowany i nic nie zostanie ponowione automatycznie. Kliknij ponownie Opublikuj, aby wysłać.</string>
+    <string name="mobile_comment_notice_ok">Rozumiem</string>
 </resources>

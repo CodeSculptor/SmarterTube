@@ -95,8 +95,13 @@ public abstract class MobileActivity extends MotherActivity {
         }
         // After the subclass's setContentView. A no-op unless the OS draws us edge-to-edge (#37).
         if (appliesSystemBarInsets()) {
-            SystemBarInsets.apply(this);
+            SystemBarInsets.apply(this, staysAboveKeyboard());
         }
+    }
+
+    /** Whether the content shrinks to stay above the on-screen keyboard. */
+    protected boolean staysAboveKeyboard() {
+        return false;
     }
 
     /** Whether {@link SystemBarInsets} pads this activity's content clear of the system bars. */

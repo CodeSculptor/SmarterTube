@@ -232,4 +232,13 @@
     <string name="mobile_a11y_dislike_count">低評価、%1$s</string>
     <string name="mobile_a11y_channel">チャンネル %1$s</string>
     <string name="mobile_offline_delete_playing">再生中の動画は削除できません</string>
+    <string name="mobile_comment_hint">コメントを追加…</string>
+    <string name="mobile_comment_send">投稿</string>
+    <string name="mobile_comment_posting">投稿中…</string>
+    <string name="mobile_comment_posted">コメントを投稿しました。YouTube に表示されるまで少し時間がかかるか、非表示にされる場合があります。</string>
+    <string name="mobile_comment_failed">コメントを投稿できませんでした: %1$s。入力した内容は保持されています。</string>
+    <string name="mobile_comment_failed_generic">コメントを投稿できませんでした。入力した内容は保持されています。もう一度試すには「投稿」をタップしてください。</string>
+    <string name="mobile_comment_notice_title">コメントの投稿</string>
+    <string name="mobile_comment_notice_body">コメントは非公式の YouTube クライアントから投稿されるため、YouTube によってフィルタされたり非表示にされたりする場合があります。投稿に失敗しても入力した内容は保持され、自動では再試行されません。送信するにはもう一度「投稿」をタップしてください。</string>
+    <string name="mobile_comment_notice_ok">OK</string>
 </resources>

@@ -233,4 +233,13 @@
     <string name="mobile_a11y_dislike_count">Je n\'aime pas, %1$s</string>
     <string name="mobile_a11y_channel">Chaîne %1$s</string>
     <string name="mobile_offline_delete_playing">Impossible de supprimer une vidéo en cours de lecture</string>
+    <string name="mobile_comment_hint">Ajouter un commentaire…</string>
+    <string name="mobile_comment_send">Publier</string>
+    <string name="mobile_comment_posting">Publication…</string>
+    <string name="mobile_comment_posted">Commentaire publié. YouTube peut mettre un moment à l’afficher, ou le masquer.</string>
+    <string name="mobile_comment_failed">Impossible de publier votre commentaire : %1$s. Votre texte est conservé.</string>
+    <string name="mobile_comment_failed_generic">Impossible de publier votre commentaire. Votre texte est conservé ; appuyez sur Publier pour réessayer.</string>
+    <string name="mobile_comment_notice_title">Publier des commentaires</string>
+    <string name="mobile_comment_notice_body">Les commentaires sont publiés via un client YouTube non officiel ; YouTube peut donc les filtrer ou les masquer. En cas d’échec, votre texte est conservé et aucune nouvelle tentative n’est faite automatiquement. Appuyez de nouveau sur Publier pour envoyer.</string>
+    <string name="mobile_comment_notice_ok">Compris</string>
 </resources>

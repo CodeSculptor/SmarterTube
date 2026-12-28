@@ -233,4 +233,13 @@
     <string name="mobile_a11y_dislike_count">Mag ich nicht, %1$s</string>
     <string name="mobile_a11y_channel">Kanal %1$s</string>
     <string name="mobile_offline_delete_playing">Ein Video kann nicht während der Wiedergabe gelöscht werden</string>
+    <string name="mobile_comment_hint">Kommentar hinzufügen…</string>
+    <string name="mobile_comment_send">Posten</string>
+    <string name="mobile_comment_posting">Wird gepostet…</string>
+    <string name="mobile_comment_posted">Kommentar gepostet. Es kann einen Moment dauern, bis YouTube ihn anzeigt, oder YouTube blendet ihn aus.</string>
+    <string name="mobile_comment_failed">Dein Kommentar konnte nicht gepostet werden: %1$s. Dein Text bleibt erhalten.</string>
+    <string name="mobile_comment_failed_generic">Dein Kommentar konnte nicht gepostet werden. Dein Text bleibt erhalten; tippe auf „Posten“, um es erneut zu versuchen.</string>
+    <string name="mobile_comment_notice_title">Kommentare posten</string>
+    <string name="mobile_comment_notice_body">Kommentare werden über einen inoffiziellen YouTube-Client gepostet, daher kann YouTube sie filtern oder ausblenden. Schlägt das Posten fehl, bleibt dein Text erhalten und es wird nichts automatisch wiederholt. Tippe zum Senden erneut auf „Posten“.</string>
+    <string name="mobile_comment_notice_ok">Verstanden</string>
 </resources>

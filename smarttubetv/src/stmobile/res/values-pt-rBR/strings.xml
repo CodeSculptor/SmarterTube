@@ -233,4 +233,13 @@
     <string name="mobile_a11y_dislike_count">Não gostei, %1$s</string>
     <string name="mobile_a11y_channel">Canal %1$s</string>
     <string name="mobile_offline_delete_playing">Não é possível excluir um vídeo durante a reprodução</string>
+    <string name="mobile_comment_hint">Adicione um comentário…</string>
+    <string name="mobile_comment_send">Publicar</string>
+    <string name="mobile_comment_posting">Publicando…</string>
+    <string name="mobile_comment_posted">Comentário publicado. O YouTube pode demorar um pouco para mostrá-lo ou pode ocultá-lo.</string>
+    <string name="mobile_comment_failed">Não foi possível publicar seu comentário: %1$s. Seu texto foi mantido.</string>
+    <string name="mobile_comment_failed_generic">Não foi possível publicar seu comentário. Seu texto foi mantido; toque em Publicar para tentar de novo.</string>
+    <string name="mobile_comment_notice_title">Publicar comentários</string>
+    <string name="mobile_comment_notice_body">Os comentários são publicados por um cliente não oficial do YouTube, então o YouTube pode filtrá-los ou ocultá-los. Se a publicação falhar, seu texto é mantido e nada é repetido automaticamente. Toque em Publicar novamente para enviar.</string>
+    <string name="mobile_comment_notice_ok">Entendi</string>
 </resources>

@@ -237,4 +237,13 @@
     <string name="mobile_a11y_dislike_count">لم يعجبني، %1$s</string>
     <string name="mobile_a11y_channel">القناة %1$s</string>
     <string name="mobile_offline_delete_playing">لا يمكن حذف فيديو أثناء تشغيله</string>
+    <string name="mobile_comment_hint">أضف تعليقًا…</string>
+    <string name="mobile_comment_send">نشر</string>
+    <string name="mobile_comment_posting">جارٍ النشر…</string>
+    <string name="mobile_comment_posted">تم نشر التعليق. قد يستغرق YouTube بعض الوقت لعرضه، أو قد يخفيه.</string>
+    <string name="mobile_comment_failed">تعذّر نشر تعليقك: %1$s. تم الاحتفاظ بالنص.</string>
+    <string name="mobile_comment_failed_generic">تعذّر نشر تعليقك. تم الاحتفاظ بالنص؛ انقر على «نشر» للمحاولة مجددًا.</string>
+    <string name="mobile_comment_notice_title">نشر التعليقات</string>
+    <string name="mobile_comment_notice_body">تُنشر التعليقات عبر تطبيق YouTube غير رسمي، لذا قد يقوم YouTube بتصفيتها أو إخفائها. إذا فشل النشر، يُحتفظ بالنص ولا تُعاد المحاولة تلقائيًا. انقر على «نشر» مرة أخرى للإرسال.</string>
+    <string name="mobile_comment_notice_ok">حسنًا</string>
 </resources>

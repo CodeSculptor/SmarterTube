@@ -235,4 +235,13 @@
     <string name="mobile_a11y_dislike_count">Не подобається, %1$s</string>
     <string name="mobile_a11y_channel">Канал %1$s</string>
     <string name="mobile_offline_delete_playing">Не можна видалити відео під час відтворення</string>
+    <string name="mobile_comment_hint">Додайте коментар…</string>
+    <string name="mobile_comment_send">Опублікувати</string>
+    <string name="mobile_comment_posting">Публікація…</string>
+    <string name="mobile_comment_posted">Коментар опубліковано. YouTube може показати його не відразу або приховати.</string>
+    <string name="mobile_comment_failed">Не вдалося опублікувати коментар: %1$s. Текст збережено.</string>
+    <string name="mobile_comment_failed_generic">Не вдалося опублікувати коментар. Текст збережено; натисніть «Опублікувати», щоб спробувати ще раз.</string>
+    <string name="mobile_comment_notice_title">Публікація коментарів</string>
+    <string name="mobile_comment_notice_body">Коментарі публікуються через неофіційний клієнт YouTube, тому YouTube може фільтрувати або приховувати їх. Якщо публікація не вдалася, текст зберігається, а автоматичних повторних спроб не буде. Натисніть «Опублікувати» ще раз, щоб надіслати.</string>
+    <string name="mobile_comment_notice_ok">Зрозуміло</string>
 </resources>

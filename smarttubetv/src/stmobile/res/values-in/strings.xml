@@ -232,4 +232,13 @@
     <string name="mobile_a11y_dislike_count">Tidak suka, %1$s</string>
     <string name="mobile_a11y_channel">Channel %1$s</string>
     <string name="mobile_offline_delete_playing">Video tidak dapat dihapus saat sedang diputar</string>
+    <string name="mobile_comment_hint">Tambahkan komentar…</string>
+    <string name="mobile_comment_send">Posting</string>
+    <string name="mobile_comment_posting">Memposting…</string>
+    <string name="mobile_comment_posted">Komentar diposting. YouTube mungkin perlu waktu untuk menampilkannya, atau mungkin menyembunyikannya.</string>
+    <string name="mobile_comment_failed">Tidak dapat memposting komentar: %1$s. Teks Anda disimpan.</string>
+    <string name="mobile_comment_failed_generic">Tidak dapat memposting komentar. Teks Anda disimpan; ketuk Posting untuk mencoba lagi.</string>
+    <string name="mobile_comment_notice_title">Memposting komentar</string>
+    <string name="mobile_comment_notice_body">Komentar diposting melalui klien YouTube tidak resmi, jadi YouTube mungkin memfilter atau menyembunyikannya. Jika gagal, teks Anda disimpan dan tidak ada percobaan ulang otomatis. Ketuk Posting lagi untuk mengirim.</string>
+    <string name="mobile_comment_notice_ok">Mengerti</string>
 </resources>

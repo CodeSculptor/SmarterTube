@@ -233,4 +233,13 @@
     <string name="mobile_a11y_dislike_count">Niet leuk, %1$s</string>
     <string name="mobile_a11y_channel">Kanaal %1$s</string>
     <string name="mobile_offline_delete_playing">Je kunt een video niet verwijderen terwijl die wordt afgespeeld</string>
+    <string name="mobile_comment_hint">Reactie toevoegen…</string>
+    <string name="mobile_comment_send">Plaatsen</string>
+    <string name="mobile_comment_posting">Bezig met plaatsen…</string>
+    <string name="mobile_comment_posted">Reactie geplaatst. Het kan even duren voordat YouTube deze toont, of YouTube verbergt deze.</string>
+    <string name="mobile_comment_failed">Je reactie kan niet worden geplaatst: %1$s. Je tekst is bewaard.</string>
+    <string name="mobile_comment_failed_generic">Je reactie kan niet worden geplaatst. Je tekst is bewaard; tik op Plaatsen om het opnieuw te proberen.</string>
+    <string name="mobile_comment_notice_title">Reacties plaatsen</string>
+    <string name="mobile_comment_notice_body">Reacties worden geplaatst via een onofficiële YouTube-client, dus YouTube kan ze filteren of verbergen. Als het plaatsen mislukt, blijft je tekst bewaard en wordt er niets automatisch opnieuw geprobeerd. Tik nogmaals op Plaatsen om te verzenden.</string>
+    <string name="mobile_comment_notice_ok">Begrepen</string>
 </resources>
