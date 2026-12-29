@@ -60,6 +60,9 @@ public final class MiniPlayerBar {
             return null;
         }
         View screen = content.getChildAt(0);
+        // Removing a view clears its focus. Search has already focused its field by now, and without
+        // it the keyboard does not open.
+        View focused = screen.findFocus();
         content.removeView(screen);
 
         LinearLayout column = new LinearLayout(activity);
@@ -70,6 +73,9 @@ public final class MiniPlayerBar {
         column.addView(bar);
         content.addView(column, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (focused != null) {
+            focused.requestFocus();
+        }
         return new MiniPlayerBar(activity, bar);
     }
 
