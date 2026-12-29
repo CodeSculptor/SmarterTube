@@ -102,6 +102,16 @@ public class VideoCardAdapter extends RecyclerView.Adapter<VideoCardAdapter.View
         return STYLE_VIDEO;
     }
 
+    /**
+     * A card that stands for a channel, so its picture is a square avatar and not a 16:9 thumbnail.
+     * {@link Video#isChannel()} alone misses the Channels section, whose items carry no channel id
+     * and are only recognisable by having nested uploads.
+     */
+    static boolean isChannelCard(Video video) {
+        return video.videoId == null && video.playlistId == null && !video.isPlaylistAsChannel()
+                && (video.isChannel() || video.hasNestedItems());
+    }
+
     private static int thumbHeight(int style, int cardWidth) {
         return style == STYLE_SHORT ? cardWidth * 16 / 9 : cardWidth * 9 / 16;
     }
@@ -243,6 +253,10 @@ public class VideoCardAdapter extends RecyclerView.Adapter<VideoCardAdapter.View
 
         bindWatchedBar(holder.progress, holder.duration, video);
 
+        // Show a channel's square picture whole instead of cropping it to 16:9 (#171). Set on every
+        // bind (cards are recycled) and before Glide, which picks its transform from the scale type.
+        holder.thumb.setScaleType(isChannelCard(video)
+                ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
         Glide.with(holder.itemView.getContext())
                 .load(video.getCardImageUrl())
                 .into(holder.thumb);
