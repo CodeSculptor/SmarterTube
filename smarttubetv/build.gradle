@@ -312,6 +312,7 @@ android {
             // 23764 = v1.0.4+st33.01 (Shorts swipe fixes #153 #158; pop-up on gesture Home swipe #160; Subscriptions views/date #135; opt-in Remote control #154; Send diagnostics #156).
             // 23765 = v1.0.5+st33.05 (saved videos in the main player; 17 phone UI languages; drag to reorder the side menu #137; accessibility and tablet UI size #161; system font size #161).
             // 23766 = v1.0.6+st33.07 (post comments when signed in #140; comment count; blank player from Recents, missing full screen title; upstream 33.06-33.07).
+            // 23767 = v1.0.7+st33.07 (subscription import without file access; share sheet #176, player settings #179, pop-up close #180, cutout centring #177, link after update #184, mini-player close #186; upstream fixes after 33.07).
             versionCode 23766
             versionName "v1.0.6+st33.07"
             // Reproducible builds: override defaultConfig's System.currentTimeMillis() stamp.
