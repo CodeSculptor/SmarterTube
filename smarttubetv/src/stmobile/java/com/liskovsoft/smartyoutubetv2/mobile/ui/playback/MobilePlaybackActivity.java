@@ -356,21 +356,25 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     }
 
     private boolean mFinishingForReal;
+    private boolean mPipDismissed;
 
     /**
-     * Closing the player (Back with the mini-player off, bar close, PiP dismiss): the base class
+     * Closing the player (Back with the mini-player off, bar close): the base class
      * relaunches the "parent view" from this activity. This task only holds the player, so that
      * launch would land the parent inside it. When a browse task exists, suppress the launch (see
      * {@link #startActivity}) and bring that task forward instead.
+     *
+     * <p>Closing the pop-up window is different (#180): the person has put the app away, so nothing
+     * may be launched or brought forward, with or without a browse task.
      */
     @Override
     public void finishReally() {
         com.liskovsoft.smartyoutubetv2.mobile.diag.DiagLog.event("player", "finishReally via " + com.liskovsoft.smartyoutubetv2.mobile.diag.DiagLog.callers(6));
         Log.d(TAG_MINI, "finishReally(): browseTask=" + MiniPlayerTasks.hasBrowseTask(this));
         MiniPlayerState.setMinimised(false);
-        mFinishingForReal = MiniPlayerTasks.hasBrowseTask(this);
+        mFinishingForReal = mPipDismissed || MiniPlayerTasks.hasBrowseTask(this);
         super.finishReally();
-        if (mFinishingForReal) {
+        if (mFinishingForReal && !mPipDismissed) {
             MiniPlayerTasks.bringBrowseForward(this);
         }
     }
@@ -417,7 +421,8 @@ public class MobilePlaybackActivity extends PlaybackActivity {
      * dismissing the window delivers {@code onPictureInPictureModeChanged(false)} while the activity
      * is only CREATED (stopped, not returning to the foreground); expanding PIP back to fullscreen
      * delivers it at STARTED/RESUMED. So on the dismiss case we unblock the engine and finish for
-     * real ({@link #finishReally()} releases the now-unblocked player and tears the activity down).
+     * real ({@link #finishReally()} releases the now-unblocked player and tears the activity down,
+     * leaving the rest of the app where it is, in the background).
      * Screen-off / Home background audio in {@code BACKGROUND_MODE_SOUND} never enters PIP, so this
      * path doesn't touch it.
      */
@@ -430,6 +435,10 @@ public class MobilePlaybackActivity extends PlaybackActivity {
             if (mMobileFragment != null) {
                 mMobileFragment.blockEngine(false);
             }
+            mPipDismissed = true;
+            // The base close pops the top of the screen stack, and the player left it on the way
+            // into PiP. Put it back so the screen under it is still where the app reopens.
+            getViewManager().addTop(this);
             finishReally();
         }
     }
