@@ -226,9 +226,19 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
     public void onDestroy() {
         super.onDestroy();
         MediaServiceManager.instance().removeAccountListener(this);
-        if (mPresenter != null) {
+        if (mPresenter != null && !isReplaced()) {
             mPresenter.onViewDestroyed();
         }
+    }
+
+    /**
+     * Android may start a second Home before the first one is destroyed, e.g. when the app is opened
+     * just as Android restarts it after an update. The presenter is shared, so the old one must not
+     * cancel what the new one is loading (#187).
+     */
+    private boolean isReplaced() {
+        BrowseView current = mPresenter.getView();
+        return current != null && current != this;
     }
 
     @Override

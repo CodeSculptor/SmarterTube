@@ -78,6 +78,7 @@ public final class LaunchUpdateNotices {
                     }
                     prefs.edit().putLong(KEY_LAST_CHECK_MS, System.currentTimeMillis()).apply();
                     if (activity.isFinishing() || activity.isDestroyed()) {
+                        sRanThisProcess = false; // closed too soon: let the next Home ask (#187)
                         return; // the popup stays owed
                     }
                     boolean hasUpdate = result.status == MobileUpdateChecker.Status.UPDATE_AVAILABLE
@@ -87,10 +88,15 @@ public final class LaunchUpdateNotices {
                             : done;
 
                     if (whatsNewOwed) {
-                        prefs.edit().putString(KEY_LAST_SEEN_VERSION, current).apply();
-                        if (showWhatsNew(activity, result.installedRelease, updateNotice)) {
+                        // Recorded on dismiss, so a dialog lost with its screen is offered again (#187).
+                        Runnable seen = () -> prefs.edit().putString(KEY_LAST_SEEN_VERSION, current).apply();
+                        if (showWhatsNew(activity, result.installedRelease, () -> {
+                            seen.run();
+                            updateNotice.run();
+                        })) {
                             return; // the update notice follows the dialog
                         }
+                        seen.run(); // nothing to show for this version
                     }
                     updateNotice.run();
                 });
