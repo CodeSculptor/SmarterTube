@@ -386,9 +386,23 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private void releasePlayer() {
         if (mPlayer != null) {
             Log.d(TAG, "releasePlayer: Start releasing player engine...");
-            mPlaybackPresenter.onEngineReleased();
+            if (isReplaced()) {
+                // The controllers are shared: they already serve the new player (#184)
+                Log.d(TAG, "releasePlayer: Another player has taken over. Keeping its requests.");
+            } else {
+                mPlaybackPresenter.onEngineReleased();
+            }
             destroyPlayerObjects();
         }
+    }
+
+    /**
+     * Android may start a second player before the first one is destroyed, e.g. when a link is opened
+     * after an update while the old player is still in Recents. The old one is then stopped last.
+     */
+    private boolean isReplaced() {
+        PlaybackView current = mPlaybackPresenter.getPlayer();
+        return current instanceof PlaybackFragment && current != this;
     }
 
     private void initializePlayer() {
