@@ -813,7 +813,16 @@ final class ModernPlayerChrome {
                     return;
                 }
                 VideoPlayerGlue glue = mHost.glue();
-                if (glue != null) glue.onActionClicked(action);
+                if (glue == null) {
+                    return;
+                }
+                // A settings row opens its list of choices (#179). On the TV button these two
+                // toggle or cycle on a short press, which here only closed the sheet.
+                if (action.getId() == R.id.action_video_speed || action.getId() == R.id.action_repeat) {
+                    glue.onActionLongClicked(action);
+                    return;
+                }
+                glue.onActionClicked(action);
             });
             holder.itemView.setOnLongClickListener(v -> {
                 closeSheet();
