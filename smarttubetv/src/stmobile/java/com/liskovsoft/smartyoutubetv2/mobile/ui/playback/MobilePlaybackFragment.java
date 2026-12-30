@@ -1793,6 +1793,14 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
             mCutoutBands = CutoutGuard.bands(activity, insets);
             mStatusBarTop = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
             v.post(this::applyCutoutPadding);
+            if (isEdgeToEdgeVideo()) {
+                // Stop here: any inset passed on replaces the padding of every view below.
+                View video = getView();
+                if (video != null) {
+                    video.setPadding(0, 0, 0, 0);
+                }
+                return WindowInsetsCompat.CONSUMED;
+            }
             if (!isBelowStatusBar()) {
                 return insets; // pass through untouched: the player's own views lay out as before
             }
@@ -1863,6 +1871,17 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
     private boolean isBelowStatusBar() {
         return isAdded()
                 && getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT
+                && !GeneralData.instance(getContext()).isFullscreenModeEnabled();
+    }
+
+    /**
+     * The video fills the screen with Fullscreen mode off (#148). That mode's theme makes every view
+     * inset itself, which would push the video sideways by the size of the camera hole, and make the
+     * controls jump whenever the bars peek (#177). With the mode on, no view does.
+     */
+    private boolean isEdgeToEdgeVideo() {
+        return isAdded() && getActivity() instanceof MobilePlaybackActivity
+                && ((MobilePlaybackActivity) getActivity()).videoFillsScreen()
                 && !GeneralData.instance(getContext()).isFullscreenModeEnabled();
     }
 

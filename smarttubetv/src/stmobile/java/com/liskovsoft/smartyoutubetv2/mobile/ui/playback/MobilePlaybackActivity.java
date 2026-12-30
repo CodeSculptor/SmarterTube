@@ -604,7 +604,7 @@ public class MobilePlaybackActivity extends PlaybackActivity {
      * Landscape or upright full screen: the bars hide then even with Fullscreen mode off (#148).
      * Not in split screen, where a "landscape" window can be the top half of an upright phone.
      */
-    private boolean videoFillsScreen() {
+    boolean videoFillsScreen() {
         if (Build.VERSION.SDK_INT >= 24 && isInMultiWindowMode()) {
             return false;
         }
