@@ -153,7 +153,7 @@ If the hash matches the one GitHub shows for that asset, the file is intact.
 - Modern seek bar: preview frames while dragging, SponsorBlock segments and chapter marks on the bar, and the current chapter next to the time
 - Chapters strip at the top of the up-next list (portrait panel and landscape "More videos"); tap a chapter to jump to it
 - Swipe gestures in the landscape player: up/down on the right for volume, on the left for brightness (Settings > Swipe gestures)
-- Portrait player: video on top, with channel row, like/dislike, up-next list, in-panel comments (read-only) and a bottom bar with Save to playlist
+- Portrait player: video on top, with channel row, like/dislike, up-next list, in-panel comments and a bottom bar with Save to playlist
 - Rotate for full-screen landscape playback, or use the full-screen button
 - Settings sheets (speed, quality, captions…) open as a bottom sheet over the video
 - Shorts player: swipe up/down for the next Short, tap to pause, side rail with like/dislike/comments/channel, seek bar; fitted with side bars on tablets and foldables
@@ -198,7 +198,7 @@ The core flows (Home, Search, channels, playback, Shorts, Settings, sign-in) wor
 
 Specific gaps:
 
-- **Comments are read-only** — you can read comments in the player, but posting needs YouTube sign-in work that isn't done yet.
+- **You can post comments but not reply to or delete them**: sign in to get the comment box. YouTube may filter or hide comments.
 - **No YouTube notification inbox** — YouTube's own inbox isn't available to this client; the Notifications tab lists new uploads from your subscriptions instead.
 - **Updates need your OK**: the app downloads the new release (Android 7.1+) but Android asks you to confirm the install. Obtainium or F-Droid can manage updates for you.
 - **No seeking from the lock screen** — background audio has lock-screen media controls, but they can't seek within the video.
