@@ -60,7 +60,7 @@ final class MobileShareDialog {
 
     private static void share(Context context, Uri url) {
         Log.d(TAG, "Sharing %s", url);
-        Utils.showMultiChooser(context, url);
+        Utils.shareLink(context, url);
     }
 
     private static String format(int totalSec) {

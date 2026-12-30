@@ -153,7 +153,7 @@ public class Utils {
 
     public static void displayShareVideoDialog(Context context, String videoId, int posSec) {
         Uri videoUrl = convertToFullVideoUrl(videoId, posSec);
-        showMultiChooser(context, videoUrl);
+        shareLink(context, videoUrl);
     }
 
     public static void displayShareEmbedVideoDialog(Context context, String videoId) {
@@ -162,17 +162,17 @@ public class Utils {
 
     public static void displayShareEmbedVideoDialog(Context context, String videoId, int posSec) {
         Uri videoUrl = convertToEmbedVideoUrl(videoId, posSec);
-        showMultiChooser(context, videoUrl);
+        shareLink(context, videoUrl);
     }
 
     public static void displayShareChannelDialog(Context context, String channelId) {
         Uri channelUrl = convertToFullChannelUrl(channelId);
-        showMultiChooser(context, channelUrl);
+        shareLink(context, channelUrl);
     }
 
     public static void displaySharePlaylistDialog(Context context, String playlistId) {
         Uri playlistUrl = convertToPlaylistUrl(playlistId);
-        showMultiChooser(context, playlistUrl);
+        shareLink(context, playlistUrl);
     }
 
     public static void openUrlInternally(Context context, Uri url) {
@@ -187,6 +187,31 @@ public class Utils {
         } else {
             // Fallback to the chooser dialog
             showMultiChooser(context, url);
+        }
+    }
+
+    /** MOD (phone): builds the chooser for sharing a link; see {@link #shareLink}. */
+    public interface ShareIntentFactory {
+        Intent create(Context context, Uri url);
+    }
+
+    private static ShareIntentFactory sShareIntentFactory;
+
+    public static void setShareIntentFactory(ShareIntentFactory factory) {
+        sShareIntentFactory = factory;
+    }
+
+    /** MOD (phone): a "Share" action. Unset (TV, upstream) = the same chooser as before. */
+    public static void shareLink(Context context, Uri url) {
+        if (sShareIntentFactory == null) {
+            showMultiChooser(context, url);
+            return;
+        }
+
+        try {
+            context.startActivity(sShareIntentFactory.create(context, url));
+        } catch (ActivityNotFoundException e) {
+            Log.e(TAG, "Chooser intent not found", e);
         }
     }
 
