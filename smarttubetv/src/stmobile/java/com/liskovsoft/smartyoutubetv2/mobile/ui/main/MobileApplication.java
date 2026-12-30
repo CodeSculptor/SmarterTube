@@ -25,6 +25,8 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.ShareSheet;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.browse.MobileBrowseActivity;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.channel.MobileChannelActivity;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.channeluploads.MobileChannelUploadsActivity;
@@ -143,6 +145,10 @@ public class MobileApplication extends MainApplication {
                 }
             }
         });
+        // Share opens the system share sheet, with its Copy button (#176). Upstream's TV chooser is
+        // built around opening the link instead; that stays available as an extra entry.
+        Utils.setShareIntentFactory(ShareSheet::create);
+
         ViewManager.instance(this).setForegroundActivityProvider(() -> {
             Activity a = mForeground != null ? mForeground.get() : null;
             if (a == null || a.isFinishing()) {
