@@ -13,6 +13,7 @@ import com.google.android.exoplayer2.upstream.TransferListener;
 import com.google.android.exoplayer2.util.Log;
 
 import java.io.ByteArrayOutputStream;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.util.Collections;
@@ -21,7 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executor;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -69,7 +71,7 @@ final class SabrLivePrefetcher {
      */
     private static final long WAIT_MS = 10_000;
     private static final int READ_BUFFER_BYTES = 32 * 1024;
-    private static final Executor sExecutor = createExecutor();
+    private static final ExecutorService sExecutor = createExecutor();
     private final DataSource.Factory dataSourceFactory;
     @Nullable private final TransferListener transferListener;
     /**
@@ -81,7 +83,7 @@ final class SabrLivePrefetcher {
     /**
      * Nothing is asked for ahead before (elapsed realtime), see BURST_PAUSE_MS
      */
-    private volatile long pausedUntilMs;
+    private long pausedUntilMs;
 
     SabrLivePrefetcher(DataSource.Factory dataSourceFactory, @Nullable TransferListener transferListener) {
         this.dataSourceFactory = dataSourceFactory;
@@ -109,6 +111,8 @@ final class SabrLivePrefetcher {
 
             if (entry.getKey() == sequenceNumber) {
                 fetch = entry.getValue();
+            } else {
+                entry.getValue().task.cancel(true);
             }
 
             it.remove();
@@ -156,9 +160,15 @@ final class SabrLivePrefetcher {
         }
 
         Fetch fetch = new Fetch(sequenceNumber);
+        fetch.task = sExecutor.submit(() -> fetch.load(dataSource, dataSpec, maxBytes, () -> pauseAfterBurst(fetch)));
         fetches.put(sequenceNumber, fetch);
-        sExecutor.execute(() -> fetch.load(dataSource, dataSpec, maxBytes,
-                () -> pausedUntilMs = SystemClock.elapsedRealtime() + BURST_PAUSE_MS));
+    }
+
+    private synchronized void pauseAfterBurst(Fetch fetch) {
+        // A discarded request can still finish opening after a seek or format change.
+        if (!fetch.task.isCancelled()) {
+            pausedUntilMs = SystemClock.elapsedRealtime() + BURST_PAUSE_MS;
+        }
     }
 
     /**
@@ -178,12 +188,15 @@ final class SabrLivePrefetcher {
      * A seek or another format: what's asked for ahead won't be read
      */
     synchronized void clear() {
+        for (Fetch fetch : fetches.values()) {
+            fetch.task.cancel(true);
+        }
         fetches.clear();
         loading = null;
         itag = -1;
     }
 
-    private static Executor createExecutor() {
+    private static ExecutorService createExecutor() {
         AtomicInteger count = new AtomicInteger();
         ThreadPoolExecutor executor = new ThreadPoolExecutor(
                 PREFETCH_COUNT * 2, PREFETCH_COUNT * 2, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), runnable -> {
@@ -201,9 +214,46 @@ final class SabrLivePrefetcher {
     @VisibleForTesting
     static final class Fetch {
         final long sequenceNumber;
+        private Future<?> task; // only accessed under the prefetcher lock
         private final CountDownLatch done = new CountDownLatch(1);
         @Nullable private volatile byte[] data;
         @Nullable private volatile IOException error;
+
+        // A known length lets us fill the array the player will read. Null means a burst.
+        @Nullable
+        private static byte[] readResponse(DataSource source, long length, int maxBytes) throws IOException {
+            if (length > maxBytes) {
+                return null;
+            }
+
+            if (length != C.LENGTH_UNSET) {
+                byte[] response = new byte[(int) length];
+                int position = 0;
+                while (position < response.length) {
+                    int read = source.read(response, position, response.length - position);
+                    if (read == C.RESULT_END_OF_INPUT) {
+                        throw new EOFException("Incomplete live segment");
+                    }
+                    position += read;
+                }
+                return response;
+            }
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[READ_BUFFER_BYTES];
+            while (true) {
+                // One byte beyond the limit tells a burst from a response that just fits.
+                int remaining = maxBytes - out.size();
+                int read = source.read(buffer, 0, Math.min(buffer.length, remaining + 1));
+                if (read == C.RESULT_END_OF_INPUT) {
+                    return out.toByteArray();
+                }
+                if (read > remaining) {
+                    return null;
+                }
+                out.write(buffer, 0, read);
+            }
+        }
 
         Fetch(long sequenceNumber) {
             this.sequenceNumber = sequenceNumber;
@@ -216,22 +266,14 @@ final class SabrLivePrefetcher {
             long startMs = SystemClock.elapsedRealtime();
 
             try {
-                dataSource.open(dataSpec);
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                byte[] buffer = new byte[READ_BUFFER_BYTES];
-                int read;
-
-                while ((read = dataSource.read(buffer, 0, buffer.length)) != C.RESULT_END_OF_INPUT) {
-                    out.write(buffer, 0, read);
-
-                    if (out.size() > maxBytes) {
-                        onBurst.run();
-                        throw new IOException("A burst: over " + maxBytes + " bytes");
-                    }
+                long length = dataSource.open(dataSpec);
+                data = readResponse(dataSource, length, maxBytes);
+                if (data == null) {
+                    onBurst.run();
+                    throw new IOException("A burst: over " + maxBytes + " bytes");
                 }
 
-                data = out.toByteArray();
-                Log.d(TAG, "Segment " + sequenceNumber + ": " + out.size() + " bytes in "
+                Log.d(TAG, "Segment " + sequenceNumber + ": " + data.length + " bytes in "
                         + (SystemClock.elapsedRealtime() - startMs) + " ms");
             } catch (IOException | RuntimeException e) {
                 error = e instanceof IOException ? (IOException) e : new IOException(e);
