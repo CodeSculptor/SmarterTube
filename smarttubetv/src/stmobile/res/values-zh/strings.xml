@@ -49,6 +49,9 @@
     <string name="mobile_update_details_title">有可用更新：%1$s</string>
     <string name="mobile_update_details_no_notes">有新版本的 SmarterTube。</string>
     <string name="mobile_update_later">稍后</string>
+    <string name="mobile_android_installs_title">Android 正在更改应用安装方式</string>
+    <string name="mobile_android_installs_message">Android 正在更改 Play 商店以外应用的安装方式。2027 年的某个时候，您的手机可能会拒绝安装 SmarterTube 更新，直到您开启一项设置，而解锁该设置需要一天时间。现在就可以按以下方法开启。</string>
+    <string name="mobile_android_installs_how">查看方法</string>
     <string name="mobile_settings_search_hint">搜索设置</string>
     <string name="mobile_settings_search_none">没有匹配的设置</string>
     <string name="mobile_settings_search_clear">清除搜索</string>

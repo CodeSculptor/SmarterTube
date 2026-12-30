@@ -49,6 +49,9 @@
     <string name="mobile_update_details_title">अपडेट उपलब्ध है: %1$s</string>
     <string name="mobile_update_details_no_notes">SmarterTube का नया वर्शन उपलब्ध है।</string>
     <string name="mobile_update_later">बाद में</string>
+    <string name="mobile_android_installs_title">Android में ऐप इंस्टॉल करने का तरीका बदल रहा है</string>
+    <string name="mobile_android_installs_message">Android, Play Store के बाहर के ऐप इंस्टॉल करने का तरीका बदल रहा है। 2027 में किसी समय आपका फ़ोन SmarterTube के अपडेट तब तक रोक सकता है, जब तक आप एक सेटिंग चालू नहीं करते, जिसे अनलॉक होने में एक दिन लगता है। इसे अभी करने का तरीका देखें।</string>
+    <string name="mobile_android_installs_how">तरीका देखें</string>
     <string name="mobile_settings_search_hint">सेटिंग खोजें</string>
     <string name="mobile_settings_search_none">कोई सेटिंग नहीं मिली</string>
     <string name="mobile_settings_search_clear">खोज साफ़ करें</string>

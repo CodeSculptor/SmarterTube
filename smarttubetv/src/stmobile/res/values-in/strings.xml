@@ -49,6 +49,9 @@
     <string name="mobile_update_details_title">Update tersedia: %1$s</string>
     <string name="mobile_update_details_no_notes">Versi SmarterTube yang lebih baru tersedia.</string>
     <string name="mobile_update_later">Nanti</string>
+    <string name="mobile_android_installs_title">Android mengubah cara menginstal aplikasi</string>
+    <string name="mobile_android_installs_message">Android mengubah cara menginstal aplikasi dari luar Play Store. Suatu saat pada 2027, ponsel Anda mungkin menolak update SmarterTube sampai Anda mengaktifkan sebuah setelan yang perlu waktu satu hari untuk terbuka. Berikut cara melakukannya sekarang.</string>
+    <string name="mobile_android_installs_how">Lihat caranya</string>
     <string name="mobile_settings_search_hint">Telusuri setelan</string>
     <string name="mobile_settings_search_none">Tidak ada setelan yang cocok</string>
     <string name="mobile_settings_search_clear">Hapus penelusuran</string>

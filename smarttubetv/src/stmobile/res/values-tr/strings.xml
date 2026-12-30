@@ -49,6 +49,9 @@
     <string name="mobile_update_details_title">Güncelleme var: %1$s</string>
     <string name="mobile_update_details_no_notes">SmarterTube’un daha yeni bir sürümü var.</string>
     <string name="mobile_update_later">Sonra</string>
+    <string name="mobile_android_installs_title">Android’de uygulama yükleme değişiyor</string>
+    <string name="mobile_android_installs_message">Android, Play Store dışındaki uygulamaların yüklenme şeklini değiştiriyor. 2027’nin bir noktasında telefonunuz, kilidinin açılması bir gün süren bir ayarı etkinleştirene kadar SmarterTube güncellemelerini reddedebilir. Bunu şimdiden nasıl yapacağınızı görün.</string>
+    <string name="mobile_android_installs_how">Nasıl yapılır?</string>
     <string name="mobile_settings_search_hint">Ayarlarda ara</string>
     <string name="mobile_settings_search_none">Eşleşen ayar yok</string>
     <string name="mobile_settings_search_clear">Aramayı temizle</string>

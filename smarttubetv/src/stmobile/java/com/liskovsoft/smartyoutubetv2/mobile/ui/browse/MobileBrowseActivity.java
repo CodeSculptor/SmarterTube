@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.stats.StatsDialogs;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.prefs.MobileNotificationPrefs;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
+import com.liskovsoft.smartyoutubetv2.mobile.update.AndroidInstallsNotice;
 import com.liskovsoft.smartyoutubetv2.mobile.update.LaunchUpdateNotices;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
@@ -57,6 +58,8 @@ public class MobileBrowseActivity extends MobileActivity {
         }
         // update-available notice + one-time "What's new"
         dialogs.add(done -> LaunchUpdateNotices.onHomeCreated(this, done));
+        // One-time heads-up about the setting Android will need for updates from 2027.
+        dialogs.add(done -> AndroidInstallsNotice.maybeShowOnHome(this, done));
         dialogs.start();
     }
 

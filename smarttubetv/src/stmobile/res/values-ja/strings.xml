@@ -49,6 +49,9 @@
     <string name="mobile_update_details_title">アップデートがあります：%1$s</string>
     <string name="mobile_update_details_no_notes">SmarterTube の新しいバージョンがあります。</string>
     <string name="mobile_update_later">後で</string>
+    <string name="mobile_android_installs_title">Android のアプリのインストール方法が変わります</string>
+    <string name="mobile_android_installs_message">Android では、Play ストア以外のアプリのインストール方法が変わります。2027 年中のある時点から、ある設定をオンにするまで SmarterTube を更新できなくなる可能性があります。この設定が使えるようになるまで 1 日かかります。今のうちに設定する方法をご覧ください。</string>
+    <string name="mobile_android_installs_how">方法を見る</string>
     <string name="mobile_settings_search_hint">設定を検索</string>
     <string name="mobile_settings_search_none">該当する設定がありません</string>
     <string name="mobile_settings_search_clear">検索をクリア</string>

@@ -49,6 +49,9 @@
     <string name="mobile_update_details_title">업데이트 있음: %1$s</string>
     <string name="mobile_update_details_no_notes">SmarterTube 새 버전이 있습니다.</string>
     <string name="mobile_update_later">나중에</string>
+    <string name="mobile_android_installs_title">Android 앱 설치 방식이 바뀝니다</string>
+    <string name="mobile_android_installs_message">Android에서 Play 스토어 외부 앱을 설치하는 방식이 바뀝니다. 2027년 중 어느 시점부터는 특정 설정을 켜기 전까지 휴대전화가 SmarterTube 업데이트를 거부할 수 있으며, 이 설정은 잠금이 풀리는 데 하루가 걸립니다. 지금 미리 설정하는 방법을 알아보세요.</string>
+    <string name="mobile_android_installs_how">방법 보기</string>
     <string name="mobile_settings_search_hint">설정 검색</string>
     <string name="mobile_settings_search_none">일치하는 설정 없음</string>
     <string name="mobile_settings_search_clear">검색 지우기</string>

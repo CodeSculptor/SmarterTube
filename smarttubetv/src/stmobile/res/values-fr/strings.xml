@@ -49,6 +49,9 @@
     <string name="mobile_update_details_title">Mise à jour disponible : %1$s</string>
     <string name="mobile_update_details_no_notes">Une version plus récente de SmarterTube est disponible.</string>
     <string name="mobile_update_later">Plus tard</string>
+    <string name="mobile_android_installs_title">Android change l’installation des applis</string>
+    <string name="mobile_android_installs_message">Android modifie la façon d’installer les applications qui ne viennent pas du Play Store. Dans le courant de 2027, votre téléphone pourrait refuser les mises à jour de SmarterTube tant que vous n’aurez pas activé un réglage, qui met un jour à se débloquer. Voici comment le faire dès maintenant.</string>
+    <string name="mobile_android_installs_how">Voir comment</string>
     <string name="mobile_settings_search_hint">Rechercher un paramètre</string>
     <string name="mobile_settings_search_none">Aucun paramètre trouvé</string>
     <string name="mobile_settings_search_clear">Effacer la recherche</string>

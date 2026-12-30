@@ -61,6 +61,10 @@
     <string name="mobile_update_details_title">Update available: %1$s</string>
     <string name="mobile_update_details_no_notes">A newer version of SmarterTube is available.</string>
     <string name="mobile_update_later">Later</string>
+    <string name="mobile_android_installs_title">Android is changing app installs</string>
+    <string name="mobile_android_installs_message">Android is changing how apps from outside the Play Store are installed. At some point in 2027 your phone may refuse SmarterTube updates until you turn on a setting, which takes a day to unlock. Here’s how to do it now.</string>
+    <string name="mobile_android_installs_how">Show me how</string>
+    <string name="mobile_android_installs_url" translatable="false">https://codesculptor.com/apps/smartertube/android-installs/</string>
     <string name="mobile_about_url_releases" translatable="false">https://github.com/CodeSculptor/SmarterTube/releases</string>
     <!-- GitHub releases LIST endpoint (not /releases/latest, which hides prereleases/betas). -->
     <string name="mobile_about_url_releases_api" translatable="false">https://api.github.com/repos/CodeSculptor/SmarterTube/releases?per_page=30</string>

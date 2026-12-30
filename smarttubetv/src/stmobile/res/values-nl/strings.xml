@@ -49,6 +49,9 @@
     <string name="mobile_update_details_title">Update beschikbaar: %1$s</string>
     <string name="mobile_update_details_no_notes">Er is een nieuwere versie van SmarterTube.</string>
     <string name="mobile_update_later">Later</string>
+    <string name="mobile_android_installs_title">Android verandert het installeren van apps</string>
+    <string name="mobile_android_installs_message">Android verandert hoe apps van buiten de Play Store worden geïnstalleerd. Ergens in 2027 kan je telefoon updates van SmarterTube weigeren totdat je een instelling aanzet. Het duurt een dag voordat die is ontgrendeld. Zo regel je het nu alvast.</string>
+    <string name="mobile_android_installs_how">Laat zien hoe</string>
     <string name="mobile_settings_search_hint">Instellingen zoeken</string>
     <string name="mobile_settings_search_none">Geen overeenkomende instellingen</string>
     <string name="mobile_settings_search_clear">Zoekopdracht wissen</string>

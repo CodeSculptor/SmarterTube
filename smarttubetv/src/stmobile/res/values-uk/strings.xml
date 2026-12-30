@@ -49,6 +49,9 @@
     <string name="mobile_update_details_title">Доступне оновлення: %1$s</string>
     <string name="mobile_update_details_no_notes">Доступна новіша версія SmarterTube.</string>
     <string name="mobile_update_later">Пізніше</string>
+    <string name="mobile_android_installs_title">Android змінює встановлення додатків</string>
+    <string name="mobile_android_installs_message">Android змінює порядок встановлення додатків не з Play Маркету. У якийсь момент 2027 року телефон може почати відхиляти оновлення SmarterTube, доки ви не ввімкнете налаштування, розблокування якого триває добу. Ось як зробити це вже зараз.</string>
+    <string name="mobile_android_installs_how">Показати як</string>
     <string name="mobile_settings_search_hint">Пошук у налаштуваннях</string>
     <string name="mobile_settings_search_none">Налаштувань не знайдено</string>
     <string name="mobile_settings_search_clear">Очистити пошук</string>
