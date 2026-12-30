@@ -1,5 +1,5 @@
 name: Bug Report
-description: Create a bug report to help us improve
+description: Report a problem with SmarterTube on a phone or tablet
 title: "[BUG]: "
 labels: [bug]
 
@@ -7,51 +7,50 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for helping to make SmartTube better by reporting a bug.
+        Thank you for helping to make SmarterTube better.
 
-        Please fill in as much information as possible about your bug.
+        SmarterTube is the phone and tablet app. If your problem is with SmartTube on a TV or TV box, please report it to [SmartTube](https://github.com/yuliskov/SmartTube/issues) instead.
+
+        Reports are public, so please leave out passwords, email addresses and other private details.
 
   - type: checkboxes
     id: checklist
     attributes:
       label: "Checklist"
       options:
-        - label: "I made sure that there are *no existing issues* - [open](https://github.com/yuliskov/SmartTube/issues) or [closed](https://github.com/yuliskov/SmartTube/issues?q=is%3Aissue+is%3Aclosed) - which I could contribute my information to."
+        - label: "I have searched the [existing issues](https://github.com/CodeSculptor/SmarterTube/issues?q=is%3Aissue) and mine isn't there."
           required: true
-        - label: "I have read the [FAQ](https://github.com/yuliskov/SmartTube#faq) and my problem isn't listed."
+        - label: "I have checked the [known issues](https://github.com/CodeSculptor/SmarterTube/blob/master/docs/KNOWN_ISSUES.md)."
           required: true
-        - label: "I have taken the time to fill in all the required details. I understand that the bug report will be dismissed otherwise."
-          required: true
-        - label: "This issue contains only one bug."
+        - label: "This report is about one bug only."
           required: true
 
   - type: input
     id: app-version
     attributes:
-     label: Affected version
-     description: "In which SmartTube version did you encounter the bug?"
-     placeholder: "x.xx.x - Can be seen in the app from the 'About' section in Settings"
+      label: SmarterTube version
+      description: "Open the menu and tap About SmarterTube to see it."
+      placeholder: "Example: v1.0.6+st33.07"
     validations:
       required: true
 
   - type: dropdown
     id: device-type
     attributes:
-      label: Device Type
-      description: Is it Smart TV/Box or Phone
+      label: Device type
       options:
-        - "Smart TV/Box"
-        - "Phone/Tablet"
+        - "Phone"
+        - "Tablet"
+        - "Foldable"
+        - "Other (please say which below)"
     validations:
       required: true
 
   - type: input
     id: device-os-info
     attributes:
-     label: Affected Android
-     description: |
-      With what operating system (+ version) did you encounter the bug?
-     placeholder: "Example: Android TV 10"
+      label: Device and Android version
+      placeholder: "Example: Samsung Galaxy S24, Android 16"
     validations:
       required: true
 
@@ -62,27 +61,27 @@ body:
       description: |
         What did you do for the bug to show up?
 
-        If you can't cause the bug to show up again reliably (and hence don't have a proper set of steps to give us), please still try to give as many details as possible on how you think you encountered the bug.
+        If you can't make it happen again, tell us as much as you remember about what you were doing.
       placeholder: |
         1. Go to '...'
-        2. Press on '....'
+        2. Tap '...'
     validations:
       required: true
 
   - type: textarea
     id: actual-behavior
     attributes:
-      label: Actual behavior
-      description: |
-        Tell us what happens with the steps given above.
+      label: What happened, and what did you expect?
+    validations:
+      required: true
 
   - type: textarea
     id: additional-information
     attributes:
       label: Additional information
       description: |
-        Any other information you'd like to include, for instance that
-        * Device (NVIDIA Shield, Xiaomi Mi Box, etc)
-        * screenshot
-        * your cat disabled your network connection
-        * ...
+        Anything else that might help, for example:
+        * a screenshot or screen recording
+        * a link to the video or channel
+        * whether you were signed in
+        * whether the phone was upright or sideways

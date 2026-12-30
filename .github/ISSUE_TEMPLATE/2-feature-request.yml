@@ -1,36 +1,33 @@
 name: Feature Request
-description: Create a feature request for SmartTube
+description: Suggest an improvement to SmarterTube
 title: '[Feature Request]: '
 labels: ['enhancement']
 body:
   - type: markdown
     attributes:
-      value: Thanks for taking the time to file a feature request! Please fill out this form as completely as possible.
+      value: |
+        Thanks for taking the time to suggest something! SmarterTube is the phone and tablet app. For ideas about SmartTube on a TV, please use [SmartTube's issues](https://github.com/yuliskov/SmartTube/issues) instead.
+
+        Please [search the existing requests](https://github.com/CodeSculptor/SmarterTube/issues?q=is%3Aissue+label%3Aenhancement) first. If yours is already there, add a thumbs up to it.
   - type: textarea
+    id: problem
     attributes:
-      label: Describe the feature you'd like to request
-      description: A clear and concise description of what you want and what your use case is.
+      label: What would you like to be able to do?
+      description: Tell us what you want and when you would use it.
     validations:
       required: true
   - type: textarea
+    id: solution
     attributes:
-      label: Describe the solution you'd like
-      description: A clear and concise description of what you want to happen.
+      label: How would you like it to work?
     validations:
       required: true
   - type: textarea
+    id: alternatives
     attributes:
-      label: Describe alternatives you've considered
-      description: A clear and concise description of any alternative solutions or features you've considered.
-    validations:
-      required: true
+      label: Is there anything you do instead at the moment?
   - type: textarea
     id: additional-information
     attributes:
       label: Additional information
-      description: |
-        Any other information you'd like to include, for instance
-        * Relevant issues
-        * Mockup images
-        * The feature would make your cat happy
-        * ...
+      description: Related issues, screenshots or mockups are all welcome.
