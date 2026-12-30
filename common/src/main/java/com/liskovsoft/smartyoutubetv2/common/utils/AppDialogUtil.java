@@ -3,8 +3,11 @@ package com.liskovsoft.smartyoutubetv2.common.utils;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.text.TextUtils;
 
@@ -48,6 +51,10 @@ import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import com.liskovsoft.youtubeapi.playlist.impl.YouTubePlaylistInfo;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -84,6 +91,8 @@ public class AppDialogUtil {
     private static final int SUBTITLE_SIZE_ID = 46;
     private static final int SUBTITLE_POSITION_ID = 47;
     private static final int FILE_PICKER_REQUEST_CODE = 205;
+    private static final int DOCUMENT_PICKER_REQUEST_CODE = 206;
+    private static final int MAX_IMPORT_SIZE_BYTES = 10 * 1024 * 1024;
 
     /**
      * Adds share link items to existing dialog.
@@ -963,6 +972,10 @@ public class AppDialogUtil {
         OptionItem item = UiOptionItem.from(filePickerTitle, optionItem -> {
             dialogPresenter.closeDialog();
 
+            if (runDocumentPicker(context)) {
+                return;
+            }
+
             MotherActivity activity = getMotherActivity(context);
 
             if (PermissionHelpers.hasStoragePermissions(activity)) {
@@ -980,6 +993,76 @@ public class AppDialogUtil {
         });
 
         return item;
+    }
+
+    /**
+     * Android 11+ hides other apps' files from a direct folder listing, and Android 13+ never grants
+     * the storage permission. The system picker needs no permission.
+     * @return false if the caller should use the built-in picker
+     */
+    private static boolean runDocumentPicker(Context context) {
+        if (Build.VERSION.SDK_INT < 30) {
+            return false;
+        }
+
+        // Exports have different mime types depending on the app that saved them
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+
+        MotherActivity activity = (MotherActivity) context;
+
+        try {
+            activity.startActivityForResult(intent, DOCUMENT_PICKER_REQUEST_CODE);
+        } catch (ActivityNotFoundException e) { // some TV boxes have no system picker
+            return false;
+        }
+
+        activity.addOnResult((requestCode, resultCode, data) -> {
+            if (DOCUMENT_PICKER_REQUEST_CODE == requestCode && resultCode == Activity.RESULT_OK
+                    && data != null && data.getData() != null) {
+                importGroups(activity, data.getData());
+            }
+        });
+
+        return true;
+    }
+
+    private static void importGroups(Context context, Uri uri) {
+        Context appContext = context.getApplicationContext();
+        File tempFile = new File(appContext.getCacheDir(), "subscriptions_import.tmp");
+
+        Observable<List<ItemGroup>> importAction = RxHelper.fromCallable(() -> copyToFile(appContext, uri, tempFile))
+                .flatMap(file -> ChannelGroupServiceWrapper.instance(appContext).importGroupsObserve(file))
+                .doFinally(tempFile::delete);
+
+        RxHelper.execute(importAction, result -> pinGroups(context, result),
+                error -> {
+                    Log.e(TAG, "Subscriptions import failed: %s", error.getMessage());
+                    MessageHelpers.showLongMessage(appContext, R.string.nothing_found);
+                });
+    }
+
+    private static File copyToFile(Context context, Uri uri, File destination) throws IOException {
+        try (InputStream input = context.getContentResolver().openInputStream(uri);
+             OutputStream output = new FileOutputStream(destination)) {
+            if (input == null) {
+                throw new IOException("Can't open the selected file");
+            }
+
+            byte[] buffer = new byte[8 * 1024];
+            long total = 0;
+            int count;
+            while ((count = input.read(buffer)) != -1) {
+                total += count;
+                if (total > MAX_IMPORT_SIZE_BYTES) { // the importers read the whole file into memory
+                    throw new IOException("The selected file is too big");
+                }
+                output.write(buffer, 0, count);
+            }
+        }
+
+        return destination;
     }
 
     private static void runFilePicker(Activity activity, String title) {
