@@ -25,6 +25,7 @@
     <string name="mobile_about_body">SmarterTube は、yuliskov 氏の SmartTube をスマートフォン・タブレット向けにフォークしたアプリです。YouTube クライアントのコードは元プロジェクトの成果で、リリースごとに取り込んでいます。このフォークはスマートフォン・タブレット用の画面を追加しています。\n\n元プロジェクトと同じ MIT ライセンスです。</string>
     <string name="mobile_about_link_upstream">元プロジェクト：github.com/yuliskov/SmartTube</string>
     <string name="mobile_about_link_star">GitHub でスターを付ける</string>
+    <string name="mobile_about_link_support">CodeSculptor を支援</string>
     <string name="mobile_about_link_share">SmarterTube を共有</string>
     <string name="mobile_about_link_report">問題を報告</string>
     <string name="mobile_about_link_telegram">Telegram のコミュニティ</string>

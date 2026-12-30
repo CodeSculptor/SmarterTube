@@ -25,6 +25,7 @@
     <string name="mobile_about_body">SmarterTube, yuliskov’un SmartTube uygulamasının telefon ve tablet için bir çatalıdır. YouTube istemci kodu asıl projenin emeğidir ve her sürümde ondan alınır. Bu çatal üstüne telefon/tablet arayüzünü ekler.\n\nAsıl proje gibi MIT lisanslıdır.</string>
     <string name="mobile_about_link_upstream">Asıl proje: github.com/yuliskov/SmartTube</string>
     <string name="mobile_about_link_star">GitHub’da yıldız ver</string>
+    <string name="mobile_about_link_support">CodeSculptor\'ı destekle</string>
     <string name="mobile_about_link_share">SmarterTube’u paylaş</string>
     <string name="mobile_about_link_report">Sorun bildir</string>
     <string name="mobile_about_link_telegram">Telegram topluluğu</string>

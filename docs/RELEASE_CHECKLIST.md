@@ -78,6 +78,8 @@ Upstream SmartTube base: `__________`  Channel: `__________`
 - [ ] App launches after the upstream merge used as this release's base
 - [ ] Core playback + browse still work
 - [ ] "Check for updates" still works after the merge
+- [ ] `.github/FUNDING.yml` still points to CodeSculptor (`ko_fi: codesculptor` and
+      `https://codesculptor.com/donate`), not upstream's accounts
 
 ## Release notes
 

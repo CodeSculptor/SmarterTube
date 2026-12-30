@@ -25,6 +25,7 @@
     <string name="mobile_about_body">SmarterTube adalah fork SmartTube karya yuliskov untuk ponsel dan tablet. Kode klien YouTube adalah hasil kerja proyek asli dan diambil di setiap rilis. Fork ini menambahkan antarmuka ponsel/tablet.\n\nBerlisensi MIT, sama seperti proyek asli.</string>
     <string name="mobile_about_link_upstream">Proyek asli: github.com/yuliskov/SmartTube</string>
     <string name="mobile_about_link_star">Beri bintang di GitHub</string>
+    <string name="mobile_about_link_support">Dukung CodeSculptor</string>
     <string name="mobile_about_link_share">Bagikan SmarterTube</string>
     <string name="mobile_about_link_report">Laporkan masalah</string>
     <string name="mobile_about_link_telegram">Komunitas di Telegram</string>

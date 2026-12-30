@@ -52,6 +52,8 @@ public class MobileAboutActivity extends AppCompatActivity {
                 openUrl(getString(R.string.mobile_about_url_upstream)));
         findViewById(R.id.link_star).setOnClickListener(v ->
                 openUrl(getString(R.string.mobile_about_url_fork)));
+        findViewById(R.id.link_support).setOnClickListener(v ->
+                openUrl(getString(R.string.mobile_about_url_support)));
         findViewById(R.id.link_share).setOnClickListener(v -> shareApp());
         findViewById(R.id.link_report).setOnClickListener(v ->
                 openUrl(getString(R.string.mobile_about_url_report)));

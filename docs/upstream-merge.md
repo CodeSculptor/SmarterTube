@@ -74,6 +74,17 @@ gh pr create --base master --title "Upstream sync — manual merge"
 
 Then let `stmobile-validate` run, smoke-test, merge.
 
+## After every upstream merge: check the donation links
+
+`.github/FUNDING.yml` sets the repo's Sponsor button. Upstream's copy points at SmartTube's accounts, so after each merge, clean or manual, check that ours still contains only:
+
+```yaml
+ko_fi: codesculptor
+custom: ["https://codesculptor.com/donate"]
+```
+
+If upstream changed the file, keep ours: `git checkout --ours .github/FUNDING.yml` during a conflicted merge. Leave `common/src/main/res/values/donations.xml` as upstream has it; the phone app has no screen that shows it.
+
 ## MediaServiceCore tracks upstream
 
 `MediaServiceCore` points at [yuliskov/MediaServiceCore](https://github.com/yuliskov/MediaServiceCore) like any upstream sync. From 2026-09-30 to 2026-10-07 it was pinned to the CodeSculptor fork branch `smartertube` (upstream plus `FormatInfoWrapper.mTryInnertubeFirst = false`, so videos load through the legacy visionOS-first path) to fix [#53](https://github.com/CodeSculptor/SmarterTube/issues/53) and [#52](https://github.com/CodeSculptor/SmarterTube/issues/52). Upstream now defaults to `false` itself, so the pin was dropped. The fork branch still exists as a fallback.

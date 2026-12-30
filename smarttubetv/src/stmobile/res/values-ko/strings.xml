@@ -25,6 +25,7 @@
     <string name="mobile_about_body">SmarterTube는 yuliskov의 SmartTube를 휴대전화와 태블릿용으로 포크한 앱입니다. YouTube 클라이언트 코드는 원본 프로젝트의 작업이며 릴리스마다 병합됩니다. 이 포크는 그 위에 휴대전화/태블릿 화면을 더합니다.\n\n원본과 같은 MIT 라이선스입니다.</string>
     <string name="mobile_about_link_upstream">원본 프로젝트: github.com/yuliskov/SmartTube</string>
     <string name="mobile_about_link_star">GitHub에서 별표 주기</string>
+    <string name="mobile_about_link_support">CodeSculptor 후원하기</string>
     <string name="mobile_about_link_share">SmarterTube 공유</string>
     <string name="mobile_about_link_report">문제 신고</string>
     <string name="mobile_about_link_telegram">Telegram 커뮤니티</string>
