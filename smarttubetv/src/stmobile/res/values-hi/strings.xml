@@ -24,6 +24,7 @@
     <string name="mobile_about_version">वर्शन %1$s</string>
     <string name="mobile_about_body">SmarterTube, yuliskov के SmartTube का फ़ोन और टैबलेट के लिए बना फ़ोर्क है। YouTube क्लाइंट कोड मूल प्रोजेक्ट का काम है और हर रिलीज़ में उससे लिया जाता है। यह फ़ोर्क ऊपर से फ़ोन/टैबलेट इंटरफ़ेस जोड़ता है।\n\nमूल प्रोजेक्ट की तरह MIT लाइसेंस के तहत।</string>
     <string name="mobile_about_link_upstream">मूल प्रोजेक्ट: github.com/yuliskov/SmartTube</string>
+    <string name="mobile_about_link_website">SmarterTube की वेबसाइट</string>
     <string name="mobile_about_link_star">GitHub पर स्टार दें</string>
     <string name="mobile_about_link_support">CodeSculptor का समर्थन करें</string>
     <string name="mobile_about_link_share">SmarterTube शेयर करें</string>

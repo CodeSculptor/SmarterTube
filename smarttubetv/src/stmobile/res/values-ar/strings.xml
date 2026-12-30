@@ -24,6 +24,7 @@
     <string name="mobile_about_version">الإصدار %1$s</string>
     <string name="mobile_about_body">SmarterTube نسخة متفرعة من SmartTube الذي طوّره yuliskov، مخصصة للهواتف والأجهزة اللوحية. شيفرة عميل YouTube من عمل المشروع الأصلي وتُدمج مع كل إصدار. تضيف هذه النسخة واجهة الهاتف والجهاز اللوحي.\n\nمرخّصة برخصة MIT، مثل المشروع الأصلي.</string>
     <string name="mobile_about_link_upstream">المشروع الأصلي: github.com/yuliskov/SmartTube</string>
+    <string name="mobile_about_link_website">موقع SmarterTube</string>
     <string name="mobile_about_link_star">أضف نجمة على GitHub</string>
     <string name="mobile_about_link_support">ادعم CodeSculptor</string>
     <string name="mobile_about_link_share">مشاركة SmarterTube</string>

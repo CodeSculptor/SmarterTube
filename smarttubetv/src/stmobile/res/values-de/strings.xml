@@ -24,6 +24,7 @@
     <string name="mobile_about_version">Version %1$s</string>
     <string name="mobile_about_body">SmarterTube ist ein Fork von SmartTube von yuliskov für Smartphones und Tablets. Der YouTube-Client-Code stammt aus dem Originalprojekt und wird mit jeder Version übernommen. Dieser Fork ergänzt die Oberfläche für Smartphone und Tablet.\n\nUnter MIT-Lizenz, wie das Originalprojekt.</string>
     <string name="mobile_about_link_upstream">Originalprojekt: github.com/yuliskov/SmartTube</string>
+    <string name="mobile_about_link_website">SmarterTube-Website</string>
     <string name="mobile_about_link_star">Auf GitHub mit Stern markieren</string>
     <string name="mobile_about_link_support">CodeSculptor unterstützen</string>
     <string name="mobile_about_link_share">SmarterTube teilen</string>

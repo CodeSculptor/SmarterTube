@@ -24,6 +24,7 @@
     <string name="mobile_about_version">版本 %1$s</string>
     <string name="mobile_about_body">SmarterTube 是 yuliskov 所開發的 SmartTube 的手機和平板分支版本。YouTube 用戶端程式碼是原專案的成果，每次發布都會合併進來。本分支在其上加入手機和平板介面。\n\n與原專案同樣採用 MIT 授權。</string>
     <string name="mobile_about_link_upstream">原專案：github.com/yuliskov/SmartTube</string>
+    <string name="mobile_about_link_website">SmarterTube 網站</string>
     <string name="mobile_about_link_star">在 GitHub 上給星號</string>
     <string name="mobile_about_link_support">支持 CodeSculptor</string>
     <string name="mobile_about_link_share">分享 SmarterTube</string>
