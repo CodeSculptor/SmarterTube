@@ -27,8 +27,8 @@ Current release: `v1.0.6+st33.07`  ·  Upstream SmartTube base: `33.07`  ·  Cha
 
 ## Known functional gaps
 
-- **Comments are read-only.** Posting comments is blocked on innertube authentication + PoToken
-  work; the TV client has no composer. Tracked as [#140].
+- **Comments: posting only.** You can post a comment when signed in (since v1.0.6, [#140]). Replying to
+  and deleting comments are not available in the app.
 - **YouTube's own notification inbox is not available.** The upstream notifications source is
   dead; the Notifications tab instead lists the new uploads found by the subscriptions-feed poll
   that drives upload alerts.
