@@ -230,8 +230,21 @@ final class ModernPlayerChrome {
         mSeek.addSegments(segments);
     }
 
+    /** Sized on each drag, not on rotation: the UI size setting may only take effect after the rotation. */
+    private void sizePreview() {
+        int previewWidth = dp(mLandscape ? PREVIEW_WIDTH_LANDSCAPE_DP : PREVIEW_WIDTH_DP);
+        ViewGroup.LayoutParams imageLp = mPreviewImage.getLayoutParams();
+        imageLp.width = previewWidth;
+        imageLp.height = previewWidth * 9 / 16;
+        mPreviewImage.setLayoutParams(imageLp);
+        ViewGroup.LayoutParams chapterLp = mPreviewChapter.getLayoutParams();
+        chapterLp.width = previewWidth;
+        mPreviewChapter.setLayoutParams(chapterLp);
+    }
+
     private void showPreview(boolean show) {
         if (show) {
+            sizePreview();
             // YouTube-style: the other controls step aside so the preview reads over the video.
             mTopBar.setVisibility(View.INVISIBLE);
             mCentre.setVisibility(View.INVISIBLE);
@@ -336,14 +349,6 @@ final class ModernPlayerChrome {
         // Portrait keeps the title block's space (it pushes CC/settings to the right) but not its text.
         mTitleBlock.setVisibility(landscape ? View.VISIBLE : View.INVISIBLE);
         mActions.setVisibility(landscape ? View.VISIBLE : View.GONE);
-        int previewWidth = dp(landscape ? PREVIEW_WIDTH_LANDSCAPE_DP : PREVIEW_WIDTH_DP);
-        ViewGroup.LayoutParams imageLp = mPreviewImage.getLayoutParams();
-        imageLp.width = previewWidth;
-        imageLp.height = previewWidth * 9 / 16;
-        mPreviewImage.setLayoutParams(imageLp);
-        ViewGroup.LayoutParams chapterLp = mPreviewChapter.getLayoutParams();
-        chapterLp.width = previewWidth;
-        mPreviewChapter.setLayoutParams(chapterLp);
         applySidePadding();
         mFullscreen.setImageResource(landscape ? R.drawable.ic_modern_fullscreen_exit : R.drawable.ic_modern_fullscreen);
         if (mSheet.getVisibility() == View.VISIBLE) {
