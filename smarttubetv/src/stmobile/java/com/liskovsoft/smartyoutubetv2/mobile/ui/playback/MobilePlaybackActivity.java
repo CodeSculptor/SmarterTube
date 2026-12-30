@@ -210,6 +210,9 @@ public class MobilePlaybackActivity extends PlaybackActivity {
             return; // a second Back during the slide
         }
         MiniPlayerState.setMinimised(true);
+        // A video opened from another app's link closes back to that app. Not once the person is in Home
+        // with the mini-player: closing the bar would put the whole app away.
+        getViewManager().enablePlayerOnlyMode(false);
         updateAutoEnterPip(); // parked: Home must not pop it up (#160)
         if (mMobileFragment != null) {
             mMobileFragment.blockEngine(true);
