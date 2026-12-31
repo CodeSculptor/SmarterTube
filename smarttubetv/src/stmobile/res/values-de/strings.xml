@@ -94,6 +94,7 @@
     <string name="mobile_player_back_to_settings">‹ Player-Einstellungen</string>
     <string name="mobile_player_more_videos">Weitere Videos</string>
     <string name="mobile_player_go_live">Zum Livestream</string>
+    <string name="mobile_player_skip_segment">Überspringen</string>
     <string name="mobile_player_save_short">Speichern</string>
     <string name="mobile_player_queue">Warteschlange</string>
     <string name="mobile_hold_speed_title">Halten für 2x</string>

@@ -13,6 +13,7 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.SkipPromptHost;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -277,8 +278,18 @@ public class SponsorBlockController extends BasePlayerController {
         closeTransparentDialog();
     }
 
-    private void confirmSkip(long skipPosMs, String category) {
+    private void confirmSkip(long startPosMs, long skipPosMs, String category) {
         if (mLastSkipPosMs == skipPosMs) {
+            return;
+        }
+
+        // MOD (phone, #188): a small button over the video instead of the dialog.
+        if (getPlayer() instanceof SkipPromptHost
+                && ((SkipPromptHost) getPlayer()).showSkipPrompt(category, startPosMs, skipPosMs, () -> {
+                    if (getPlayer() != null) {
+                        setPositionMs(skipPosMs);
+                    }
+                })) {
             return;
         }
 
@@ -404,7 +415,7 @@ public class SponsorBlockController extends BasePlayerController {
             } else if (type == SponsorBlockData.ACTION_SKIP_WITH_TOAST) {
                 messageSkip(skipPosMs, skipMessage);
             } else if (type == SponsorBlockData.ACTION_SHOW_DIALOG) {
-                confirmSkip(skipPosMs, skipMessage);
+                confirmSkip(lastSegment.getStartMs(), skipPosMs, skipMessage);
             }
         }
 

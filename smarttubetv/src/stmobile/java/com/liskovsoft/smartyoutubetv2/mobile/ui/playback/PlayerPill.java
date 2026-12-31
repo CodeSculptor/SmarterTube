@@ -5,32 +5,32 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.text.TextPaint;
+import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
 
-import com.liskovsoft.smartyoutubetv2.tv.R;
-
 /**
- * The "Go live" pill (#151), drawn by hand: a TextView in this layout collapsed to a circle with the
+ * A small labelled button over the video ("Go live" #151, SponsorBlock "Skip" #188), drawn by hand: a TextView in this layout collapsed to a circle with the
  * label overflowing it, so the pill measures and draws its own label instead.
  */
-public class GoLivePill extends View {
+public class PlayerPill extends View {
     private static final int HEIGHT_DP = 36;
     private static final int PAD_DP = 16;
     private static final int TOUCH_DP = 48;
+    private static final int MAX_TEXT_DP = 190; // long SponsorBlock category names
 
     private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint mText = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final TextPaint mText = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final RectF mRect = new RectF();
-    private final String mLabel;
+    private String mLabel = "";
     private final float mDensity;
 
-    public GoLivePill(Context context, AttributeSet attrs) {
+    public PlayerPill(Context context, AttributeSet attrs) {
         super(context, attrs);
         mDensity = context.getResources().getDisplayMetrics().density;
-        mLabel = context.getString(R.string.mobile_player_go_live);
         mFill.setColor(0xD9000000);
         mStroke.setStyle(Paint.Style.STROKE);
         mStroke.setStrokeWidth(mDensity);
@@ -40,8 +40,20 @@ public class GoLivePill extends View {
         mText.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14,
                 context.getResources().getDisplayMetrics()));
         mText.setTextAlign(Paint.Align.CENTER);
-        setContentDescription(mLabel);
         setClickable(true);
+    }
+
+    void setLabel(String label) {
+        mLabel = TextUtils.ellipsize(label, mText, MAX_TEXT_DP * mDensity, TextUtils.TruncateAt.END).toString();
+        setContentDescription(label);
+        requestLayout();
+        invalidate();
+    }
+
+    @Override
+    protected void drawableStateChanged() {
+        super.drawableStateChanged();
+        setAlpha(isPressed() ? 0.6f : 1f);
     }
 
     @Override

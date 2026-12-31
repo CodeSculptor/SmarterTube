@@ -94,6 +94,7 @@
     <string name="mobile_player_back_to_settings">‹ Paramètres du lecteur</string>
     <string name="mobile_player_more_videos">Plus de vidéos</string>
     <string name="mobile_player_go_live">Revenir au direct</string>
+    <string name="mobile_player_skip_segment">Passer</string>
     <string name="mobile_player_save_short">Enregistrer</string>
     <string name="mobile_player_queue">File d’attente</string>
     <string name="mobile_hold_speed_title">Appui long pour 2x</string>

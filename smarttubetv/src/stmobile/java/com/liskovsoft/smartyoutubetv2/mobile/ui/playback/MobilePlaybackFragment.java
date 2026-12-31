@@ -58,6 +58,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SuggestionsController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.SkipPromptHost;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
@@ -95,7 +96,7 @@ import io.reactivex.disposables.Disposable;
  * mirrors the same {@link VideoGroup}s the Leanback suggestions rows receive, and a row tap goes
  * through the standard {@link PlaybackPresenter#onSuggestionItemClicked(Video)} path.
  */
-public class MobilePlaybackFragment extends PlaybackFragment implements LocalPlayer {
+public class MobilePlaybackFragment extends PlaybackFragment implements LocalPlayer, SkipPromptHost {
     private ConstraintLayout mRoot;
     private LinearLayout mPanel;
     private TextView mTitleView;
@@ -225,6 +226,7 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
     // Phone-style controls for the Modern and Tap to pause styles.
     private ModernPlayerChrome mModernChrome;
     private GoLiveButton mGoLive; // #151
+    private SkipPrompt mSkipPrompt; // #188
     private View mSettingsBtn;
     private View mFullscreenBtn;
     private boolean mResumeAfterSettings;
@@ -318,6 +320,7 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
         applyMobileLayout();
         if (mModernChrome != null) mModernChrome.start();
         if (mGoLive != null) mGoLive.start();
+        if (mSkipPrompt != null) mSkipPrompt.start();
         updateSettingsButton();
         if (mResumeAfterSettings) {
             // Back from the Settings screen that openAppSettings() paused us for.
@@ -409,6 +412,7 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
         mChromeHandler.removeCallbacks(mShortsLoopTimeout);
         if (mModernChrome != null) mModernChrome.stop();
         if (mGoLive != null) mGoLive.stop();
+        if (mSkipPrompt != null) mSkipPrompt.stop();
         if (mHoldSpeed != null) mHoldSpeed.release();
         mAwaitingShortsFrame = false;
         mAwaitingShortsLoop = false;
@@ -1149,6 +1153,11 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
             return mModernChrome.handleSheetTouch(event);
         }
 
+        // SponsorBlock Skip button (#188): works with the controls hidden too, ahead of every gesture.
+        if (mSkipPrompt != null && !mReplayingTouch && mSkipPrompt.handleTouch(event)) {
+            return true;
+        }
+
         // Press and hold: 2x while held. Watches first; once it fires it owns the gesture.
         if (mHoldSpeed != null && mLayoutState != 2 && !mReplayingTouch
                 && mHoldSpeed.handle(event, event.getActionMasked() == MotionEvent.ACTION_DOWN
@@ -1616,6 +1625,10 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
             mGoLive.applyOrientation(!portrait);
             mGoLive.sync();
         }
+        if (mSkipPrompt != null) {
+            mSkipPrompt.applyOrientation(!portrait);
+            mSkipPrompt.sync();
+        }
         updateExitFullscreenButton();
         applyLiveChatLayout(showPanel, strip, inPip, video != null);
 
@@ -1819,6 +1832,16 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
         return mUpNextList;
     }
 
+    /** SponsorBlock "ask first" (#188). Shorts and the mini-player have no room for it: use the card there. */
+    @Override
+    public boolean showSkipPrompt(String category, long startMs, long endMs, Runnable onSkip) {
+        if (mSkipPrompt == null || !modernChromeAllowed() || MiniPlayerState.isMinimised()) {
+            return false;
+        }
+        mSkipPrompt.offer(category, startMs, endMs, onSkip);
+        return true;
+    }
+
     boolean isModernSheetOpen() {
         return mModernChrome != null && mModernChrome.isSheetOpen();
     }
@@ -1909,6 +1932,9 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
         }
         if (mModernChrome != null) {
             mModernChrome.setCutoutBands(mCutoutBands);
+        }
+        if (mSkipPrompt != null) {
+            mSkipPrompt.setCutoutRight(mCutoutBands.right);
         }
     }
 
@@ -2835,6 +2861,7 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
         initAccessibility(activity);
         mModernChrome = ModernPlayerChrome.create(this, activity);
         mGoLive = GoLiveButton.create(this, activity);
+        mSkipPrompt = SkipPrompt.create(this, activity);
         initTapDetector(activity);
         mSwipe = SwipeGestures.create(activity);
         mPinch = PinchZoom.create(activity, mPinchTarget);

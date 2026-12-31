@@ -94,6 +94,7 @@
     <string name="mobile_player_back_to_settings">‹ Oynatıcı ayarları</string>
     <string name="mobile_player_more_videos">Diğer videolar</string>
     <string name="mobile_player_go_live">Canlıya git</string>
+    <string name="mobile_player_skip_segment">Atla</string>
     <string name="mobile_player_save_short">Kaydet</string>
     <string name="mobile_player_queue">Sıra</string>
     <string name="mobile_hold_speed_title">2x hız için basılı tut</string>

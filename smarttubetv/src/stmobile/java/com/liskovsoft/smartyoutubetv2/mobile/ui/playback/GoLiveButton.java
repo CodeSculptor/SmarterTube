@@ -45,7 +45,10 @@ final class GoLiveButton {
 
     /** Returns null if the button isn't in the player layout. */
     static GoLiveButton create(MobilePlaybackFragment host, Activity activity) {
-        View button = activity.findViewById(R.id.mobile_go_live);
+        PlayerPill button = activity.findViewById(R.id.mobile_go_live);
+        if (button != null) {
+            button.setLabel(activity.getString(R.string.mobile_player_go_live));
+        }
         return button != null ? new GoLiveButton(host, activity, button) : null;
     }
 

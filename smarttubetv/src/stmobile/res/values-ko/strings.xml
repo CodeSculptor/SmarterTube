@@ -94,6 +94,7 @@
     <string name="mobile_player_back_to_settings">‹ 플레이어 설정</string>
     <string name="mobile_player_more_videos">동영상 더보기</string>
     <string name="mobile_player_go_live">실시간으로 이동</string>
+    <string name="mobile_player_skip_segment">건너뛰기</string>
     <string name="mobile_player_save_short">저장</string>
     <string name="mobile_player_queue">대기열</string>
     <string name="mobile_hold_speed_title">길게 눌러 2배속</string>

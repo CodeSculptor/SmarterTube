@@ -94,6 +94,7 @@
     <string name="mobile_player_back_to_settings">‹ 播放器设置</string>
     <string name="mobile_player_more_videos">更多视频</string>
     <string name="mobile_player_go_live">回到直播</string>
+    <string name="mobile_player_skip_segment">跳过</string>
     <string name="mobile_player_save_short">保存</string>
     <string name="mobile_player_queue">队列</string>
     <string name="mobile_hold_speed_title">长按 2 倍速</string>

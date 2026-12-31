@@ -961,7 +961,7 @@
         "Go live" pill (#151): shown over a live stream that is behind the live point, while the
         player controls are up (all three styles). Positioned and driven by GoLiveButton.
     -->
-    <com.liskovsoft.smartyoutubetv2.mobile.ui.playback.GoLivePill
+    <com.liskovsoft.smartyoutubetv2.mobile.ui.playback.PlayerPill
         android:id="@+id/mobile_go_live"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -970,6 +970,18 @@
         app:layout_constraintEnd_toEndOf="@id/playback_controls_fragment"
         app:layout_constraintHorizontal_bias="1"
         app:layout_constraintStart_toStartOf="@id/playback_controls_fragment" />
+
+    <!--
+        SponsorBlock "Skip" button (#188): shown at the side of the video when a segment set to ask
+        first starts. Positioned and driven by SkipPrompt.
+    -->
+    <com.liskovsoft.smartyoutubetv2.mobile.ui.playback.PlayerPill
+        android:id="@+id/mobile_skip_segment"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/playback_controls_fragment"
+        app:layout_constraintRight_toRightOf="@id/playback_controls_fragment" />
 
     <!-- Modern player sheet (#46): settings actions / More videos, above everything else. -->
     <include

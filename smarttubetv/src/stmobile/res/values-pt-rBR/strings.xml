@@ -94,6 +94,7 @@
     <string name="mobile_player_back_to_settings">‹ Configurações do player</string>
     <string name="mobile_player_more_videos">Mais vídeos</string>
     <string name="mobile_player_go_live">Ir ao vivo</string>
+    <string name="mobile_player_skip_segment">Pular</string>
     <string name="mobile_player_save_short">Salvar</string>
     <string name="mobile_player_queue">Fila</string>
     <string name="mobile_hold_speed_title">Segurar para 2x</string>
