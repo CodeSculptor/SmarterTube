@@ -3,6 +3,9 @@ package com.liskovsoft.smartyoutubetv2.mobile.ui.browse;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.view.ViewGroup;
+import android.widget.ScrollView;
+import android.widget.RadioButton;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -219,16 +222,38 @@ final class MobileSettingsRows {
         };
         int checked = !MobilePlayerStylePrefs.isSwipeGesturesEnabled(context) ? 2
                 : MobilePlayerStylePrefs.isBrightnessSwipeEnabled(context) ? 0 : 1;
-        new AlertDialog.Builder(context)
-                .setTitle(R.string.mobile_swipe_gestures_title)
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    MobilePlayerStylePrefs.setSwipeGesturesEnabled(context, which != 2);
-                    if (which != 2) {
-                        MobilePlayerStylePrefs.setBrightnessSwipeEnabled(context, which == 0);
-                    }
-                    dialog.dismiss();
-                })
-                .show();
+        // Not setSingleChoiceItems: its list measures these long labels a line too short each, which
+        // left "Off" out of sight below the others.
+        AlertDialog.Builder builder = new AlertDialog.Builder(context).setTitle(R.string.mobile_swipe_gestures_title);
+        RadioGroup group = new RadioGroup(builder.getContext());
+        float density = context.getResources().getDisplayMetrics().density;
+        int side = Math.round(20 * density);
+        int gap = Math.round(8 * density);
+        group.setPadding(side, gap, side, gap);
+        for (int i = 0; i < labels.length; i++) {
+            RadioButton button = new RadioButton(builder.getContext());
+            button.setId(i + 1);
+            button.setText(labels[i]);
+            button.setTextSize(16);
+            button.setPadding(button.getPaddingLeft() + gap, gap, gap, gap);
+            group.addView(button, new RadioGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        group.check(checked + 1);
+        ScrollView scroll = new ScrollView(builder.getContext());
+        scroll.addView(group);
+        AlertDialog dialog = builder.setView(scroll).create();
+        for (int i = 0; i < labels.length; i++) {
+            int which = i;
+            group.getChildAt(i).setOnClickListener(v -> {
+                MobilePlayerStylePrefs.setSwipeGesturesEnabled(context, which != 2);
+                if (which != 2) {
+                    MobilePlayerStylePrefs.setBrightnessSwipeEnabled(context, which == 0);
+                }
+                dialog.dismiss();
+            });
+        }
+        dialog.show();
     }
 
     /** Phone-only "Hold for 2x" on/off; the player reads it when it resumes. */
