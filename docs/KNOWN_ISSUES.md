@@ -285,3 +285,4 @@ Resolved this release:
 [#136]: https://github.com/CodeSculptor/SmarterTube/issues/136
 [#140]: https://github.com/CodeSculptor/SmarterTube/issues/140
 [#144]: https://github.com/CodeSculptor/SmarterTube/issues/144
+[#178]: https://github.com/CodeSculptor/SmarterTube/issues/178
