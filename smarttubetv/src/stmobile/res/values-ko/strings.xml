@@ -107,6 +107,7 @@
     <string name="mobile_swipe_gestures_title">스와이프 동작</string>
     <string name="mobile_swipe_gestures_on">사용: 가로 모드에서 위/아래로 스와이프해 음량(오른쪽)과 밝기(왼쪽) 조절</string>
     <string name="mobile_swipe_gestures_volume_only">음량만: 가로 모드에서 오른쪽을 위/아래로 스와이프, 왼쪽은 반응 없음</string>
+    <string name="mobile_swipe_gestures_exit">가운데를 아래로 스와이프하면 전체 화면 종료</string>
     <string name="mobile_swipe_gestures_off">사용 안함</string>
     <string name="notification_bell">알림 설정</string>
     <string name="channel_avatar">채널 프로필 사진</string>

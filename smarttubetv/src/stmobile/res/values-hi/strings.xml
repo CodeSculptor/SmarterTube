@@ -107,6 +107,7 @@
     <string name="mobile_swipe_gestures_title">स्वाइप जेस्चर</string>
     <string name="mobile_swipe_gestures_on">चालू: लैंडस्केप में आवाज़ (दाएँ) और रोशनी (बाएँ) के लिए ऊपर/नीचे स्वाइप करें</string>
     <string name="mobile_swipe_gestures_volume_only">सिर्फ़ आवाज़: लैंडस्केप में दाईं ओर ऊपर/नीचे स्वाइप करें; बाईं ओर कुछ नहीं होता</string>
+    <string name="mobile_swipe_gestures_exit">फ़ुल स्क्रीन से बाहर आने के लिए बीच में नीचे स्वाइप करें</string>
     <string name="mobile_swipe_gestures_off">बंद</string>
     <string name="notification_bell">सूचना प्राथमिकता</string>
     <string name="channel_avatar">चैनल की तस्वीर</string>

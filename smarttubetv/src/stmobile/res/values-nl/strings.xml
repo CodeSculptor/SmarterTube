@@ -107,6 +107,7 @@
     <string name="mobile_swipe_gestures_title">Veeggebaren</string>
     <string name="mobile_swipe_gestures_on">Aan: veeg in liggende stand omhoog/omlaag voor volume (rechts) en helderheid (links)</string>
     <string name="mobile_swipe_gestures_volume_only">Alleen volume: veeg in liggende stand rechts omhoog/omlaag; de linkerkant doet niets</string>
+    <string name="mobile_swipe_gestures_exit">Veeg in het midden omlaag om volledig scherm te verlaten</string>
     <string name="mobile_swipe_gestures_off">Uit</string>
     <string name="notification_bell">Meldingsvoorkeur</string>
     <string name="channel_avatar">Kanaalafbeelding</string>

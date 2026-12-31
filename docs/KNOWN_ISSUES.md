@@ -149,7 +149,8 @@ Resolved this release:
   under the video keeps its current look for now.
 - **Swipe gestures in the landscape player** — added ([#48], verified on device): with the controls
   hidden, swipe up/down on the right half for volume, on the left half for brightness. Settings >
-  Swipe gestures turns it off (default on for Modern / Tap to pause, off for Classic).
+  Swipe gestures turns it off (default on for Modern / Tap to pause, off for Classic). A swipe down in
+  the middle third leaves full screen ([#178]); upright full screen takes it anywhere on the video.
 - **Player controls under a corner notch / MIUI notch strip** ([#47]): screens and the player now
   keep clear of a cutout band that reaches the outer part of an edge (corner notch, MIUI's
   blacked-out notch area). A centred camera hole or notch keeps the full-bleed layout (verified

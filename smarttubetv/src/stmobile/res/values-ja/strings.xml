@@ -107,6 +107,7 @@
     <string name="mobile_swipe_gestures_title">スワイプ操作</string>
     <string name="mobile_swipe_gestures_on">オン：横向きで上下にスワイプすると音量（右）と明るさ（左）を調整</string>
     <string name="mobile_swipe_gestures_volume_only">音量のみ：横向きで右側を上下にスワイプ。左側は反応しません</string>
+    <string name="mobile_swipe_gestures_exit">中央を下にスワイプすると全画面を終了</string>
     <string name="mobile_swipe_gestures_off">オフ</string>
     <string name="notification_bell">通知設定</string>
     <string name="channel_avatar">チャンネルのアイコン</string>

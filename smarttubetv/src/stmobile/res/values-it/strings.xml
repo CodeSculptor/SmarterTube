@@ -107,6 +107,7 @@
     <string name="mobile_swipe_gestures_title">Gesti di scorrimento</string>
     <string name="mobile_swipe_gestures_on">Attivo: in orizzontale scorri su/giù per il volume (a destra) e la luminosità (a sinistra)</string>
     <string name="mobile_swipe_gestures_volume_only">Solo volume: in orizzontale scorri su/giù a destra; il lato sinistro non fa nulla</string>
+    <string name="mobile_swipe_gestures_exit">Scorri verso il basso al centro per uscire dallo schermo intero</string>
     <string name="mobile_swipe_gestures_off">Disattivato</string>
     <string name="notification_bell">Preferenza notifiche</string>
     <string name="channel_avatar">Avatar del canale</string>

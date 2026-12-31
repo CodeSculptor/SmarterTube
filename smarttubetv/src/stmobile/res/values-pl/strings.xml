@@ -107,6 +107,7 @@
     <string name="mobile_swipe_gestures_title">Gesty przesunięcia</string>
     <string name="mobile_swipe_gestures_on">Wł.: w poziomie przesuń w górę/dół, by zmienić głośność (prawa strona) i jasność (lewa)</string>
     <string name="mobile_swipe_gestures_volume_only">Tylko głośność: w poziomie przesuwaj w górę/dół po prawej; lewa strona nie reaguje</string>
+    <string name="mobile_swipe_gestures_exit">Przesuń w dół na środku, by wyjść z pełnego ekranu</string>
     <string name="mobile_swipe_gestures_off">Wył.</string>
     <string name="notification_bell">Ustawienia powiadomień</string>
     <string name="channel_avatar">Awatar kanału</string>

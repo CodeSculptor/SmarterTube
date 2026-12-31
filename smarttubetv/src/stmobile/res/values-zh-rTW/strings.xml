@@ -107,6 +107,7 @@
     <string name="mobile_swipe_gestures_title">滑動手勢</string>
     <string name="mobile_swipe_gestures_on">開啟：橫向時上下滑動可調整音量（右側）和亮度（左側）</string>
     <string name="mobile_swipe_gestures_volume_only">僅音量：橫向時在右側上下滑動；左側沒有作用</string>
+    <string name="mobile_swipe_gestures_exit">在中間向下滑動可離開全螢幕</string>
     <string name="mobile_swipe_gestures_off">關閉</string>
     <string name="notification_bell">通知偏好設定</string>
     <string name="channel_avatar">頻道頭像</string>

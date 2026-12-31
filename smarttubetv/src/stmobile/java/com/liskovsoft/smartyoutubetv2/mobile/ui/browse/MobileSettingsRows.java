@@ -211,9 +211,10 @@ final class MobileSettingsRows {
 
     /** Phone-only "Swipe gestures" on / volume only / off (#48, #47); the player reads it when it resumes. */
     private static void showSwipeGesturesToggle(Activity context) {
+        String exit = "\n" + context.getString(R.string.mobile_swipe_gestures_exit); // #178, with either choice
         String[] labels = {
-                context.getString(R.string.mobile_swipe_gestures_on),
-                context.getString(R.string.mobile_swipe_gestures_volume_only),
+                context.getString(R.string.mobile_swipe_gestures_on) + exit,
+                context.getString(R.string.mobile_swipe_gestures_volume_only) + exit,
                 context.getString(R.string.mobile_swipe_gestures_off),
         };
         int checked = !MobilePlayerStylePrefs.isSwipeGesturesEnabled(context) ? 2

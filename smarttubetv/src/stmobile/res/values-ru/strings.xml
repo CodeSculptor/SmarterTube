@@ -107,6 +107,7 @@
     <string name="mobile_swipe_gestures_title">Жесты свайпа</string>
     <string name="mobile_swipe_gestures_on">Вкл.: в альбомной ориентации свайп вверх/вниз меняет громкость (справа) и яркость (слева)</string>
     <string name="mobile_swipe_gestures_volume_only">Только громкость: свайп вверх/вниз справа в альбомной ориентации; левая сторона не реагирует</string>
+    <string name="mobile_swipe_gestures_exit">Свайп вниз по центру — выход из полноэкранного режима</string>
     <string name="mobile_swipe_gestures_off">Выкл.</string>
     <string name="notification_bell">Настройка уведомлений</string>
     <string name="channel_avatar">Аватар канала</string>

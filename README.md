@@ -152,7 +152,7 @@ If the hash matches the one GitHub shows for that asset, the file is intact.
 - Player style (Settings > Player style): **Modern** phone-style controls (default for new installs), **Tap to pause** (tap plays/pauses, double tap seeks), or **Classic** SmartTube control rows
 - Modern seek bar: preview frames while dragging, SponsorBlock segments and chapter marks on the bar, and the current chapter next to the time
 - Chapters strip at the top of the up-next list (portrait panel and landscape "More videos"); tap a chapter to jump to it
-- Swipe gestures in the landscape player: up/down on the right for volume, on the left for brightness (Settings > Swipe gestures)
+- Swipe gestures in the landscape player: up/down on the right for volume, on the left for brightness, down in the middle to leave full screen (Settings > Swipe gestures)
 - Portrait player: video on top, with channel row, like/dislike, up-next list, in-panel comments and a bottom bar with Save to playlist
 - Rotate for full-screen landscape playback, or use the full-screen button
 - Settings sheets (speed, quality, captions…) open as a bottom sheet over the video

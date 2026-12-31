@@ -18,7 +18,8 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
  * Swipe gestures in the landscape player (#48): a vertical swipe on the right half changes the
- * media volume, on the left half this window's brightness, with a small level indicator.
+ * media volume, on the left half this window's brightness, with a small level indicator. A touch
+ * in the exit zone (see {@link SwipeExitPolicy}) leaves full screen with a swipe down instead (#178).
  *
  * The player shows its controls the moment a finger goes down (upstream's tickle), so a touch
  * that might become a swipe holds its DOWN back. If it turns into a vertical drag it's a swipe and
@@ -35,6 +36,7 @@ final class SwipeGestures {
     private static final int IDLE = 0;
     private static final int PENDING = 1;
     private static final int SWIPING = 2;
+    private static final int EXITING = 3; // a swipe down in the exit zone, judged when the finger lifts
     private static final float FULL_RANGE_FRACTION = 0.8f; // swipe this share of the height for 0 → 100 %
     private static final float MIN_BRIGHTNESS = 0.01f;
     private static final int INDICATOR_HIDE_MS = 800;
@@ -45,12 +47,14 @@ final class SwipeGestures {
     private final ImageView mIndicatorIcon;
     private final ProgressBar mIndicatorLevel;
     private final int mSlop;
+    private final float mExitDistance;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final Runnable mHideIndicator;
 
     private int mState = IDLE;
     private MotionEvent mDown;
     private boolean mVolume;
+    private Runnable mOnExit; // set while the held touch started in the exit zone
     private float mStartLevel;
     private int mAreaHeight;
 
@@ -67,6 +71,7 @@ final class SwipeGestures {
         mIndicatorIcon = indicator.findViewById(R.id.mobile_swipe_indicator_icon);
         mIndicatorLevel = indicator.findViewById(R.id.mobile_swipe_indicator_level);
         mSlop = ViewConfiguration.get(activity).getScaledTouchSlop() * 2;
+        mExitDistance = SwipeExitPolicy.MIN_DISTANCE_DP * activity.getResources().getDisplayMetrics().density;
         mHideIndicator = () -> mIndicator.setVisibility(View.GONE);
     }
 
@@ -75,9 +80,13 @@ final class SwipeGestures {
         return mState != IDLE;
     }
 
-    /** A DOWN in the swipe area: hold it until the gesture shows what it is. */
-    boolean start(MotionEvent down, View area) {
+    /**
+     * A DOWN in the swipe area: hold it until the gesture shows what it is. With {@code onExit} the
+     * touch is in the exit zone: a swipe down runs it, and volume and brightness stay out of it.
+     */
+    boolean start(MotionEvent down, View area, Runnable onExit) {
         reset();
+        mOnExit = onExit;
         mDown = MotionEvent.obtain(down);
         mVolume = down.getX() >= area.getWidth() / 2f;
         mAreaHeight = area.getHeight();
@@ -89,6 +98,9 @@ final class SwipeGestures {
     boolean handle(MotionEvent event, Router router) {
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_MOVE: {
+                if (mState == EXITING) {
+                    return true;
+                }
                 if (mState == SWIPING) {
                     applyLevel(mStartLevel + (mDown.getY() - event.getY()) / (mAreaHeight * FULL_RANGE_FRACTION));
                     return true;
@@ -96,6 +108,13 @@ final class SwipeGestures {
                 float dx = Math.abs(event.getX() - mDown.getX());
                 float dy = Math.abs(event.getY() - mDown.getY());
                 if (dy > mSlop && dy > dx) {
+                    if (mOnExit != null) {
+                        if (event.getY() < mDown.getY()) {
+                            return replay(event, router); // upwards means nothing here
+                        }
+                        mState = EXITING;
+                        return true;
+                    }
                     mState = SWIPING;
                     mStartLevel = currentLevel();
                     showIndicator(mStartLevel);
@@ -107,6 +126,16 @@ final class SwipeGestures {
                 return true;
             }
             case MotionEvent.ACTION_UP:
+                if (mState == EXITING) {
+                    Runnable onExit = mOnExit;
+                    boolean exit = SwipeExitPolicy.isExit(event.getX() - mDown.getX(),
+                            event.getY() - mDown.getY(), mExitDistance);
+                    reset();
+                    if (exit) {
+                        onExit.run();
+                    }
+                    return true;
+                }
                 if (mState == SWIPING) {
                     reset();
                     mHandler.postDelayed(mHideIndicator, INDICATOR_HIDE_MS);
@@ -139,6 +168,7 @@ final class SwipeGestures {
     private boolean replay(MotionEvent event, Router router) {
         MotionEvent down = mDown;
         mDown = null;
+        mOnExit = null;
         mState = IDLE;
         router.route(down);
         down.recycle();
@@ -147,6 +177,7 @@ final class SwipeGestures {
 
     private void reset() {
         mState = IDLE;
+        mOnExit = null;
         if (mDown != null) {
             mDown.recycle();
             mDown = null;

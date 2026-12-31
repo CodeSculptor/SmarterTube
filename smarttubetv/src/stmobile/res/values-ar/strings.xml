@@ -107,6 +107,7 @@
     <string name="mobile_swipe_gestures_title">إيماءات السحب</string>
     <string name="mobile_swipe_gestures_on">مفعّل: اسحب لأعلى/لأسفل في الوضع الأفقي لضبط الصوت (يمين) والسطوع (يسار)</string>
     <string name="mobile_swipe_gestures_volume_only">الصوت فقط: اسحب لأعلى/لأسفل على اليمين في الوضع الأفقي؛ الجانب الأيسر لا يستجيب</string>
+    <string name="mobile_swipe_gestures_exit">اسحب لأسفل في الوسط للخروج من ملء الشاشة</string>
     <string name="mobile_swipe_gestures_off">متوقف</string>
     <string name="notification_bell">تفضيل الإشعارات</string>
     <string name="channel_avatar">صورة القناة</string>

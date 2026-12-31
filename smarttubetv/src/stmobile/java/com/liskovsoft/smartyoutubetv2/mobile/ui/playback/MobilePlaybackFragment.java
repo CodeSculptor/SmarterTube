@@ -236,6 +236,8 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
     // Swipe gestures in the landscape player (#48): volume right, brightness left.
     private SwipeGestures mSwipe;
     private boolean mSwipeEnabled;
+    // Controls showing (Modern styles): this touch may still become the swipe down that leaves full screen (#178).
+    private boolean mExitSwipeCandidate;
     private boolean mHoldSpeedEnabled = true;
     private HoldSpeed mHoldSpeed;
     // Pinch to zoom in the landscape player (#85): fit <-> fill via the player's resize mode.
@@ -1177,15 +1179,22 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
             }
         }
 
-        // Landscape swipe gestures (#48): a touch that may become a volume/brightness swipe is held
-        // back, then either swiped or replayed through the paths below.
+        // Full-screen swipe gestures: a touch that may become a volume/brightness swipe (#48) or the
+        // swipe down that leaves full screen (#178) is held back, then either swiped or replayed
+        // through the paths below.
         if (mSwipe != null && !mReplayingTouch) {
             if (mSwipe.isActive()) {
                 return mSwipe.handle(event, this::replayTouch);
             }
             if (event.getActionMasked() == MotionEvent.ACTION_DOWN && swipeCanStart(event, playerView)) {
-                return mSwipe.start(event, playerView);
+                return mSwipe.start(event, playerView,
+                        SwipeExitPolicy.startsInZone(event.getX(), playerView.getWidth(), isLandscape())
+                                ? this::leaveFullscreen : null);
             }
+        }
+
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            mExitSwipeCandidate = false;
         }
 
         // Non-Shorts, controls showing: a tap on empty video hides them (#39).
@@ -1242,23 +1251,45 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
     }
 
     /**
-     * Swipes start only in the landscape full-screen player with the controls hidden, and not near
-     * an edge, where the system's own swipes (notification shade, back gesture) live.
+     * With the controls hidden, swipes start only in the full-screen player: volume, brightness and
+     * exit in landscape, exit alone in upright full screen.
      */
     private boolean swipeCanStart(MotionEvent down, View playerView) {
-        if (!mSwipeEnabled || mLayoutState != 0 || isInPipMode() || isOverlayShown()
-                || getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE) {
+        if (isOverlayShown() || !inSwipeArea(down, playerView)) {
+            return false;
+        }
+        if (SwipeExitPolicy.startsInZone(down.getX(), playerView.getWidth(), isLandscape())) {
+            return true;
+        }
+        // "Volume only": the left side behaves as if swipes were off.
+        return down.getX() >= playerView.getWidth() / 2f
+                || MobilePlayerStylePrefs.isBrightnessSwipeEnabled(requireContext());
+    }
+
+    /**
+     * On the full-screen video with swipes on, and not near an edge, where the system's own swipes
+     * (notification shade, back gesture) live.
+     */
+    private boolean inSwipeArea(MotionEvent down, View playerView) {
+        if (!mSwipeEnabled || mLayoutState != 0 || isInPipMode() || !(isLandscape() || mUprightFullscreen)) {
             return false;
         }
         float density = getResources().getDisplayMetrics().density;
         float edgeX = 32 * density;
         float edgeY = 48 * density;
-        boolean volumeSide = down.getX() >= playerView.getWidth() / 2f;
-        if (!volumeSide && !MobilePlayerStylePrefs.isBrightnessSwipeEnabled(requireContext())) {
-            return false; // "Volume only": the left half behaves as if swipes were off
-        }
         return down.getX() > edgeX && down.getX() < playerView.getWidth() - edgeX
                 && down.getY() > edgeY && down.getY() < playerView.getHeight() - edgeY;
+    }
+
+    private boolean isLandscape() {
+        return getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    /** Same as the full-screen button: back to the upright player with the panel below. */
+    private void leaveFullscreen() {
+        if (getActivity() instanceof MobilePlaybackActivity) {
+            ((MobilePlaybackActivity) getActivity()).toggleFullscreen();
+        }
     }
 
     /** Pinch to zoom works in the landscape full-screen player, controls showing or not. */
@@ -1364,9 +1395,16 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
                         && !hitsPlayerControl(requireActivity().getWindow().getDecorView(),
                                 event.getRawX(), event.getRawY(),
                                 playerView.getWidth() * playerView.getHeight() / 2);
+                // Not in Classic, where dragging scrolls the Leanback rows.
+                mExitSwipeCandidate = mOverlayTapCandidate && mStyle.isModern() && inSwipeArea(event, playerView)
+                        && SwipeExitPolicy.startsInZone(event.getX(), playerView.getWidth(), isLandscape());
                 mSwipeRawStartX = event.getX();
                 mSwipeRawStartY = event.getY();
                 mTouchDownTime = android.os.SystemClock.uptimeMillis();
+                return false;
+
+            case MotionEvent.ACTION_POINTER_DOWN:
+                mExitSwipeCandidate = false;
                 return false;
 
             case MotionEvent.ACTION_MOVE:
@@ -1381,14 +1419,20 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
                 boolean tap = mOverlayTapCandidate
                         && android.os.SystemClock.uptimeMillis() - mTouchDownTime < 350;
                 mOverlayTapCandidate = false;
-                if (!tap) return false;
+                boolean exit = mExitSwipeCandidate
+                        && SwipeExitPolicy.isExit(event.getX() - mSwipeRawStartX, event.getY() - mSwipeRawStartY,
+                                SwipeExitPolicy.MIN_DISTANCE_DP * getResources().getDisplayMetrics().density);
+                mExitSwipeCandidate = false;
+                if (!tap && !exit) return false;
                 // Consume the UP (so no double-tap/tickle logic sees a stray UP and re-shows the
                 // controls), but cancel the gesture in the view tree to clear any pressed state.
                 MotionEvent cancel = MotionEvent.obtain(event);
                 cancel.setAction(MotionEvent.ACTION_CANCEL);
                 requireActivity().getWindow().superDispatchTouchEvent(cancel);
                 cancel.recycle();
-                if (mStyle.tapTogglesPlayback()) {
+                if (exit) {
+                    leaveFullscreen();
+                } else if (mStyle.tapTogglesPlayback()) {
                     togglePlaybackFromTap(); // Tap to pause style: toggle instead of hiding
                 } else {
                     hideControlsOverlay(true);
@@ -1398,6 +1442,7 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
 
             case MotionEvent.ACTION_CANCEL:
                 mOverlayTapCandidate = false;
+                mExitSwipeCandidate = false;
                 return false;
         }
         return false;

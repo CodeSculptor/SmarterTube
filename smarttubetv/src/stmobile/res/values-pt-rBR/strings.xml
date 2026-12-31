@@ -107,6 +107,7 @@
     <string name="mobile_swipe_gestures_title">Gestos de deslizar</string>
     <string name="mobile_swipe_gestures_on">Ativado: deslize para cima ou para baixo para o volume (direita) e o brilho (esquerda) no modo paisagem</string>
     <string name="mobile_swipe_gestures_volume_only">Só volume: deslize para cima ou para baixo à direita no modo paisagem; o lado esquerdo não faz nada</string>
+    <string name="mobile_swipe_gestures_exit">Deslize para baixo no centro para sair da tela cheia</string>
     <string name="mobile_swipe_gestures_off">Desativado</string>
     <string name="notification_bell">Preferência de notificação</string>
     <string name="channel_avatar">Avatar do canal</string>

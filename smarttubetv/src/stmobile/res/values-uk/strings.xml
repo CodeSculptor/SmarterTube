@@ -107,6 +107,7 @@
     <string name="mobile_swipe_gestures_title">Жести свайпу</string>
     <string name="mobile_swipe_gestures_on">Увімк.: в альбомній орієнтації свайп угору/вниз змінює гучність (праворуч) і яскравість (ліворуч)</string>
     <string name="mobile_swipe_gestures_volume_only">Лише гучність: свайп угору/вниз праворуч в альбомній орієнтації; лівий бік не реагує</string>
+    <string name="mobile_swipe_gestures_exit">Свайп униз по центру — вихід із повноекранного режиму</string>
     <string name="mobile_swipe_gestures_off">Вимк.</string>
     <string name="notification_bell">Налаштування сповіщень</string>
     <string name="channel_avatar">Аватар каналу</string>

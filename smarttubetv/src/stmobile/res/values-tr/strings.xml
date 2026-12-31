@@ -107,6 +107,7 @@
     <string name="mobile_swipe_gestures_title">Kaydırma hareketleri</string>
     <string name="mobile_swipe_gestures_on">Açık: yatayda ses (sağ) ve parlaklık (sol) için yukarı/aşağı kaydırın</string>
     <string name="mobile_swipe_gestures_volume_only">Yalnızca ses: yatayda sağ tarafta yukarı/aşağı kaydırın; sol taraf bir şey yapmaz</string>
+    <string name="mobile_swipe_gestures_exit">Tam ekrandan çıkmak için ortada aşağı kaydırın</string>
     <string name="mobile_swipe_gestures_off">Kapalı</string>
     <string name="notification_bell">Bildirim tercihi</string>
     <string name="channel_avatar">Kanal resmi</string>
