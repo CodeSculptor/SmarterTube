@@ -43,6 +43,14 @@ public class PlayerPill extends View {
         setClickable(true);
     }
 
+    /**
+     * The density this view and the controls around it were inflated with. The activity's own metrics
+     * can change later (the app rescales them), which put the pill over the fullscreen button.
+     */
+    float density() {
+        return mDensity;
+    }
+
     void setLabel(String label) {
         mLabel = TextUtils.ellipsize(label, mText, MAX_TEXT_DP * mDensity, TextUtils.TruncateAt.END).toString();
         setContentDescription(label);

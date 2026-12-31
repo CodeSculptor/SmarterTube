@@ -26,9 +26,6 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 final class SkipPrompt {
     private static final int POLL_MS = 250;
-    private static final int PORTRAIT_MODERN_MARGIN_DP = 60;
-    private static final int LANDSCAPE_MODERN_MARGIN_DP = 134;
-    private static final int CLASSIC_MARGIN_DP = 110;
     private static final int PORTRAIT_SIDE_DP = 12;
     private static final int LANDSCAPE_SIDE_DP = 24;
 
@@ -194,10 +191,10 @@ final class SkipPrompt {
         if (!(lp instanceof ConstraintLayout.LayoutParams)) {
             return;
         }
-        float density = mActivity.getResources().getDisplayMetrics().density;
+        float density = mButton.density();
         int bottom = Math.round(density * (mHost.style().isModern()
-                ? (mLandscape ? LANDSCAPE_MODERN_MARGIN_DP : PORTRAIT_MODERN_MARGIN_DP)
-                : CLASSIC_MARGIN_DP));
+                ? (mLandscape ? GoLiveButton.LANDSCAPE_MODERN_MARGIN_DP : GoLiveButton.PORTRAIT_MODERN_MARGIN_DP)
+                : GoLiveButton.CLASSIC_MARGIN_DP));
         int side = mLandscape
                 ? Math.max(Math.round(LANDSCAPE_SIDE_DP * density), mCutoutRight)
                 : Math.round(PORTRAIT_SIDE_DP * density);

@@ -26,13 +26,13 @@ final class GoLiveButton {
     private static final int POLL_MS = 500;
     private static final long LIVE_BUFFER_MS = 15_000;
     private static final long BEHIND_SLACK_MS = 5_000;
-    private static final int PORTRAIT_MODERN_MARGIN_DP = 60;
-    private static final int LANDSCAPE_MODERN_MARGIN_DP = 134;
-    private static final int CLASSIC_MARGIN_DP = 110;
+    static final int PORTRAIT_MODERN_MARGIN_DP = 72; // clear of the fullscreen button
+    static final int LANDSCAPE_MODERN_MARGIN_DP = 134;
+    static final int CLASSIC_MARGIN_DP = 110;
 
     private final MobilePlaybackFragment mHost;
     private final Activity mActivity;
-    private final View mButton;
+    private final PlayerPill mButton;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final Runnable mPoll = new Runnable() {
         @Override
@@ -52,7 +52,7 @@ final class GoLiveButton {
         return button != null ? new GoLiveButton(host, activity, button) : null;
     }
 
-    private GoLiveButton(MobilePlaybackFragment host, Activity activity, View button) {
+    private GoLiveButton(MobilePlaybackFragment host, Activity activity, PlayerPill button) {
         mHost = host;
         mActivity = activity;
         mButton = button;
@@ -113,7 +113,7 @@ final class GoLiveButton {
         int dp = mHost.style().isModern()
                 ? (mLandscape ? LANDSCAPE_MODERN_MARGIN_DP : PORTRAIT_MODERN_MARGIN_DP)
                 : CLASSIC_MARGIN_DP;
-        float density = mActivity.getResources().getDisplayMetrics().density;
+        float density = mButton.density();
         ViewGroup.LayoutParams lp = mButton.getLayoutParams();
         if (lp instanceof ConstraintLayout.LayoutParams) {
             ConstraintLayout.LayoutParams clp = (ConstraintLayout.LayoutParams) lp;
