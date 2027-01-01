@@ -39,6 +39,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistState;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
@@ -49,8 +50,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -76,6 +79,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private final AppDataSourceManager mDataSourcePresenter;
     private final BrowseProcessorManager mBrowseProcessor;
     private final List<Disposable> mActions;
+    private final Set<String> mRequestedPages = new HashSet<>();
     private final Runnable mRefreshSection = this::refresh;
     private BrowseSection mCurrentSection;
     private Video mCurrentVideo;
@@ -497,6 +501,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         VideoGroup group = item.getGroup();
 
+        // The grid of the previous section can still ask for its next page after the switch.
+        // The result would be added to the current section.
+        if (group != null && group.getSection() != null && mCurrentSection != null && group.getSection().getId() != mCurrentSection.getId()) {
+            return;
+        }
+
         continueGroup(group);
     }
 
@@ -853,14 +863,20 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return;
         }
 
+        MediaGroup mediaGroup = group.getMediaGroup();
+        String pageKey = mediaGroup != null ? mediaGroup.getNextPageKey() : null;
+
+        // Load every page once. The last page of Watch later points to the first one again.
+        if (pageKey != null && !mRequestedPages.add(pageKey)) {
+            return;
+        }
+
         Log.d(TAG, "continueGroup: start continue group: " + group.getTitle());
 
         // Small amount of items == small load time. Loading bar are useless?
         if (showLoading) {
             getView().showProgressBar(true);
         }
-
-        MediaGroup mediaGroup = group.getMediaGroup();
 
         Observable<MediaGroup> continuation;
 
@@ -885,6 +901,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                         },
                         error -> {
                             Log.e(TAG, "continueGroup error: %s", error.getMessage());
+                            mRequestedPages.remove(pageKey); // allow retry
                             if (getView() != null) {
                                 getView().showProgressBar(false);
                             }
@@ -940,6 +957,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void disposeActions() {
         RxHelper.disposeActions(mActions);
+        mRequestedPages.clear();
         Utils.removeCallbacks(mRefreshSection);
         mLastUpdateTimeMs = -1;
         mBrowseProcessor.dispose();
@@ -1158,6 +1176,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     @Override
     public void onAccountChanged(Account account) {
         Log.d(TAG, "On account changed");
+
+        PlaylistState.clear();
 
         if (getView() == null) {
             return;

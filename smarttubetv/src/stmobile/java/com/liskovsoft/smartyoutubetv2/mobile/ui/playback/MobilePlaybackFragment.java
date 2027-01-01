@@ -63,6 +63,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.misc.PlaylistState;
 import com.liskovsoft.smartyoutubetv2.mobile.cast.CastPicker;
 import com.liskovsoft.smartyoutubetv2.mobile.notifications.MediaNotificationService;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayerState;
@@ -2319,7 +2320,8 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
             CheckBox checkBox = row.findViewById(R.id.playlist_row_checkbox);
             TextView title = row.findViewById(R.id.playlist_row_title);
             if (title != null) title.setText(info.getTitle());
-            if (checkBox != null) checkBox.setChecked(info.isSelected());
+            if (checkBox != null) checkBox.setChecked(
+                    PlaylistState.contains(video, info.getPlaylistId(), info.isSelected()));
             row.setOnClickListener(v -> {
                 boolean newState = checkBox == null || !checkBox.isChecked();
                 if (checkBox != null) checkBox.setChecked(newState);

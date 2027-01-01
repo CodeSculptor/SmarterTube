@@ -41,6 +41,16 @@ public abstract class MobileActivity extends MotherActivity {
         super.attachBaseContext(applyThemeOverride(newBase));
     }
 
+    /**
+     * MotherActivity puts the cached TV density back on every call, which would undo
+     * {@link #restoreRealDensity}. Read the same resources without that step.
+     */
+    @Override
+    public Resources getResources() {
+        Context base = getBaseContext();
+        return base != null ? base.getResources() : super.getResources();
+    }
+
     private Context applyThemeOverride(Context base) {
         if (base == null) {
             return null;

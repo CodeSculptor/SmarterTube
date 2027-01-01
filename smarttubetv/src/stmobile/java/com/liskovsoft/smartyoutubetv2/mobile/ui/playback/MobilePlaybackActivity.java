@@ -1,9 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.playback;
 
 import android.app.PictureInPictureParams;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -90,6 +92,16 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     protected void initTheme() {
         super.initTheme();
         applySystemFontSize();
+    }
+
+    /**
+     * MotherActivity puts the cached TV metrics back on every call, which would undo
+     * {@link #applySystemFontSize}. Read the same resources without that step.
+     */
+    @Override
+    public Resources getResources() {
+        Context base = getBaseContext();
+        return base != null ? base.getResources() : super.getResources();
     }
 
     /**
