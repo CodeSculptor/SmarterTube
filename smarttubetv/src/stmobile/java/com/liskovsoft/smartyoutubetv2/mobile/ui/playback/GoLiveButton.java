@@ -28,7 +28,7 @@ final class GoLiveButton {
     private static final long BEHIND_SLACK_MS = 5_000;
     static final int PORTRAIT_MODERN_MARGIN_DP = 72; // clear of the fullscreen button
     static final int LANDSCAPE_MODERN_MARGIN_DP = 134;
-    static final int CLASSIC_MARGIN_DP = 110;
+    static final int CLASSIC_FALLBACK_MARGIN_DP = 110; // until the control row can be measured
 
     private final MobilePlaybackFragment mHost;
     private final Activity mActivity;
@@ -110,14 +110,14 @@ final class GoLiveButton {
 
     /** Sit above the bottom controls, which are taller in landscape (action row) and in Classic. */
     private void applyMargin() {
-        int dp = mHost.style().isModern()
-                ? (mLandscape ? LANDSCAPE_MODERN_MARGIN_DP : PORTRAIT_MODERN_MARGIN_DP)
-                : CLASSIC_MARGIN_DP;
         float density = mButton.density();
+        int bottom = mHost.style().isModern()
+                ? Math.round(density * (mLandscape ? LANDSCAPE_MODERN_MARGIN_DP : PORTRAIT_MODERN_MARGIN_DP))
+                : PillPlacement.aboveClassicControls(
+                        mActivity, mButton, Math.round(density * CLASSIC_FALLBACK_MARGIN_DP));
         ViewGroup.LayoutParams lp = mButton.getLayoutParams();
         if (lp instanceof ConstraintLayout.LayoutParams) {
             ConstraintLayout.LayoutParams clp = (ConstraintLayout.LayoutParams) lp;
-            int bottom = Math.round(dp * density);
             // Landscape: centred, clear of the live chat that overlays the right edge. Portrait: right.
             float bias = mLandscape ? 0.5f : 1f;
             int end = Math.round((mLandscape ? 0 : 12) * density);
