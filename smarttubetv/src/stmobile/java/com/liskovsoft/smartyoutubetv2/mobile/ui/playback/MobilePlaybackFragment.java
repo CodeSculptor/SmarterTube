@@ -1874,7 +1874,10 @@ public class MobilePlaybackFragment extends PlaybackFragment implements LocalPla
                 return insets; // pass through untouched: the player's own views lay out as before
             }
             // The root is padded below the status bar, so nothing inside may inset for it again.
-            return insets.replaceSystemWindowInsets(insets.getSystemWindowInsetLeft(), 0,
+            // Nor may the cutout go any further. Just after full screen it can still be set, and
+            // a view that takes the insets then doesn't use them up: they go on to every view
+            // below and wipe its padding, so the page and the controls lose their margins (#192).
+            return insets.consumeDisplayCutout().replaceSystemWindowInsets(insets.getSystemWindowInsetLeft(), 0,
                     insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
         });
         // Nor may the video inset for the navigation bar, which is nowhere near the portrait strip:
