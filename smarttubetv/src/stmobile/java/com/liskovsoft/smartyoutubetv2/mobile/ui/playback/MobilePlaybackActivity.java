@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.mobile.ui.base.FrontDensity;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.ImmersiveBars;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayerPolicy;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.miniplayer.MiniPlayerState;
@@ -94,29 +95,13 @@ public class MobilePlaybackActivity extends PlaybackActivity {
         applySystemFontSize();
     }
 
-    // The density the player runs on, kept while it is in front; 0 otherwise.
-    private float mFrontDensity;
-    private float mFrontScaledDensity;
+    private final FrontDensity mFrontDensity = new FrontDensity();
 
-    /**
-     * MotherActivity puts the cached TV metrics back on every call, which would undo
-     * {@link #applySystemFontSize}. Same as in MobileActivity.
-     */
+    /** Without the TV metrics that MotherActivity puts back here; see {@link FrontDensity}. */
     @Override
     public Resources getResources() {
         Context base = getBaseContext();
-        if (base == null) {
-            return super.getResources();
-        }
-        Resources res = base.getResources();
-        if (mFrontDensity != 0) {
-            DisplayMetrics dm = res.getDisplayMetrics();
-            if (dm.density != mFrontDensity || dm.scaledDensity != mFrontScaledDensity) {
-                dm.density = mFrontDensity;
-                dm.scaledDensity = mFrontScaledDensity;
-            }
-        }
-        return res;
+        return base != null ? mFrontDensity.keep(base.getResources()) : super.getResources();
     }
 
     /**
@@ -126,12 +111,6 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     private void applySystemFontSize() {
         DisplayMetrics metrics = getResources().getDisplayMetrics();
         metrics.scaledDensity = metrics.density * getResources().getConfiguration().fontScale;
-    }
-
-    private void holdDensity() {
-        DisplayMetrics metrics = getResources().getDisplayMetrics();
-        mFrontDensity = metrics.density;
-        mFrontScaledDensity = metrics.scaledDensity;
     }
 
     @Override
@@ -598,12 +577,12 @@ public class MobilePlaybackActivity extends PlaybackActivity {
 
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
-        boolean isFront = mFrontDensity != 0;
-        mFrontDensity = 0; // the font size may have changed
+        boolean isFront = mFrontDensity.isActive();
+        mFrontDensity.stop();
         super.onConfigurationChanged(newConfig);
         applySystemFontSize();
         if (isFront) {
-            holdDensity();
+            mFrontDensity.start(getResources());
         }
         reapplyFullscreen();
         // Again once the rotation has been laid out, and once it has settled: some ROMs (MIUI, a
@@ -655,7 +634,7 @@ public class MobilePlaybackActivity extends PlaybackActivity {
 
     @Override
     protected void onPause() {
-        mFrontDensity = 0;
+        mFrontDensity.stop();
         getWindow().getDecorView().animate().cancel(); // never leave a slide running while paused
         super.onPause();
         stopOrientationWatch();
@@ -665,7 +644,7 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     protected void onResume() {
         super.onResume();
         applySystemFontSize(); // super has re-applied the TV density
-        holdDensity();
+        mFrontDensity.start(getResources());
         MiniPlayerState.setMinimised(false); // expanded (bar tap, notification, new video)
         updateAutoEnterPip();
         slideUpIfRequested();
