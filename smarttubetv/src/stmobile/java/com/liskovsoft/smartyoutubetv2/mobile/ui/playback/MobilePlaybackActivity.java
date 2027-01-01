@@ -94,14 +94,29 @@ public class MobilePlaybackActivity extends PlaybackActivity {
         applySystemFontSize();
     }
 
+    // The density the player runs on, kept while it is in front; 0 otherwise.
+    private float mFrontDensity;
+    private float mFrontScaledDensity;
+
     /**
      * MotherActivity puts the cached TV metrics back on every call, which would undo
-     * {@link #applySystemFontSize}. Read the same resources without that step.
+     * {@link #applySystemFontSize}. Same as in MobileActivity.
      */
     @Override
     public Resources getResources() {
         Context base = getBaseContext();
-        return base != null ? base.getResources() : super.getResources();
+        if (base == null) {
+            return super.getResources();
+        }
+        Resources res = base.getResources();
+        if (mFrontDensity != 0) {
+            DisplayMetrics dm = res.getDisplayMetrics();
+            if (dm.density != mFrontDensity || dm.scaledDensity != mFrontScaledDensity) {
+                dm.density = mFrontDensity;
+                dm.scaledDensity = mFrontScaledDensity;
+            }
+        }
+        return res;
     }
 
     /**
@@ -111,6 +126,12 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     private void applySystemFontSize() {
         DisplayMetrics metrics = getResources().getDisplayMetrics();
         metrics.scaledDensity = metrics.density * getResources().getConfiguration().fontScale;
+    }
+
+    private void holdDensity() {
+        DisplayMetrics metrics = getResources().getDisplayMetrics();
+        mFrontDensity = metrics.density;
+        mFrontScaledDensity = metrics.scaledDensity;
     }
 
     @Override
@@ -577,8 +598,13 @@ public class MobilePlaybackActivity extends PlaybackActivity {
 
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
+        boolean isFront = mFrontDensity != 0;
+        mFrontDensity = 0; // the font size may have changed
         super.onConfigurationChanged(newConfig);
         applySystemFontSize();
+        if (isFront) {
+            holdDensity();
+        }
         reapplyFullscreen();
         // Again once the rotation has been laid out, and once it has settled: some ROMs (MIUI, a
         // Lenovo) show the status bar again as a rotation from portrait finishes.
@@ -629,6 +655,7 @@ public class MobilePlaybackActivity extends PlaybackActivity {
 
     @Override
     protected void onPause() {
+        mFrontDensity = 0;
         getWindow().getDecorView().animate().cancel(); // never leave a slide running while paused
         super.onPause();
         stopOrientationWatch();
@@ -638,6 +665,7 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     protected void onResume() {
         super.onResume();
         applySystemFontSize(); // super has re-applied the TV density
+        holdDensity();
         MiniPlayerState.setMinimised(false); // expanded (bar tap, notification, new video)
         updateAutoEnterPip();
         slideUpIfRequested();

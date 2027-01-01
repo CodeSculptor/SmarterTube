@@ -41,14 +41,31 @@ public abstract class MobileActivity extends MotherActivity {
         super.attachBaseContext(applyThemeOverride(newBase));
     }
 
+    // The density this screen runs on, kept while it is in front; 0 otherwise.
+    private float mFrontDensity;
+    private float mFrontScaledDensity;
+
     /**
      * MotherActivity puts the cached TV density back on every call, which would undo
-     * {@link #restoreRealDensity}. Read the same resources without that step.
+     * {@link #restoreRealDensity}, so that step is skipped here. Screens can share one set of
+     * metrics, and the splash screen still does it while it closes behind us, so the screen in
+     * front puts its own density back. Only that one: two live screens would fight over it.
      */
     @Override
     public Resources getResources() {
         Context base = getBaseContext();
-        return base != null ? base.getResources() : super.getResources();
+        if (base == null) {
+            return super.getResources();
+        }
+        Resources res = base.getResources();
+        if (mFrontDensity != 0) {
+            DisplayMetrics dm = res.getDisplayMetrics();
+            if (dm.density != mFrontDensity || dm.scaledDensity != mFrontScaledDensity) {
+                dm.density = mFrontDensity;
+                dm.scaledDensity = mFrontScaledDensity;
+            }
+        }
+        return res;
     }
 
     private Context applyThemeOverride(Context base) {
@@ -140,6 +157,9 @@ public abstract class MobileActivity extends MotherActivity {
     protected void onResume() {
         super.onResume();
         restoreRealDensity();
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        mFrontDensity = dm.density;
+        mFrontScaledDensity = dm.scaledDensity;
         if (mMiniPlayerBar != null) {
             mMiniPlayerBar.onResume();
         }
@@ -155,6 +175,7 @@ public abstract class MobileActivity extends MotherActivity {
 
     @Override
     protected void onPause() {
+        mFrontDensity = 0;
         if (mMiniPlayerBar != null) {
             mMiniPlayerBar.onPause();
         }
@@ -167,7 +188,14 @@ public abstract class MobileActivity extends MotherActivity {
         // MotherActivity has just put the TV density back, which drops the system font size and
         // display size from every view inflated from now on. On a tablet that happens at start-up
         // too, as the portrait-locked screens turn to landscape (#161).
+        boolean isFront = mFrontDensity != 0;
+        mFrontDensity = 0; // may have changed
         restoreRealDensity();
+        if (isFront) {
+            DisplayMetrics dm = getResources().getDisplayMetrics();
+            mFrontScaledDensity = dm.scaledDensity;
+            mFrontDensity = dm.density;
+        }
     }
 
     @Override
